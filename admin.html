@@ -3,102 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel - Shikraya Ludo Players</title>
+  <title>Shikraya Ludo Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen">
+<body class="bg-gray-50 text-gray-900 min-h-screen">
 
-  <!-- ADMIN LOGIN SCREEN -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-zinc-900 to-emerald-950">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 text-center">
-      <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 mx-auto rounded-full border-4 border-yellow-400 shadow object-cover" />
-      <div>
-        <h1 class="text-xl font-black text-slate-900">Shikraya Ludo Admin</h1>
-        <p class="text-xs text-slate-500 mt-0.5">Sirf Admin access ke liye PIN daalein</p>
-      </div>
-      <input id="adminPinInput" type="password" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') checkPin()" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center text-lg font-bold tracking-widest outline-none focus:border-emerald-600" />
-      <button type="button" onclick="checkPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm transition">
-        Unlock Admin Panel
-      </button>
-      <p id="pinError" class="text-xs text-red-600 font-semibold hidden">Galat PIN! Dubara try karein.</p>
+  <!-- FULL SCREEN SCREENSHOT VIEWER MODAL -->
+  <div id="imgModal" onclick="closeImgModal()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 cursor-pointer">
+    <div class="relative max-w-2xl w-full text-center" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeImgModal()" class="absolute -top-10 right-0 text-white text-2xl font-bold hover:text-red-400">✕ Close</button>
+      <img id="imgModalSrc" src="" alt="Winning Screenshot" class="max-h-[82vh] w-auto mx-auto rounded-xl border-2 border-white shadow-2xl" />
+      <p id="imgModalCaption" class="text-white text-xs font-bold mt-2"></p>
     </div>
   </div>
 
-  <!-- MAIN ADMIN DASHBOARD -->
-  <div id="adminApp" class="hidden min-h-screen flex flex-col">
-    <!-- Top Bar -->
-    <header class="bg-zinc-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-20 shadow">
-      <div class="flex items-center gap-2.5">
-        <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-8 h-8 rounded-full border border-yellow-400 object-cover" />
-        <div>
-          <h1 class="font-extrabold text-sm leading-tight">Shikraya Ludo Admin</h1>
-          <p id="dbStatus" class="text-[10px] text-amber-400 font-semibold">Connecting...</p>
-        </div>
+  <!-- TOP NAVBAR -->
+  <header class="bg-zinc-900 text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-10 h-10 rounded-full border-2 border-yellow-400 object-cover" />
+      <div>
+        <h1 class="text-sm font-extrabold leading-tight">Shikraya Ludo Admin</h1>
+        <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+          Firebase Live <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </p>
       </div>
-      <div class="flex items-center gap-2">
-        <a href="index.html" target="_blank" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-semibold">Open Site ↗</a>
-        <button type="button" onclick="logoutAdmin()" class="text-[11px] bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-lg font-bold">Logout</button>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="index.html" target="_blank" class="bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-zinc-600">Open Site ↗</a>
+      <button type="button" onclick="adminLogout()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Logout</button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-4 space-y-5">
+
+    <!-- STATS CARDS -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-bold text-gray-500">Total Players</p>
+        <p id="statPlayers" class="text-2xl font-black mt-1">0</p>
       </div>
-    </header>
-
-    <main class="max-w-5xl w-full mx-auto p-4 space-y-4 flex-1">
-      <!-- Live Stats Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
-          <p class="text-[11px] font-bold text-slate-500">Total Players</p>
-          <p id="statUsers" class="text-2xl font-black text-slate-900 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-emerald-200">
-          <p class="text-[11px] font-bold text-emerald-700">Pending Deposits</p>
-          <p id="statDeposits" class="text-2xl font-black text-emerald-600 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-blue-200">
-          <p class="text-[11px] font-bold text-blue-700">Pending Withdrawals</p>
-          <p id="statWithdraws" class="text-2xl font-black text-blue-600 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-amber-200">
-          <p class="text-[11px] font-bold text-amber-700">Active Battles</p>
-          <p id="statBattles" class="text-2xl font-black text-amber-600 mt-1">0</p>
-        </div>
+      <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-bold text-emerald-700">Pending Deposits</p>
+        <p id="statDeposits" class="text-2xl font-black text-emerald-600 mt-1">0</p>
       </div>
-
-      <!-- Tabs -->
-      <div class="flex gap-2 overflow-x-auto pb-1">
-        <button type="button" onclick="switchTab('deposits')" id="tabBtn-deposits" class="tab-btn bg-zinc-900 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">💰 Deposits</button>
-        <button type="button" onclick="switchTab('withdraws')" id="tabBtn-withdraws" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🏦 Withdrawals</button>
-        <button type="button" onclick="switchTab('kyc')" id="tabBtn-kyc" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🪪 KYC Requests</button>
-        <button type="button" onclick="switchTab('battles')" id="tabBtn-battles" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🎲 Battles & Payout</button>
-        <button type="button" onclick="switchTab('users')" id="tabBtn-users" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">👥 Users</button>
+      <div class="bg-white border border-blue-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-bold text-blue-700">Pending Withdrawals</p>
+        <p id="statWithdrawals" class="text-2xl font-black text-blue-600 mt-1">0</p>
       </div>
+      <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-bold text-amber-700">Active Battles</p>
+        <p id="statBattles" class="text-2xl font-black text-amber-600 mt-1">0</p>
+      </div>
+    </div>
 
-      <!-- Tab Content Panels -->
-      <section id="tab-deposits" class="tab-panel space-y-2.5">
-        <div id="depositsList" class="space-y-2.5"></div>
-      </section>
+    <!-- TABS -->
+    <div class="flex flex-wrap gap-2">
+      <button type="button" id="tab-deposits" onclick="switchTab('deposits')" class="tab-btn bg-zinc-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow">💰 Deposits</button>
+      <button type="button" id="tab-withdrawals" onclick="switchTab('withdrawals')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">🏦 Withdrawals</button>
+      <button type="button" id="tab-kyc" onclick="switchTab('kyc')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">🪪 KYC Requests</button>
+      <button type="button" id="tab-battles" onclick="switchTab('battles')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">🎲 Battles &amp; Payout</button>
+      <button type="button" id="tab-users" onclick="switchTab('users')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">👥 Users</button>
+    </div>
 
-      <section id="tab-withdraws" class="tab-panel hidden space-y-2.5">
-        <div id="withdrawsList" class="space-y-2.5"></div>
-      </section>
+    <!-- TAB CONTENT PANELS -->
+    <div id="panel-deposits" class="space-y-3"></div>
+    <div id="panel-withdrawals" class="hidden space-y-3"></div>
+    <div id="panel-kyc" class="hidden space-y-3"></div>
+    <div id="panel-battles" class="hidden space-y-3"></div>
+    <div id="panel-users" class="hidden space-y-3"></div>
 
-      <section id="tab-kyc" class="tab-panel hidden space-y-2.5">
-        <div id="kycList" class="space-y-2.5"></div>
-      </section>
+  </main>
 
-      <section id="tab-battles" class="tab-panel hidden space-y-2.5">
-        <div id="battlesList" class="space-y-2.5"></div>
-      </section>
-
-      <section id="tab-users" class="tab-panel hidden space-y-2.5">
-        <div id="usersList" class="space-y-2.5"></div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Firebase Admin Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, doc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
@@ -110,298 +88,274 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
     const db = getFirestore(app);
 
     let usersMap = {};
 
-    window.startAdminDb = async function() {
-      try {
-        await signInAnonymously(auth);
-        document.getElementById("dbStatus").innerText = "Firebase Live ●";
-        document.getElementById("dbStatus").className = "text-[10px] text-emerald-400 font-semibold";
-      } catch (e) {
-        console.error(e);
-        document.getElementById("dbStatus").innerText = "Auth Error";
-        document.getElementById("dbStatus").className = "text-[10px] text-red-400 font-semibold";
+    // SCREENSHOT MODAL
+    window.openImgModal = (src, caption) => {
+      document.getElementById("imgModalSrc").src = src;
+      document.getElementById("imgModalCaption").innerText = caption || "";
+      document.getElementById("imgModal").classList.remove("hidden");
+    };
+    window.closeImgModal = () => {
+      document.getElementById("imgModal").classList.add("hidden");
+    };
+
+    window.adminLogout = () => {
+      if (confirm("Logout from Admin Panel?")) {
+        window.location.href = "index.html";
       }
+    };
 
-      // 1. USERS
-      onSnapshot(collection(db, "users"), (snap) => {
-        usersMap = {};
-        document.getElementById("statUsers").innerText = snap.size;
-        let html = "";
-        snap.forEach((docSnap) => {
-          const u = docSnap.data();
-          const uid = docSnap.id;
-          usersMap[uid] = u;
-          html += `
-            <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
-              <div>
-                <p class="font-extrabold text-sm">${u.username || "Player"} <span class="text-[10px] font-mono text-slate-400">(${uid.slice(0,8)})</span></p>
-                <p class="text-xs text-slate-500">KYC: <b>${u.kycStatus || "Pending"}</b> • Balance: <b class="text-emerald-600">₹${Number(u.balance || 0).toFixed(2)}</b></p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="adjustBalance('${uid}', 1)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">+ Add ₹</button>
-                <button type="button" onclick="adjustBalance('${uid}', -1)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">- Cut ₹</button>
-              </div>
-            </div>`;
-        });
-        document.getElementById("usersList").innerHTML = html || '<p class="text-center text-xs text-slate-500 py-6">Koi player nahi mila.</p>';
+    // TAB SWITCHER
+    window.switchTab = (tab) => {
+      ["deposits", "withdrawals", "kyc", "battles", "users"].forEach((t) => {
+        document.getElementById("panel-" + t).classList.add("hidden");
+        const btn = document.getElementById("tab-" + t);
+        btn.className = "tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm";
       });
+      document.getElementById("panel-" + tab).classList.remove("hidden");
+      const activeBtn = document.getElementById("tab-" + tab);
+      activeBtn.className = "tab-btn bg-zinc-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow";
+    };
 
-      // 2. TRANSACTIONS (DEPOSITS & WITHDRAWALS)
-      const txQ = query(collection(db, "transactions"), orderBy("createdAt", "desc"));
-      onSnapshot(txQ, (snap) => {
-        let depHtml = "";
-        let wdHtml = "";
-        let pendingDep = 0;
-        let pendingWd = 0;
+    function getUserName(uid) {
+      if (!usersMap[uid]) return (uid || "").slice(0, 8);
+      return usersMap[uid].kycName || usersMap[uid].username || "Player";
+    }
 
-        snap.forEach((docSnap) => {
-          const t = docSnap.data();
-          const id = docSnap.id;
-          const uName = (usersMap[t.uid] && usersMap[t.uid].username) || t.uid.slice(0,8);
-          const rawAmt = Math.abs(parseFloat(String(t.amount).replace(/[^\d.-]/g, "")) || 0);
+    // 1. USERS LISTENER
+    onSnapshot(collection(db, "users"), (snap) => {
+      usersMap = {};
+      let html = "";
+      snap.forEach((d) => {
+        const u = d.data();
+        const uid = d.id;
+        usersMap[uid] = u;
+        const name = u.kycName || u.username || "Player";
+        const kycColor = u.kycStatus === "Verified" ? "bg-emerald-100 text-emerald-700" : (u.kycStatus === "Under Review" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-600");
 
-          if (String(t.type || "").includes("Deposit")) {
-            const isPending = t.status === "Pending Verify";
-            if (isPending) pendingDep++;
-            depHtml += `
-              <div class="bg-white border ${isPending ? 'border-emerald-300' : 'border-slate-200'} rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
-                <div>
-                  <p class="font-extrabold text-sm">${uName} — <span class="text-emerald-600">+₹${rawAmt}</span></p>
-                  <p class="text-xs text-slate-600">UTR: <b class="select-all">${t.utr || "-"}</b> • Status: <b>${t.status}</b></p>
-                </div>
-                ${isPending ? `
-                  <div class="flex gap-1.5">
-                    <button type="button" onclick="approveDeposit('${id}','${t.uid}',${rawAmt})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✓ Approve</button>
-                    <button type="button" onclick="rejectDeposit('${id}')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✕ Reject</button>
-                  </div>` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${t.status}</span>`}
-              </div>`;
-          }
-
-          if (String(t.type || "").includes("Withdraw")) {
-            const isPending = t.status === "Pending Admin Approval";
-            if (isPending) pendingWd++;
-            wdHtml += `
-              <div class="bg-white border ${isPending ? 'border-blue-300' : 'border-slate-200'} rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
-                <div>
-                  <p class="font-extrabold text-sm">${uName} — <span class="text-red-600">₹${rawAmt}</span></p>
-                  <p class="text-xs text-slate-600">UPI: <b class="select-all text-blue-700">${t.upi || "-"}</b> • Status: <b>${t.status}</b></p>
-                </div>
-                ${isPending ? `
-                  <div class="flex gap-1.5">
-                    <button type="button" onclick="markPaid('${id}')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✓ Mark Paid</button>
-                    <button type="button" onclick="rejectWithdraw('${id}','${t.uid}',${rawAmt})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✕ Reject & Refund</button>
-                  </div>` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${t.status}</span>`}
-              </div>`;
-          }
-        });
-
-        document.getElementById("statDeposits").innerText = pendingDep;
-        document.getElementById("statWithdraws").innerText = pendingWd;
-        document.getElementById("depositsList").innerHTML = depHtml || '<p class="text-center text-xs text-slate-500 py-6">Koi deposit request nahi hai.</p>';
-        document.getElementById("withdrawsList").innerHTML = wdHtml || '<p class="text-center text-xs text-slate-500 py-6">Koi withdrawal request nahi hai.</p>';
+        html += `
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-extrabold">${name} <span class="text-[10px] px-2 py-0.5 rounded-full ml-1 ${kycColor}">${u.kycStatus || "Pending"}</span></p>
+              <p class="text-xs text-gray-500 font-mono">${u.phone || uid.slice(0, 12)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">₹${Number(u.balance || 0).toFixed(2)}</span>
+              <button type="button" onclick="adjustBalance('${uid}', 1)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Add</button>
+              <button type="button" onclick="adjustBalance('${uid}', -1)" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">- Deduct</button>
+            </div>
+          </div>`;
       });
+      document.getElementById("statPlayers").innerText = snap.size;
+      document.getElementById("panel-users").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No players found.</p>`;
+    });
 
-      // 3. KYC REQUESTS
-      const kycQ = query(collection(db, "kyc_requests"), orderBy("createdAt", "desc"));
-      onSnapshot(kycQ, (snap) => {
-        let html = "";
-        snap.forEach((docSnap) => {
-          const k = docSnap.data();
-          const id = docSnap.id;
-          const isPending = k.status === "Pending";
-          html += `
-            <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+    window.adjustBalance = async (uid, sign) => {
+      const label = sign > 0 ? "add to" : "deduct from";
+      const val = parseFloat(prompt(`Enter amount to ${label} ${getUserName(uid)}'s wallet:`));
+      if (!val || isNaN(val) || val <= 0) return;
+      await updateDoc(doc(db, "users", uid), { balance: increment(sign * val) });
+      alert("Balance updated!");
+    };
+
+    // 2. TRANSACTIONS (DEPOSITS & WITHDRAWALS)
+    onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => {
+      let depHtml = "";
+      let withHtml = "";
+      let pendingDep = 0;
+      let pendingWith = 0;
+
+      snap.forEach((d) => {
+        const t = d.data();
+        const tid = d.id;
+        const typeStr = (t.type || "").toLowerCase();
+        const amtNum = Math.abs(parseFloat(String(t.amount || "0").replace(/[^0-9.-]/g, ""))) || 0;
+        const isPending = (t.status || "").toLowerCase().includes("pending");
+
+        if (typeStr.includes("deposit")) {
+          if (isPending) pendingDep++;
+          depHtml += `
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p class="font-extrabold text-sm">${k.name}</p>
-                <p class="text-xs text-slate-600">Aadhaar: <b class="select-all">${k.aadhaar}</b> • Status: <b>${k.status}</b></p>
+                <p class="text-sm font-extrabold">${getUserName(t.uid)} — <span class="text-emerald-600">+₹${amtNum}</span></p>
+                <p class="text-xs text-gray-500">${t.type}</p>
+                <p class="text-[11px] font-bold mt-1 ${isPending ? 'text-amber-600' : 'text-gray-500'}">Status: ${t.status}</p>
               </div>
               ${isPending ? `
-                <div class="flex gap-1.5">
-                  <button type="button" onclick="handleKyc('${id}','${k.uid}','Verified')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✓ Verify</button>
-                  <button type="button" onclick="handleKyc('${id}','${k.uid}','Rejected')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✕ Reject</button>
-                </div>` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${k.status}</span>`}
+                <div class="flex gap-2">
+                  <button type="button" onclick="approveDeposit('${tid}', '${t.uid}', ${amtNum})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Approve</button>
+                  <button type="button" onclick="rejectTx('${tid}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Reject</button>
+                </div>` : ``}
             </div>`;
-        });
-        document.getElementById("kycList").innerHTML = html || '<p class="text-center text-xs text-slate-500 py-6">Koi KYC request nahi hai.</p>';
-      });
-
-      // 4. BATTLES (OPEN + RUNNING + WINNER PAYOUT)
-      const bQ = query(collection(db, "battles"), orderBy("createdAt", "desc"));
-      onSnapshot(bQ, (snap) => {
-        let activeCount = 0;
-        let html = "";
-        snap.forEach((docSnap) => {
-          const b = docSnap.data();
-          const bid = docSnap.id;
-          const status = b.status || "open";
-          if (status === "open" || status === "running") activeCount++;
-
-          const isRunning = status === "running";
-          const isOpen = status === "open";
-
-          let badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 uppercase">OPEN</span>`;
-          if (isRunning) badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase">RUNNING</span>`;
-          if (status === "completed") badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 uppercase">COMPLETED</span>`;
-
-          let actionsHtml = "";
-          if (isOpen) {
-            actionsHtml = `
-              <button type="button" onclick="cancelAndRefundOpen('${bid}','${b.uid}',${b.amount})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Delete & Refund</button>`;
-          } else if (isRunning) {
-            actionsHtml = `
-              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 mt-2">
-                <button type="button" onclick="payoutWinner('${bid}','${b.uid}','${b.name || 'Creator'}',${b.win})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🏆 Creator Won (+₹${b.win})</button>
-                <button type="button" onclick="payoutWinner('${bid}','${b.opponentUid}','${b.opponentName || 'Opponent'}',${b.win})" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🏆 Opponent Won (+₹${b.win})</button>
-                <button type="button" onclick="refundBoth('${bid}','${b.uid}','${b.opponentUid}',${b.amount})" class="bg-slate-600 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">↩️ Refund Both</button>
-              </div>`;
-          }
-
-          html += `
-            <div class="bg-white border ${isRunning ? 'border-emerald-300' : 'border-slate-200'} rounded-xl p-3.5 shadow-sm">
-              <div class="flex items-start justify-between gap-2">
-                <div class="space-y-1">
-                  <div class="flex items-center gap-2">
-                    ${badge}
-                    <p class="font-extrabold text-sm">${b.name || "Player"} ${isRunning ? '⚔️ ' + (b.opponentName || "Opponent") : ''}</p>
-                  </div>
-                  <p class="text-xs text-slate-600">Entry: <b>₹${b.amount}</b> • Winning Prize: <b class="text-emerald-600">₹${b.win}</b> ${b.roomCode ? '• Room: <b class="font-mono text-indigo-700 select-all">' + b.roomCode + '</b>' : ''}</p>
-                  ${isRunning ? `
-                    <p class="text-[11px] text-slate-500">
-                      Creator Result: <b class="${b.creatorResult === 'WON' ? 'text-emerald-600' : (b.creatorResult === 'LOST' ? 'text-red-600' : '')}">${b.creatorResult || 'Pending'}</b> •
-                      Opponent Result: <b class="${b.opponentResult === 'WON' ? 'text-emerald-600' : (b.opponentResult === 'LOST' ? 'text-red-600' : '')}">${b.opponentResult || 'Pending'}</b>
-                    </p>` : ''}
-                </div>
-                ${isOpen ? actionsHtml : ''}
+        } else if (typeStr.includes("withdraw")) {
+          if (isPending) pendingWith++;
+          withHtml += `
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-extrabold">${getUserName(t.uid)} — <span class="text-red-600">-₹${amtNum}</span></p>
+                <p class="text-xs text-gray-500">${t.type}</p>
+                <p class="text-[11px] font-bold mt-1 ${isPending ? 'text-amber-600' : 'text-gray-500'}">Status: ${t.status}</p>
               </div>
-              ${isRunning ? actionsHtml : ''}
+              ${isPending ? `
+                <div class="flex gap-2">
+                  <button type="button" onclick="approveWithdraw('${tid}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Mark Paid</button>
+                  <button type="button" onclick="rejectWithdraw('${tid}', '${t.uid}', ${amtNum})" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Reject &amp; Refund</button>
+                </div>` : ``}
             </div>`;
-        });
-        document.getElementById("statBattles").innerText = activeCount;
-        document.getElementById("battlesList").innerHTML = html || '<p class="text-center text-xs text-slate-500 py-6">Koi battle nahi hai.</p>';
+        }
       });
-    };
 
-    // ADMIN ACTIONS
-    window.approveDeposit = async (txId, uid, amt) => {
-      if (!confirm("₹" + amt + " is player ke wallet mein add karein?")) return;
+      document.getElementById("statDeposits").innerText = pendingDep;
+      document.getElementById("statWithdrawals").innerText = pendingWith;
+      document.getElementById("panel-deposits").innerHTML = depHtml || `<p class="text-center text-xs text-gray-500 py-8">No deposit requests found.</p>`;
+      document.getElementById("panel-withdrawals").innerHTML = withHtml || `<p class="text-center text-xs text-gray-500 py-8">No withdrawal requests found.</p>`;
+    });
+
+    window.approveDeposit = async (tid, uid, amt) => {
+      if (!confirm(`Approve ₹${amt} deposit for ${getUserName(uid)}?`)) return;
       await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
-      await updateDoc(doc(db, "transactions", txId), { status: "Approved" });
-      alert("Balance add ho gaya!");
+      await updateDoc(doc(db, "transactions", tid), { status: "Approved" });
     };
-
-    window.rejectDeposit = async (txId) => {
-      if (!confirm("Deposit request reject karein?")) return;
-      await updateDoc(doc(db, "transactions", txId), { status: "Rejected" });
+    window.rejectTx = async (tid) => {
+      if (!confirm("Reject this deposit request?")) return;
+      await updateDoc(doc(db, "transactions", tid), { status: "Rejected" });
     };
-
-    window.markPaid = async (txId) => {
-      if (!confirm("Kya aapne UPI se payment kar diya hai?")) return;
-      await updateDoc(doc(db, "transactions", txId), { status: "Paid" });
+    window.approveWithdraw = async (tid) => {
+      if (!confirm("Mark this withdrawal as Paid?")) return;
+      await updateDoc(doc(db, "transactions", tid), { status: "Paid" });
     };
-
-    window.rejectWithdraw = async (txId, uid, amt) => {
-      if (!confirm("Withdrawal reject karke ₹" + amt + " refund karein?")) return;
+    window.rejectWithdraw = async (tid, uid, amt) => {
+      if (!confirm(`Reject withdrawal and refund ₹${amt} to ${getUserName(uid)}?`)) return;
       await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
-      await updateDoc(doc(db, "transactions", txId), { status: "Rejected (Refunded)" });
-      alert("Amount refund ho gaya!");
+      await updateDoc(doc(db, "transactions", tid), { status: "Rejected (Refunded)" });
     };
 
-    window.handleKyc = async (reqId, uid, status) => {
-      await updateDoc(doc(db, "kyc_requests", reqId), { status: status });
-      await updateDoc(doc(db, "users", uid), { kycStatus: status });
+    // 3. KYC REQUESTS
+    onSnapshot(query(collection(db, "kyc_requests"), orderBy("createdAt", "desc")), (snap) => {
+      let html = "";
+      snap.forEach((d) => {
+        const k = d.data();
+        const kid = d.id;
+        const isPending = k.status === "Pending";
+        html += `
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-extrabold">${k.name || "Unknown"}</p>
+              <p class="text-xs text-gray-600 font-mono">Aadhaar: ${k.aadhaar || "-"}</p>
+              <p class="text-[11px] font-bold mt-1 ${isPending ? 'text-amber-600' : 'text-emerald-600'}">Status: ${k.status}</p>
+            </div>
+            ${isPending ? `
+              <div class="flex gap-2">
+                <button type="button" onclick="approveKyc('${kid}', '${k.uid}', '${(k.name || "").replace(/'/g, "")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Approve</button>
+                <button type="button" onclick="rejectKyc('${kid}', '${k.uid}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Reject</button>
+              </div>` : ``}
+          </div>`;
+      });
+      document.getElementById("panel-kyc").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No KYC requests found.</p>`;
+    });
+
+    window.approveKyc = async (kid, uid, name) => {
+      await updateDoc(doc(db, "kyc_requests", kid), { status: "Approved" });
+      await updateDoc(doc(db, "users", uid), { kycStatus: "Verified", kycName: name, username: name });
+    };
+    window.rejectKyc = async (kid, uid) => {
+      await updateDoc(doc(db, "kyc_requests", kid), { status: "Rejected" });
+      await updateDoc(doc(db, "users", uid), { kycStatus: "Rejected" });
     };
 
-    window.cancelAndRefundOpen = async (bid, uid, amt) => {
-      if (!confirm("Open battle delete karke ₹" + amt + " creator ko refund karein?")) return;
-      await deleteDoc(doc(db, "battles", bid));
-      await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
-      alert("Battle delete & refund ho gaya!");
-    };
+    // 4. BATTLES & PAYOUT (WITH WINNING SCREENSHOTS)
+    onSnapshot(query(collection(db, "battles"), orderBy("createdAt", "desc")), (snap) => {
+      let html = "";
+      let activeCount = 0;
 
-    window.payoutWinner = async (bid, winnerUid, winnerName, prize) => {
-      if (!winnerUid) return alert("Winner UID nahi mili!");
-      if (!confirm(winnerName + " ko winner banakar ₹" + prize + " wallet mein add karein?")) return;
+      snap.forEach((d) => {
+        const b = d.data();
+        const bid = d.id;
+        if (b.status === "open" || b.status === "running") activeCount++;
+
+        const cName = b.name || getUserName(b.uid);
+        const oName = b.opponentName || (b.opponentUid ? getUserName(b.opponentUid) : "Waiting...");
+        const cShot = b.creatorScreenshot
+          ? `<img src="${b.creatorScreenshot}" onclick="openImgModal('${b.creatorScreenshot}', 'Creator Screenshot: ${cName}')" class="mt-2 w-full max-h-40 object-contain rounded-lg border border-emerald-400 cursor-pointer hover:opacity-90" title="Click to zoom" />`
+          : `<p class="text-[10px] text-gray-400 mt-1">No screenshot</p>`;
+        const oShot = b.opponentScreenshot
+          ? `<img src="${b.opponentScreenshot}" onclick="openImgModal('${b.opponentScreenshot}', 'Opponent Screenshot: ${oName}')" class="mt-2 w-full max-h-40 object-contain rounded-lg border border-emerald-400 cursor-pointer hover:opacity-90" title="Click to zoom" />`
+          : `<p class="text-[10px] text-gray-400 mt-1">No screenshot</p>`;
+
+        const statusBadge = b.status === "running"
+          ? "bg-emerald-100 text-emerald-700"
+          : (b.status === "open" ? "bg-amber-100 text-amber-700" : "bg-gray-200 text-gray-700");
+
+        html += `
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${statusBadge}">${b.status}</span>
+                <span class="text-xs font-extrabold">Entry: ₹${b.amount} | Prize: <span class="text-emerald-600">₹${b.win}</span></span>
+              </div>
+              <span class="text-xs font-mono bg-gray-100 px-2.5 py-0.5 rounded-lg">Room: <b>${b.roomCode || "Not set"}</b></span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs">
+                <p class="font-extrabold text-sky-900">Creator: ${cName}</p>
+                <p class="mt-1">Result: <b class="text-black">${b.creatorResult || "Pending"}</b></p>
+                ${cShot}
+              </div>
+              <div class="bg-orange-50 border border-orange-200 rounded-xl p-3 text-xs">
+                <p class="font-extrabold text-orange-900">Opponent: ${oName}</p>
+                <p class="mt-1">Result: <b class="text-black">${b.opponentResult || "Pending"}</b></p>
+                ${oShot}
+              </div>
+            </div>
+
+            ${(b.status === "running" && b.opponentUid) ? `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                <button type="button" onclick="settleWinner('${bid}', '${b.uid}', ${b.win}, '${cName}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-xl">🏆 ${cName} Wins (₹${b.win})</button>
+                <button type="button" onclick="settleWinner('${bid}', '${b.opponentUid}', ${b.win}, '${oName}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold py-2.5 rounded-xl">🏆 ${oName} Wins (₹${b.win})</button>
+                <button type="button" onclick="cancelAndRefundBoth('${bid}', '${b.uid}', '${b.opponentUid}', ${b.amount})" class="bg-gray-600 hover:bg-gray-700 text-white text-xs font-extrabold py-2.5 rounded-xl">↩️ Cancel &amp; Refund Both</button>
+              </div>` : ``}
+            ${b.status === "open" ? `
+              <button type="button" onclick="cancelOpenAdmin('${bid}', '${b.uid}', ${b.amount})" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 rounded-xl">Cancel Open Battle &amp; Refund ₹${b.amount}</button>` : ``}
+          </div>`;
+      });
+
+      document.getElementById("statBattles").innerText = activeCount;
+      document.getElementById("panel-battles").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No battles found.</p>`;
+    });
+
+    window.settleWinner = async (bid, winnerUid, prize, winnerName) => {
+      if (!confirm(`Confirm ${winnerName} as winner and credit ₹${prize}?`)) return;
       await updateDoc(doc(db, "users", winnerUid), { balance: increment(prize) });
+      await updateDoc(doc(db, "battles", bid), { status: "completed", winnerUid: winnerUid, winnerName: winnerName });
       await addDoc(collection(db, "transactions"), {
         uid: winnerUid,
-        type: "Battle Win Prize",
+        type: "Battle Win",
         amount: "+" + prize,
         status: "Credited",
         color: "text-emerald-600",
         createdAt: serverTimestamp()
       });
-      await updateDoc(doc(db, "battles", bid), { status: "completed", winner: winnerName });
-      alert("₹" + prize + " " + winnerName + " ke wallet mein add ho gaya!");
+      alert(`₹${prize} credited to ${winnerName}!`);
     };
 
-    window.refundBoth = async (bid, creatorUid, oppUid, amt) => {
-      if (!confirm("Dono players ko ₹" + amt + " wapas refund karein?")) return;
-      if (creatorUid) {
-        await updateDoc(doc(db, "users", creatorUid), { balance: increment(amt) });
-        await addDoc(collection(db, "transactions"), {
-          uid: creatorUid, type: "Battle Refund", amount: "+" + amt, status: "Refunded", color: "text-emerald-600", createdAt: serverTimestamp()
-        });
-      }
-      if (oppUid) {
-        await updateDoc(doc(db, "users", oppUid), { balance: increment(amt) });
-        await addDoc(collection(db, "transactions"), {
-          uid: oppUid, type: "Battle Refund", amount: "+" + amt, status: "Refunded", color: "text-emerald-600", createdAt: serverTimestamp()
-        });
-      }
-      await updateDoc(doc(db, "battles", bid), { status: "completed", winner: "Refunded" });
-      alert("Dono players ko refund mil gaya!");
+    window.cancelAndRefundBoth = async (bid, cUid, oUid, amt) => {
+      if (!confirm(`Cancel battle and refund ₹${amt} to BOTH players?`)) return;
+      await updateDoc(doc(db, "users", cUid), { balance: increment(amt) });
+      await updateDoc(doc(db, "users", oUid), { balance: increment(amt) });
+      await updateDoc(doc(db, "battles", bid), { status: "cancelled" });
+      alert("Both players refunded!");
     };
 
-    window.adjustBalance = async (uid, sign) => {
-      const val = prompt(sign > 0 ? "Kitne ₹ add karne hain?" : "Kitne ₹ cut karne hain?");
-      const amt = parseFloat(val);
-      if (!amt || amt <= 0) return;
-      await updateDoc(doc(db, "users", uid), { balance: increment(sign * amt) });
-      alert("Balance update ho gaya!");
+    window.cancelOpenAdmin = async (bid, cUid, amt) => {
+      if (!confirm(`Cancel open battle and refund ₹${amt}?`)) return;
+      await updateDoc(doc(db, "users", cUid), { balance: increment(amt) });
+      await deleteDoc(doc(db, "battles", bid));
+      alert("Open battle cancelled & refunded!");
     };
-  </script>
-
-  <!-- UI & PIN CHECK -->
-  <script>
-    var ADMIN_PIN = "1234"; // Yahan apna secret PIN set karein
-
-    function checkPin() {
-      var entered = document.getElementById("adminPinInput").value.trim();
-      if (entered === ADMIN_PIN) {
-        sessionStorage.setItem("sl_admin", "1");
-        document.getElementById("loginScreen").classList.add("hidden");
-        document.getElementById("adminApp").classList.remove("hidden");
-        if (window.startAdminDb) window.startAdminDb();
-      } else {
-        document.getElementById("pinError").classList.remove("hidden");
-      }
-    }
-
-    function logoutAdmin() {
-      sessionStorage.removeItem("sl_admin");
-      location.reload();
-    }
-
-    function switchTab(name) {
-      document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.add("hidden"); });
-      document.getElementById("tab-" + name).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(function(b) {
-        b.className = "tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap";
-      });
-      document.getElementById("tabBtn-" + name).className = "tab-btn bg-zinc-900 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap";
-    }
-
-    if (sessionStorage.getItem("sl_admin") === "1") {
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("adminApp").classList.remove("hidden");
-      window.addEventListener("load", function() {
-        if (window.startAdminDb) window.startAdminDb();
-      });
-    }
   </script>
 </body>
 </html>
