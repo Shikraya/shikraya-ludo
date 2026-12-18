@@ -11,6 +11,55 @@
 </head>
 <body id="appBody" class="bg-gray-50 text-gray-900 min-h-screen transition-colors duration-200">
 
+  <!-- MOBILE OTP LOGIN SCREEN (Shown when logged out) -->
+  <div id="authScreen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-zinc-900 to-emerald-950 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-gray-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="text-center space-y-2">
+        <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 mx-auto rounded-full border-4 border-yellow-400 shadow object-cover" />
+        <h1 class="text-xl font-black tracking-tight">Shikraya Ludo Players</h1>
+        <p class="text-xs text-gray-500">Apne Mobile Number se OTP Login karein (₹10 Bonus!)</p>
+      </div>
+
+      <!-- Step 1: Phone Number -->
+      <div id="phoneStep" class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">Mobile Number</label>
+          <div class="flex border border-gray-300 rounded-xl overflow-hidden focus-within:border-emerald-500">
+            <span class="bg-gray-100 px-3 py-2.5 text-sm font-bold text-gray-700 border-r border-gray-300">+91</span>
+            <input id="loginPhone" type="tel" maxlength="10" placeholder="10-digit mobile number" onkeydown="if(event.key==='Enter') sendOtp()" class="flex-1 px-3 py-2.5 text-sm font-semibold outline-none" />
+          </div>
+        </div>
+        <div id="recaptcha-container" class="flex justify-center"></div>
+        <button type="button" id="sendOtpBtn" onclick="sendOtp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
+          Send OTP
+        </button>
+      </div>
+
+      <!-- Step 2: Verify OTP -->
+      <div id="otpStep" class="hidden space-y-3 text-xs">
+        <p class="text-center text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 font-semibold">
+          OTP bhej diya gaya hai: <b id="otpPhoneDisplay">+91</b>
+        </p>
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">Enter 6-Digit OTP</label>
+          <input id="loginOtp" type="tel" maxlength="6" placeholder="------" onkeydown="if(event.key==='Enter') verifyOtp()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-center text-lg font-black tracking-[0.4em] outline-none focus:border-emerald-500" />
+        </div>
+        <button type="button" id="verifyOtpBtn" onclick="verifyOtp()" class="w-full bg-zinc-900 hover:bg-emerald-600 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
+          Verify & Login
+        </button>
+        <button type="button" onclick="resetPhoneStep()" class="w-full text-xs text-gray-500 hover:text-gray-800 font-semibold underline">
+          ← Change Mobile Number
+        </button>
+      </div>
+
+      <p id="authError" class="hidden text-xs text-red-600 font-semibold text-center bg-red-50 border border-red-200 rounded-lg p-2"></p>
+
+      <p class="text-[11px] text-center text-gray-500">
+        Help chahiye? <a href="https://t.me/shikrayasahib" target="_blank" class="text-sky-600 font-bold underline">Telegram Support</a>
+      </p>
+    </div>
+  </div>
+
   <div class="flex min-h-screen w-full relative">
     
     <!-- SIDEBAR DRAWER MENU -->
@@ -238,14 +287,14 @@
               <div>
                 <label class="text-xs font-bold text-gray-600 block mb-1">Username</label>
                 <div class="flex gap-2">
-                  <input id="profileUsername" type="text" value="Sahib_SL1001" readonly class="flex-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
+                  <input id="profileUsername" type="text" value="Player" readonly class="flex-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
                   <button type="button" id="editNameBtn" onclick="toggleEditUsername()" class="bg-zinc-900 hover:bg-zinc-700 text-white px-4 py-2 rounded-lg text-xs font-bold">Edit</button>
                 </div>
               </div>
 
               <div>
-                <label class="text-xs font-bold text-gray-600 block mb-1">Player ID</label>
-                <input id="profileUid" type="text" value="Loading..." readonly class="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-xs font-mono outline-none" />
+                <label class="text-xs font-bold text-gray-600 block mb-1">Mobile Number</label>
+                <input id="profilePhone" type="text" value="Loading..." readonly class="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-xs font-mono outline-none" />
               </div>
 
               <div id="kycBox" class="border border-amber-400 bg-amber-50 rounded-xl p-3 flex items-center justify-between">
@@ -282,7 +331,7 @@
             </div>
           </div>
 
-          <button type="button" onclick="alert('Firebase connected!')" class="w-full border border-red-400 text-red-600 hover:bg-red-50 py-2.5 rounded-xl font-bold text-sm tracking-wide">
+          <button type="button" onclick="logoutUser()" class="w-full border border-red-400 text-red-600 hover:bg-red-50 py-2.5 rounded-xl font-bold text-sm tracking-wide">
             LOG OUT
           </button>
         </div>
@@ -441,10 +490,10 @@
     </div>
   </div>
 
-  <!-- FIREBASE LIVE INTEGRATION -->
+  <!-- FIREBASE LIVE INTEGRATION + PHONE OTP -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -461,25 +510,106 @@
     const db = getFirestore(app);
 
     let currentUid = null;
+    let confirmationResult = null;
+    let recaptchaVerifier = null;
     window.balance = 10;
     window.pendingAmount = 0;
     window.username = "Player";
+
+    function showAuthError(msg) {
+      const el = document.getElementById("authError");
+      el.innerText = msg;
+      el.classList.remove("hidden");
+    }
+
+    function hideAuthError() {
+      document.getElementById("authError").classList.add("hidden");
+    }
 
     function updateBalanceUI() {
       document.getElementById("balance").innerText = window.balance.toFixed(2);
       document.getElementById("walletBalance").innerText = window.balance.toFixed(2);
     }
 
-    signInAnonymously(auth).catch((err) => {
-      console.error("Auth error:", err);
-      document.getElementById("dbStatus").innerText = "Offline";
-      document.getElementById("dbStatus").className = "text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-red-100 text-red-700";
-    });
+    // PHONE OTP: SEND
+    window.sendOtp = async () => {
+      hideAuthError();
+      const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
+      if (rawPhone.length !== 10) return showAuthError("Kripya sahi 10-digit mobile number daalein.");
+      const fullPhone = "+91" + rawPhone;
+      const btn = document.getElementById("sendOtpBtn");
+      btn.disabled = true;
+      btn.innerText = "Sending OTP...";
 
+      try {
+        if (!recaptchaVerifier) {
+          recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+            size: "invisible"
+          });
+        }
+        confirmationResult = await signInWithPhoneNumber(auth, fullPhone, recaptchaVerifier);
+        document.getElementById("otpPhoneDisplay").innerText = fullPhone;
+        document.getElementById("phoneStep").classList.add("hidden");
+        document.getElementById("otpStep").classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        showAuthError("OTP nahi bheja ja saka: " + (err.message || err.code));
+        if (recaptchaVerifier) {
+          try { recaptchaVerifier.clear(); } catch (e) {}
+          recaptchaVerifier = null;
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Send OTP";
+      }
+    };
+
+    // PHONE OTP: VERIFY
+    window.verifyOtp = async () => {
+      hideAuthError();
+      const code = document.getElementById("loginOtp").value.trim();
+      if (code.length !== 6) return showAuthError("6-digit OTP daalein.");
+      if (!confirmationResult) return showAuthError("Pehle OTP bhejein.");
+      const btn = document.getElementById("verifyOtpBtn");
+      btn.disabled = true;
+      btn.innerText = "Verifying...";
+
+      try {
+        await confirmationResult.confirm(code);
+        document.getElementById("authScreen").classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        showAuthError("Galat OTP! Dubara check karein.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Verify & Login";
+      }
+    };
+
+    window.resetPhoneStep = () => {
+      hideAuthError();
+      document.getElementById("otpStep").classList.add("hidden");
+      document.getElementById("phoneStep").classList.remove("hidden");
+      document.getElementById("loginOtp").value = "";
+    };
+
+    window.logoutUser = async () => {
+      if (!confirm("Kya aap logout karna chahte hain?")) return;
+      await signOut(auth);
+      location.reload();
+    };
+
+    // AUTH STATE LISTENER
     onAuthStateChanged(auth, async (user) => {
-      if (!user) return;
+      if (!user) {
+        document.getElementById("authScreen").classList.remove("hidden");
+        document.getElementById("dbStatus").innerText = "Login";
+        return;
+      }
+
+      document.getElementById("authScreen").classList.add("hidden");
       currentUid = user.uid;
-      document.getElementById("profileUid").value = currentUid.slice(0, 12).toUpperCase();
+      document.getElementById("profilePhone").value = user.phoneNumber || ("ID: " + currentUid.slice(0, 10));
       document.getElementById("dbStatus").innerText = "Live ●";
       document.getElementById("dbStatus").className = "text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
 
@@ -487,7 +617,8 @@
       const snap = await getDoc(userRef);
       if (!snap.exists()) {
         await setDoc(userRef, {
-          username: "Player_" + currentUid.slice(0, 5),
+          username: "Player_" + (user.phoneNumber ? user.phoneNumber.slice(-4) : currentUid.slice(0, 5)),
+          phone: user.phoneNumber || "",
           balance: 10,
           kycStatus: "Pending",
           createdAt: serverTimestamp()
