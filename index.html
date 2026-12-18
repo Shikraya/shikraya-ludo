@@ -11,7 +11,7 @@
 </head>
 <body id="appBody" class="bg-gray-50 text-gray-900 min-h-screen transition-colors duration-200">
 
-  <!-- MOBILE OTP LOGIN MODAL (Opens on PLAY NOW) -->
+  <!-- MOBILE OTP LOGIN MODAL -->
   <div id="authScreen" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white text-gray-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 relative">
       <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-xl font-bold">✕</button>
@@ -62,7 +62,7 @@
     </div>
   </div>
 
-  <!-- WINNING SCREENSHOT UPLOAD MODAL (Camera / Files) -->
+  <!-- WINNING SCREENSHOT UPLOAD MODAL -->
   <div id="winModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl text-center">
       <div class="flex justify-between items-center border-b pb-2">
@@ -173,7 +173,7 @@
           </div>
         </header>
 
-        <!-- LANDING VIEW (Before Login) -->
+        <!-- LANDING VIEW -->
         <div id="landingView" class="flex-1 flex flex-col justify-between p-6 text-center">
           <div class="my-auto space-y-5 py-10">
             <div class="text-7xl select-none">🎲</div>
@@ -192,7 +192,7 @@
           </div>
         </div>
 
-        <!-- HOME / PLAY VIEW (After Login) -->
+        <!-- HOME / PLAY VIEW -->
         <div id="homeView" class="hidden p-4 space-y-4">
           <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-xl p-3 text-xs leading-relaxed text-gray-800 shadow-sm space-y-1">
             <p class="font-extrabold text-red-600 flex items-center gap-1">📢 Important Notice</p>
@@ -244,7 +244,7 @@
           </div>
         </div>
 
-        <!-- REAL 1v1 BATTLE LOBBY VIEW -->
+        <!-- BATTLE LOBBY VIEW -->
         <div id="lobbyView" class="hidden p-4 space-y-4">
           <div class="flex items-center justify-between">
             <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back to Games</button>
@@ -258,7 +258,6 @@
             </button>
           </div>
 
-          <!-- Open Battles Section -->
           <div class="flex items-center gap-2 pt-1">
             <div class="h-[1.5px] bg-gray-300 flex-1"></div>
             <h3 id="lobbyTitle" class="text-sm font-extrabold text-gray-700 whitespace-nowrap">🏆 Open Battles (Ludo Classic) 🏆</h3>
@@ -266,7 +265,6 @@
           </div>
           <div id="openBattleList" class="space-y-2.5"></div>
 
-          <!-- Running Battles Section -->
           <div class="flex items-center gap-2 pt-2">
             <div class="h-[1.5px] bg-emerald-300 flex-1"></div>
             <h3 class="text-sm font-extrabold text-emerald-700 whitespace-nowrap">⚔️ Running Battles ⚔️</h3>
@@ -275,7 +273,7 @@
           <div id="runningBattleList" class="space-y-2.5"></div>
         </div>
 
-        <!-- FULL DEDICATED TABLE / MATCH ROOM VIEW -->
+        <!-- FULL DEDICATED TABLE VIEW -->
         <div id="tableView" class="hidden p-4 space-y-4">
           <div class="flex items-center justify-between">
             <button type="button" onclick="backToLobby()" class="text-sm font-bold text-emerald-600 hover:underline">← Back to Battles</button>
@@ -311,11 +309,17 @@
 
           <div class="border border-gray-200 bg-gray-50 text-gray-900 rounded-xl p-3 space-y-2">
             <h3 class="font-bold text-sm text-blue-700">🏦 Withdraw Cash (Min ₹300)</h3>
+            <p class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+              ⏰ Withdrawal Timing: 10:00 AM – 11:00 PM IST
+            </p>
             <input id="upiId" type="text" placeholder="Enter UPI ID (e.g. name@ybl)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
             <div class="flex gap-2">
               <input id="withdrawAmt" type="number" placeholder="Amount (₹)" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
-              <button type="button" onclick="withdrawCash()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold">WITHDRAW</button>
+              <button type="button" id="withdrawBtn" onclick="withdrawCash()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold disabled:bg-gray-400 disabled:cursor-not-allowed">WITHDRAW</button>
             </div>
+            <p id="withdrawTimeNotice" class="hidden text-[11px] font-bold text-red-600 text-center bg-red-50 border border-red-200 rounded-lg p-1.5">
+              Withdrawals are currently closed. Please try between 10:00 AM and 11:00 PM IST.
+            </p>
           </div>
         </div>
 
@@ -351,13 +355,13 @@
                 <input id="profilePhone" type="text" value="Loading..." readonly class="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-xs font-mono outline-none" />
               </div>
 
-              <div id="kycBox" class="border border-amber-400 bg-amber-50 rounded-xl p-3 flex items-center justify-between">
+              <div id="kycBox" class="border border-blue-400 bg-blue-50 rounded-xl p-3 flex items-center justify-between">
                 <div>
-                  <p class="text-[11px] text-gray-600">KYC Status</p>
-                  <p id="kycStatusText" class="text-sm font-extrabold text-amber-600">Pending</p>
+                  <p class="text-[11px] text-gray-600">DigiLocker KYC Status</p>
+                  <p id="kycStatusText" class="text-sm font-extrabold text-blue-700">Pending</p>
                 </div>
-                <button type="button" id="kycActionBtn" onclick="openKycModal()" class="border border-amber-600 text-amber-700 bg-white hover:bg-amber-100 px-3 py-1.5 rounded-lg text-xs font-bold">
-                  Complete KYC
+                <button type="button" id="kycActionBtn" onclick="openKycModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">
+                  Verify via DigiLocker
                 </button>
               </div>
             </div>
@@ -484,25 +488,50 @@
     </div>
   </div>
 
-  <!-- AADHAAR KYC MODAL -->
-  <div id="kycModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+  <!-- DIGILOCKER KYC VERIFICATION MODAL -->
+  <div id="kycModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-extrabold text-base text-indigo-700">🪪 Aadhaar KYC Verification</h3>
+        <div class="flex items-center gap-2">
+          <span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded">DL</span>
+          <h3 class="font-extrabold text-base text-blue-800">DigiLocker KYC Verification</h3>
+        </div>
         <button type="button" onclick="closeKycModal()" class="text-xl font-bold text-gray-500">✕</button>
       </div>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-[11px] text-blue-900 space-y-1">
+        <p class="font-bold">How to verify via DigiLocker:</p>
+        <p>1. Open <a href="https://www.digilocker.gov.in/" target="_blank" class="underline font-bold text-blue-700">DigiLocker</a> app/site &amp; download your Aadhaar.</p>
+        <p>2. Enter details below and upload your Aadhaar image/screenshot.</p>
+      </div>
+
       <div class="space-y-2.5 text-left text-xs">
         <div>
-          <label class="font-bold text-gray-700 block mb-1">Full Name (As on Aadhaar)</label>
-          <input id="kycName" type="text" placeholder="Enter your full name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+          <label class="font-bold text-gray-700 block mb-1">Full Name (As on DigiLocker Aadhaar)</label>
+          <input id="kycName" type="text" placeholder="Enter your full name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" />
         </div>
         <div>
           <label class="font-bold text-gray-700 block mb-1">12-Digit Aadhaar Number</label>
-          <input id="kycAadhaar" type="text" maxlength="12" placeholder="Enter 12-digit number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+          <input id="kycAadhaar" type="tel" maxlength="12" placeholder="Enter 12-digit number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" />
         </div>
+
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">Upload DigiLocker Aadhaar Document / Screenshot</label>
+          <input id="kycFileInput" type="file" accept="image/*" onchange="previewKycImage(event)" class="hidden" />
+          <button type="button" onclick="document.getElementById('kycFileInput').click()" class="w-full border-2 border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl py-3 text-xs font-bold">
+            📄 Choose DigiLocker Aadhaar Image
+          </button>
+          <img id="kycPreview" src="" alt="Aadhaar Preview" class="hidden w-full max-h-36 object-contain rounded-lg border border-gray-200 mt-2 mx-auto" />
+        </div>
+
+        <label class="flex items-start gap-2 pt-1 cursor-pointer">
+          <input id="kycConsent" type="checkbox" class="mt-0.5 accent-blue-600" />
+          <span class="text-[10px] text-gray-600">I confirm this Aadhaar document is fetched from my DigiLocker account and is genuine.</span>
+        </label>
       </div>
-      <button type="button" onclick="submitKyc()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-bold text-sm">
-        Submit KYC for Review
+
+      <button type="button" id="submitKycBtn" onclick="submitKyc()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-bold text-sm shadow">
+        Submit DigiLocker KYC
       </button>
     </div>
   </div>
@@ -538,7 +567,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE LIVE INTEGRATION + PHONE OTP + AUTO-BOT + SCREENSHOT UPLOAD -->
+  <!-- FIREBASE LIVE INTEGRATION -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -565,6 +594,7 @@
     let activeWinBid = null;
     let activeWinRole = null;
     let winScreenshotData = "";
+    window.kycDocData = "";
 
     window.isLoggedIn = false;
     window.balance = 10;
@@ -603,7 +633,6 @@
         document.getElementById("phoneStep").classList.add("hidden");
         document.getElementById("otpStep").classList.remove("hidden");
       } catch (err) {
-        console.error(err);
         showAuthError("Failed to send OTP: " + (err.message || err.code));
         if (recaptchaVerifier) {
           try { recaptchaVerifier.clear(); } catch (e) {}
@@ -629,7 +658,6 @@
         await confirmationResult.confirm(code);
         document.getElementById("authScreen").classList.add("hidden");
       } catch (err) {
-        console.error(err);
         showAuthError("Invalid OTP. Please check and try again.");
       } finally {
         btn.disabled = false;
@@ -808,7 +836,6 @@
           updateBalanceUI();
           document.getElementById("profileUsername").value = window.username;
 
-          // SHOW KYC NAME (OR USERNAME) IN BOTH SIDEBAR HEADER & NAME
           const displayName = data.kycName || window.username.split("_")[0] || "Player";
           document.getElementById("sidebarName").innerText = displayName + " 👋";
           document.getElementById("sidebarHeaderName").innerText = displayName;
@@ -816,7 +843,6 @@
         }
       });
 
-      // REAL 1v1 OPEN & RUNNING BATTLES
       const bQuery = query(collection(db, "battles"), orderBy("createdAt", "desc"));
       onSnapshot(bQuery, (snapshot) => {
         latestBattles = {};
@@ -909,17 +935,20 @@
       await updateDoc(doc(db, "users", currentUid), { username: newName });
     };
 
-    window.submitKycDb = async (name, aadhaar) => {
+    window.submitKycDb = async (name, aadhaar, docImg) => {
       if (!currentUid) return;
       await updateDoc(doc(db, "users", currentUid), {
         kycStatus: "Under Review",
         kycName: name,
-        username: name
+        username: name,
+        kycMethod: "DigiLocker"
       });
       await addDoc(collection(db, "kyc_requests"), {
         uid: currentUid,
         name: name,
         aadhaar: aadhaar,
+        method: "DigiLocker",
+        docImage: docImg || "",
         status: "Pending",
         createdAt: serverTimestamp()
       });
@@ -989,7 +1018,6 @@
       openTableView(bid);
     };
 
-    // AUTO-BOT: STRICT 8-DIGIT ROOM CODE VALIDATOR
     window.saveRoomCode = async (bid) => {
       const input = document.getElementById("rc-" + bid);
       const val = input.value.trim();
@@ -1015,7 +1043,6 @@
       await updateDoc(doc(db, "battles", bid), updateData);
     };
 
-    // WINNING SCREENSHOT MODAL FUNCTIONS
     window.openWinModal = (bid, role) => {
       activeWinBid = bid;
       activeWinRole = role;
@@ -1126,6 +1153,27 @@
       alert("Room Code copied: " + txt);
     }
 
+    // WITHDRAWAL TIMING LOCK (10:00 AM - 11:00 PM IST)
+    function isWithdrawalWindowOpen() {
+      var now = new Date();
+      var istTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+      var hour = istTime.getHours();
+      return hour >= 10 && hour < 23;
+    }
+
+    function updateWithdrawTimingUI() {
+      var btn = document.getElementById("withdrawBtn");
+      var notice = document.getElementById("withdrawTimeNotice");
+      if (!btn || !notice) return;
+      if (isWithdrawalWindowOpen()) {
+        btn.disabled = false;
+        notice.classList.add("hidden");
+      } else {
+        btn.disabled = true;
+        notice.classList.remove("hidden");
+      }
+    }
+
     function installApp() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
@@ -1156,7 +1204,10 @@
       }
       hideAllViews();
       if (page === "home") document.getElementById("homeView").classList.remove("hidden");
-      if (page === "wallet") document.getElementById("walletView").classList.remove("hidden");
+      if (page === "wallet") {
+        document.getElementById("walletView").classList.remove("hidden");
+        updateWithdrawTimingUI();
+      }
       if (page === "history") document.getElementById("historyView").classList.remove("hidden");
       if (page === "profile") document.getElementById("profileView").classList.remove("hidden");
       if (page === "refer") document.getElementById("referView").classList.remove("hidden");
@@ -1188,16 +1239,50 @@
       }
     }
 
-    function openKycModal() { document.getElementById("kycModal").classList.remove("hidden"); }
+    // DIGILOCKER KYC FUNCTIONS
+    function openKycModal() {
+      window.kycDocData = "";
+      document.getElementById("kycFileInput").value = "";
+      document.getElementById("kycPreview").classList.add("hidden");
+      document.getElementById("kycConsent").checked = false;
+      document.getElementById("kycModal").classList.remove("hidden");
+    }
     function closeKycModal() { document.getElementById("kycModal").classList.add("hidden"); }
+
+    function previewKycImage(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var canvas = document.createElement("canvas");
+          var maxW = 700;
+          var scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          window.kycDocData = canvas.toDataURL("image/jpeg", 0.65);
+          var prev = document.getElementById("kycPreview");
+          prev.src = window.kycDocData;
+          prev.classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function submitKyc() {
       var name = document.getElementById("kycName").value.trim();
       var num = document.getElementById("kycAadhaar").value.trim();
-      if (name.length < 3) return alert("Please enter your full name.");
+      var consent = document.getElementById("kycConsent").checked;
+      if (name.length < 3) return alert("Please enter your full name as on DigiLocker Aadhaar.");
       if (!/^\d{12}$/.test(num)) return alert("Please enter a valid 12-digit Aadhaar number.");
-      if (window.submitKycDb) window.submitKycDb(name, num);
+      if (!window.kycDocData) return alert("Please upload your DigiLocker Aadhaar document/screenshot.");
+      if (!consent) return alert("Please tick the DigiLocker confirmation checkbox.");
+      if (window.submitKycDb) window.submitKycDb(name, num, window.kycDocData);
       closeKycModal();
-      alert("KYC submitted for review!");
+      alert("DigiLocker KYC submitted for admin review!");
     }
 
     function openPolicy(type) {
@@ -1273,6 +1358,9 @@
     }
 
     function withdrawCash() {
+      if (!isWithdrawalWindowOpen()) {
+        return alert("Withdrawals are open only between 10:00 AM and 11:00 PM IST.");
+      }
       var amt = parseInt(document.getElementById("withdrawAmt").value, 10);
       var upi = document.getElementById("upiId").value.trim();
       if (!upi) return alert("Please enter your UPI ID.");
@@ -1311,6 +1399,8 @@
         btn.innerText = "☀️";
       }
     }
+
+    updateWithdrawTimingUI();
   </script>
 </body>
 </html>
