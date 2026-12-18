@@ -59,6 +59,9 @@
           <button type="button" onclick="menuGo('support')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
             <span class="flex items-center gap-3.5"><span>🎧</span> Support</span><span class="text-gray-400">›</span>
           </button>
+          <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link w-full px-5 py-3.5 flex items-center justify-between hover:bg-sky-50 text-sky-600 font-bold">
+            <span class="flex items-center gap-3.5"><span>✈️</span> Telegram Support</span><span class="text-sky-400">›</span>
+          </a>
         </nav>
       </div>
     </aside>
@@ -97,10 +100,22 @@
         <div id="homeView" class="p-4 space-y-4">
           <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-xl p-3 text-xs leading-relaxed text-gray-800 shadow-sm space-y-1">
             <p class="font-extrabold text-red-600 flex items-center gap-1">📢 महत्वपूर्ण सूचना (Important Notice)</p>
-            <p>👉 <b>Support:</b> Only Telegram Support available. | <b>Commission:</b> 5% | <b>Referral:</b> 2% 🎁</p>
+            <p>👉 <b>Support:</b> <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link text-sky-600 underline font-bold">Only Telegram Support</a> | <b>Commission:</b> 5% | <b>Referral:</b> 2% 🎁</p>
             <p>👉 <b>Withdrawal:</b> Min ₹300 | <b>Timing:</b> 10:00 AM Open – 11:00 PM Close ⏰</p>
             <p class="text-[11px] text-emerald-700 font-semibold">विश्वास के साथ खेलें और तुरंत पेमेंट पाएं! 🥰❤️</p>
           </div>
+
+          <!-- Direct Telegram Contact Card -->
+          <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link flex items-center justify-between bg-sky-50 border border-sky-200 hover:bg-sky-100 rounded-xl px-3.5 py-2.5 transition shadow-sm">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center text-lg shadow">✈️</div>
+              <div>
+                <p class="text-xs font-extrabold text-sky-900">Need Help? Contact @shikrayasahib</p>
+                <p class="text-[10px] text-sky-700">Deposit, Withdrawal & Match Support</p>
+              </div>
+            </div>
+            <span class="bg-sky-500 text-white text-[11px] font-bold px-3 py-1 rounded-lg">Chat</span>
+          </a>
 
           <div class="flex items-center justify-between pt-1">
             <h2 class="text-2xl font-extrabold tracking-tight">Games</h2>
@@ -134,14 +149,13 @@
           </div>
         </div>
 
-        <!-- UPGRADED BATTLE LOBBY VIEW (SCREENSHOT STYLE VS CARDS) -->
+        <!-- UPGRADED BATTLE LOBBY VIEW (VS CARDS) -->
         <div id="lobbyView" class="hidden p-4 space-y-4">
           <div class="flex items-center justify-between">
             <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back to Games</button>
             <button type="button" onclick="openRules()" class="text-xs font-bold border border-gray-300 px-2.5 py-1 rounded-lg hover:bg-gray-100">ⓘ Rules</button>
           </div>
 
-          <!-- Amount + Set Input (Sleek Dark Set Button) -->
           <div class="flex rounded-xl overflow-hidden border border-gray-300 shadow-sm">
             <input id="betAmount" type="number" placeholder="Amount (Min ₹50)" class="flex-1 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none" />
             <button type="button" onclick="addBattle()" class="bg-zinc-900 hover:bg-zinc-800 text-white px-7 py-2.5 text-sm font-extrabold tracking-wide transition">
@@ -149,14 +163,12 @@
             </button>
           </div>
 
-          <!-- Open Battles Header with Lines -->
           <div class="flex items-center gap-2 pt-1">
             <div class="h-[1.5px] bg-gray-300 flex-1"></div>
             <h3 id="lobbyTitle" class="text-sm font-extrabold text-gray-700 whitespace-nowrap">🏆 Open Battles (Classic) 🏆</h3>
             <div class="h-[1.5px] bg-gray-300 flex-1"></div>
           </div>
 
-          <!-- Open Battles VS Cards List -->
           <div id="battleList" class="space-y-2.5"></div>
         </div>
 
@@ -331,9 +343,9 @@
           <div class="bg-sky-50 border border-sky-200 text-gray-900 rounded-2xl p-5 text-center space-y-3">
             <div class="text-4xl">🎧</div>
             <h3 class="font-extrabold text-lg">Need Help?</h3>
-            <p class="text-xs text-gray-600">Deposit, withdrawal ya game issue ke liye humari team se Telegram par sampark karein.</p>
-            <a href="https://t.me/" target="_blank" class="inline-block w-full bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-bold text-sm">
-              ✈️ Open Telegram Support
+            <p class="text-xs text-gray-600">Deposit, withdrawal ya game issue ke liye humari team se seedha Telegram par sampark karein.</p>
+            <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link inline-block w-full bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-bold text-sm">
+              ✈️ Open Telegram (@shikrayasahib)
             </a>
           </div>
         </div>
@@ -362,7 +374,7 @@
   </div>
 
   <!-- Floating Telegram Button -->
-  <a href="https://t.me/" target="_blank" title="Telegram Support" class="fixed bottom-5 right-5 w-14 h-14 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white shadow-xl flex items-center justify-center text-2xl transition">
+  <a href="https://t.me/shikrayasahib" target="_blank" title="Telegram Support (@shikrayasahib)" class="telegram-link fixed bottom-5 right-5 w-14 h-14 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white shadow-xl flex items-center justify-center text-2xl transition">
     ✈️
   </a>
 
@@ -485,7 +497,6 @@
         }
       });
 
-      // Live Battles with SCREENSHOT-STYLE VS CARDS
       const bQuery = query(collection(db, "battles"), orderBy("createdAt", "desc"));
       onSnapshot(bQuery, (snapshot) => {
         const list = document.getElementById("battleList");
@@ -496,18 +507,13 @@
           html += `
             <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm hover:shadow-md transition text-gray-900">
               <div class="flex items-center justify-between gap-2">
-                <!-- Left Player -->
                 <div class="flex items-center gap-2 min-w-0 flex-1">
                   <div class="w-8 h-8 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-base shrink-0">🧑</div>
                   <span class="text-xs font-extrabold truncate">${pName}...</span>
                 </div>
-
-                <!-- Center VS Badge -->
                 <div class="flex flex-col items-center shrink-0 px-2">
                   <span class="text-lg font-black italic tracking-tighter bg-gradient-to-b from-amber-400 to-orange-600 bg-clip-text text-transparent drop-shadow-sm">VS</span>
                 </div>
-
-                <!-- Right Player / Play Button -->
                 <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
                   <button type="button" onclick="playBattle()" class="bg-zinc-900 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold transition shadow-sm">
                     PLAY
@@ -515,8 +521,6 @@
                   <div class="w-8 h-8 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-base shrink-0">👤</div>
                 </div>
               </div>
-
-              <!-- Bottom Prize Row -->
               <div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-xs px-1">
                 <span class="text-gray-500 font-semibold">Entry: <b class="text-gray-900">Rs ${b.amount}</b></span>
                 <span class="font-extrabold text-emerald-600">Win: Rs ${b.win}</span>
@@ -611,8 +615,15 @@
   <script>
     var MERCHANT_UPI = "8278471856@ptyes";
     var MERCHANT_NAME = "Shikraya Ludo Players";
+    var TELEGRAM_SUPPORT_URL = "https://t.me/shikrayasahib";
     var isDark = false;
     var deferredPrompt = null;
+
+    // Ensure all telegram links use the configured URL
+    document.querySelectorAll(".telegram-link").forEach(function(el) {
+      el.href = TELEGRAM_SUPPORT_URL;
+      el.target = "_blank";
+    });
 
     window.addEventListener("beforeinstallprompt", function(e) {
       e.preventDefault();
