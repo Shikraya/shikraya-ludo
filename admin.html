@@ -57,7 +57,7 @@
           <p id="statWithdraws" class="text-2xl font-black text-blue-600 mt-1">0</p>
         </div>
         <div class="bg-white rounded-xl p-3.5 shadow-sm border border-amber-200">
-          <p class="text-[11px] font-bold text-amber-700">Open Battles</p>
+          <p class="text-[11px] font-bold text-amber-700">Active Battles</p>
           <p id="statBattles" class="text-2xl font-black text-amber-600 mt-1">0</p>
         </div>
       </div>
@@ -67,7 +67,7 @@
         <button type="button" onclick="switchTab('deposits')" id="tabBtn-deposits" class="tab-btn bg-zinc-900 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">💰 Deposits</button>
         <button type="button" onclick="switchTab('withdraws')" id="tabBtn-withdraws" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🏦 Withdrawals</button>
         <button type="button" onclick="switchTab('kyc')" id="tabBtn-kyc" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🪪 KYC Requests</button>
-        <button type="button" onclick="switchTab('battles')" id="tabBtn-battles" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🎲 Battles</button>
+        <button type="button" onclick="switchTab('battles')" id="tabBtn-battles" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🎲 Battles & Payout</button>
         <button type="button" onclick="switchTab('users')" id="tabBtn-users" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">👥 Users</button>
       </div>
 
@@ -98,7 +98,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, doc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
@@ -229,23 +229,59 @@
         document.getElementById("kycList").innerHTML = html || '<p class="text-center text-xs text-slate-500 py-6">Koi KYC request nahi hai.</p>';
       });
 
-      // 4. OPEN BATTLES
+      // 4. BATTLES (OPEN + RUNNING + WINNER PAYOUT)
       const bQ = query(collection(db, "battles"), orderBy("createdAt", "desc"));
       onSnapshot(bQ, (snap) => {
-        document.getElementById("statBattles").innerText = snap.size;
+        let activeCount = 0;
         let html = "";
         snap.forEach((docSnap) => {
           const b = docSnap.data();
+          const bid = docSnap.id;
+          const status = b.status || "open";
+          if (status === "open" || status === "running") activeCount++;
+
+          const isRunning = status === "running";
+          const isOpen = status === "open";
+
+          let badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 uppercase">OPEN</span>`;
+          if (isRunning) badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase">RUNNING</span>`;
+          if (status === "completed") badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 uppercase">COMPLETED</span>`;
+
+          let actionsHtml = "";
+          if (isOpen) {
+            actionsHtml = `
+              <button type="button" onclick="cancelAndRefundOpen('${bid}','${b.uid}',${b.amount})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Delete & Refund</button>`;
+          } else if (isRunning) {
+            actionsHtml = `
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 mt-2">
+                <button type="button" onclick="payoutWinner('${bid}','${b.uid}','${b.name || 'Creator'}',${b.win})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🏆 Creator Won (+₹${b.win})</button>
+                <button type="button" onclick="payoutWinner('${bid}','${b.opponentUid}','${b.opponentName || 'Opponent'}',${b.win})" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🏆 Opponent Won (+₹${b.win})</button>
+                <button type="button" onclick="refundBoth('${bid}','${b.uid}','${b.opponentUid}',${b.amount})" class="bg-slate-600 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">↩️ Refund Both</button>
+              </div>`;
+          }
+
           html += `
-            <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between shadow-sm">
-              <div>
-                <p class="font-extrabold text-sm">${b.name || "Player"} — ₹${b.amount}</p>
-                <p class="text-xs text-slate-500">Winning Prize: <b class="text-emerald-600">₹${b.win}</b></p>
+            <div class="bg-white border ${isRunning ? 'border-emerald-300' : 'border-slate-200'} rounded-xl p-3.5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    ${badge}
+                    <p class="font-extrabold text-sm">${b.name || "Player"} ${isRunning ? '⚔️ ' + (b.opponentName || "Opponent") : ''}</p>
+                  </div>
+                  <p class="text-xs text-slate-600">Entry: <b>₹${b.amount}</b> • Winning Prize: <b class="text-emerald-600">₹${b.win}</b> ${b.roomCode ? '• Room: <b class="font-mono text-indigo-700 select-all">' + b.roomCode + '</b>' : ''}</p>
+                  ${isRunning ? `
+                    <p class="text-[11px] text-slate-500">
+                      Creator Result: <b class="${b.creatorResult === 'WON' ? 'text-emerald-600' : (b.creatorResult === 'LOST' ? 'text-red-600' : '')}">${b.creatorResult || 'Pending'}</b> •
+                      Opponent Result: <b class="${b.opponentResult === 'WON' ? 'text-emerald-600' : (b.opponentResult === 'LOST' ? 'text-red-600' : '')}">${b.opponentResult || 'Pending'}</b>
+                    </p>` : ''}
+                </div>
+                ${isOpen ? actionsHtml : ''}
               </div>
-              <button type="button" onclick="deleteBattle('${docSnap.id}')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Delete</button>
+              ${isRunning ? actionsHtml : ''}
             </div>`;
         });
-        document.getElementById("battlesList").innerHTML = html || '<p class="text-center text-xs text-slate-500 py-6">Koi open battle nahi hai.</p>';
+        document.getElementById("statBattles").innerText = activeCount;
+        document.getElementById("battlesList").innerHTML = html || '<p class="text-center text-xs text-slate-500 py-6">Koi battle nahi hai.</p>';
       });
     };
 
@@ -279,9 +315,45 @@
       await updateDoc(doc(db, "users", uid), { kycStatus: status });
     };
 
-    window.deleteBattle = async (battleId) => {
-      if (!confirm("Ye battle delete karein?")) return;
-      await deleteDoc(doc(db, "battles", battleId));
+    window.cancelAndRefundOpen = async (bid, uid, amt) => {
+      if (!confirm("Open battle delete karke ₹" + amt + " creator ko refund karein?")) return;
+      await deleteDoc(doc(db, "battles", bid));
+      await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
+      alert("Battle delete & refund ho gaya!");
+    };
+
+    window.payoutWinner = async (bid, winnerUid, winnerName, prize) => {
+      if (!winnerUid) return alert("Winner UID nahi mili!");
+      if (!confirm(winnerName + " ko winner banakar ₹" + prize + " wallet mein add karein?")) return;
+      await updateDoc(doc(db, "users", winnerUid), { balance: increment(prize) });
+      await addDoc(collection(db, "transactions"), {
+        uid: winnerUid,
+        type: "Battle Win Prize",
+        amount: "+" + prize,
+        status: "Credited",
+        color: "text-emerald-600",
+        createdAt: serverTimestamp()
+      });
+      await updateDoc(doc(db, "battles", bid), { status: "completed", winner: winnerName });
+      alert("₹" + prize + " " + winnerName + " ke wallet mein add ho gaya!");
+    };
+
+    window.refundBoth = async (bid, creatorUid, oppUid, amt) => {
+      if (!confirm("Dono players ko ₹" + amt + " wapas refund karein?")) return;
+      if (creatorUid) {
+        await updateDoc(doc(db, "users", creatorUid), { balance: increment(amt) });
+        await addDoc(collection(db, "transactions"), {
+          uid: creatorUid, type: "Battle Refund", amount: "+" + amt, status: "Refunded", color: "text-emerald-600", createdAt: serverTimestamp()
+        });
+      }
+      if (oppUid) {
+        await updateDoc(doc(db, "users", oppUid), { balance: increment(amt) });
+        await addDoc(collection(db, "transactions"), {
+          uid: oppUid, type: "Battle Refund", amount: "+" + amt, status: "Refunded", color: "text-emerald-600", createdAt: serverTimestamp()
+        });
+      }
+      await updateDoc(doc(db, "battles", bid), { status: "completed", winner: "Refunded" });
+      alert("Dono players ko refund mil gaya!");
     };
 
     window.adjustBalance = async (uid, sign) => {
