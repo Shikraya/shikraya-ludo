@@ -3,124 +3,162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shikraya Ludo Admin</title>
+  <title>Shikraya Ludo Admin Pro</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-50 text-gray-900 min-h-screen">
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
 
   <!-- ADMIN LOGIN SCREEN (PIN LOCK) -->
-  <div id="adminLoginScreen" class="fixed inset-0 z-50 bg-zinc-900 flex items-center justify-center p-4">
-    <div class="bg-white text-gray-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
-      <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 mx-auto rounded-full border-4 border-yellow-400 shadow object-cover" />
+  <div id="adminLoginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-zinc-900 to-slate-900 flex items-center justify-center p-4">
+    <div class="bg-white/95 backdrop-blur text-slate-900 rounded-3xl max-w-sm w-full p-7 shadow-2xl space-y-5 text-center border border-slate-200">
+      <div class="relative w-20 h-20 mx-auto">
+        <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 rounded-full border-4 border-amber-400 shadow-lg object-cover" />
+        <span class="absolute -bottom-1 -right-1 bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border-2 border-white">ADMIN</span>
+      </div>
       <div>
-        <h1 class="text-xl font-black tracking-tight">Admin Panel Login</h1>
-        <p class="text-xs text-gray-500 mt-1">Enter your Admin PIN / Password to continue</p>
+        <h1 class="text-xl font-black tracking-tight text-slate-900">Shikraya Admin Panel</h1>
+        <p class="text-xs text-slate-500 mt-1">Enter your Admin PIN to access live controls</p>
       </div>
       <div class="space-y-3">
-        <input id="adminPinInput" type="password" placeholder="Enter Admin PIN (Default: 1234)" onkeydown="if(event.key==='Enter') checkAdminPin()" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-center text-lg font-black tracking-widest outline-none focus:border-zinc-900" />
-        <button type="button" onclick="checkAdminPin()" class="w-full bg-zinc-900 hover:bg-emerald-600 text-white py-3 rounded-xl font-extrabold text-sm transition shadow">
-          Unlock Admin Panel
+        <input id="adminPinInput" type="password" placeholder="Enter PIN (Default: 1234)" onkeydown="if(event.key==='Enter') checkAdminPin()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-center text-lg font-black tracking-[0.35em] outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition" />
+        <button type="button" onclick="checkAdminPin()" class="w-full bg-slate-900 hover:bg-emerald-600 text-white py-3.5 rounded-2xl font-extrabold text-sm transition shadow-lg">
+          🔓 Unlock Dashboard
         </button>
       </div>
-      <p id="pinError" class="hidden text-xs text-red-600 font-bold bg-red-50 border border-red-200 rounded-lg p-2"></p>
-      <a href="index.html" class="inline-block text-xs text-gray-500 hover:text-gray-800 font-semibold underline">← Back to Main Site</a>
+      <p id="pinError" class="hidden text-xs text-red-600 font-bold bg-red-50 border border-red-200 rounded-xl p-2.5"></p>
+      <a href="index.html" class="inline-block text-xs text-slate-500 hover:text-slate-900 font-semibold underline">← Back to Main Site</a>
     </div>
   </div>
 
-  <!-- FULL SCREEN SCREENSHOT VIEWER MODAL -->
-  <div id="imgModal" onclick="closeImgModal()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 cursor-pointer">
-    <div class="relative max-w-2xl w-full text-center" onclick="event.stopPropagation()">
-      <button type="button" onclick="closeImgModal()" class="absolute -top-10 right-0 text-white text-2xl font-bold hover:text-red-400">✕ Close</button>
-      <img id="imgModalSrc" src="" alt="Winning Screenshot" class="max-h-[82vh] w-auto mx-auto rounded-xl border-2 border-white shadow-2xl" />
-      <p id="imgModalCaption" class="text-white text-xs font-bold mt-2"></p>
+  <!-- FULL SCREEN IMAGE VIEWER MODAL (For Winning Screenshots & KYC Docs) -->
+  <div id="imgModal" onclick="closeImgModal()" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
+    <div class="relative max-w-3xl w-full text-center" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeImgModal()" class="absolute -top-11 right-0 bg-white/10 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">✕ Close Preview</button>
+      <img id="imgModalSrc" src="" alt="Preview" class="max-h-[82vh] w-auto mx-auto rounded-2xl border-2 border-white/80 shadow-2xl" />
+      <p id="imgModalCaption" class="text-white text-xs font-bold mt-3 tracking-wide"></p>
     </div>
   </div>
 
   <!-- TOP NAVBAR -->
-  <header class="bg-zinc-900 text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-40">
-    <div class="flex items-center gap-3">
-      <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-10 h-10 rounded-full border-2 border-yellow-400 object-cover" />
-      <div>
-        <h1 class="text-sm font-extrabold leading-tight">Shikraya Ludo Admin</h1>
-        <p id="connStatus" class="text-[11px] text-amber-400 font-semibold flex items-center gap-1">
-          Connecting Firebase... <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        </p>
+  <header class="bg-slate-900 text-white px-4 py-3 shadow-lg sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-10 h-10 rounded-full border-2 border-amber-400 object-cover shadow" />
+        <div>
+          <h1 class="text-sm md:text-base font-black tracking-tight leading-tight">Shikraya Ludo Admin</h1>
+          <p id="connStatus" class="text-[11px] text-amber-400 font-semibold flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Connecting Firebase...
+          </p>
+        </div>
       </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <a href="index.html" target="_blank" class="bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-zinc-600">Open Site ↗</a>
-      <button type="button" onclick="adminLogout()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Lock / Logout</button>
+      <div class="flex items-center gap-2">
+        <a href="index.html" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-700 transition">Open Site ↗</a>
+        <button type="button" onclick="adminLogout()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">Lock</button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto p-4 space-y-5">
+  <main class="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
 
     <!-- STATS CARDS -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-bold text-gray-500">Total Players</p>
-        <p id="statPlayers" class="text-2xl font-black mt-1">0</p>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Players</p>
+          <p id="statPlayers" class="text-3xl font-black text-slate-900 mt-1">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl">👥</div>
       </div>
-      <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-bold text-emerald-700">Pending Deposits</p>
-        <p id="statDeposits" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+
+      <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Pending Deposits</p>
+          <p id="statDeposits" class="text-3xl font-black text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-50 flex items-center justify-center text-2xl">💰</div>
       </div>
-      <div class="bg-white border border-blue-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-bold text-blue-700">Pending Withdrawals</p>
-        <p id="statWithdrawals" class="text-2xl font-black text-blue-600 mt-1">0</p>
+
+      <div class="bg-white border border-blue-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Pending Withdraws</p>
+          <p id="statWithdrawals" class="text-3xl font-black text-blue-600 mt-1">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center text-2xl">🏦</div>
       </div>
-      <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm">
-        <p class="text-xs font-bold text-amber-700">Active Battles</p>
-        <p id="statBattles" class="text-2xl font-black text-amber-600 mt-1">0</p>
+
+      <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Active Battles</p>
+          <p id="statBattles" class="text-3xl font-black text-amber-600 mt-1">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl">🎲</div>
       </div>
     </div>
 
-    <!-- TABS -->
-    <div class="flex flex-wrap gap-2">
-      <button type="button" id="tab-deposits" onclick="switchTab('deposits')" class="tab-btn bg-zinc-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow">💰 Deposits</button>
-      <button type="button" id="tab-withdrawals" onclick="switchTab('withdrawals')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">🏦 Withdrawals</button>
-      <button type="button" id="tab-kyc" onclick="switchTab('kyc')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">🪪 KYC Requests</button>
-      <button type="button" id="tab-battles" onclick="switchTab('battles')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">🎲 Battles &amp; Payout</button>
-      <button type="button" id="tab-users" onclick="switchTab('users')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">👥 Users</button>
-      <button type="button" id="tab-settings" onclick="switchTab('settings')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">⚙️ Settings &amp; PIN</button>
+    <!-- NAVIGATION TABS WITH LIVE BADGES -->
+    <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-2">
+      <button type="button" id="tab-deposits" onclick="switchTab('deposits')" class="tab-btn flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow transition">
+        <span>💰 Deposits</span>
+        <span id="badge-deposits" class="hidden bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button type="button" id="tab-withdrawals" onclick="switchTab('withdrawals')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
+        <span>🏦 Withdrawals</span>
+        <span id="badge-withdrawals" class="hidden bg-blue-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button type="button" id="tab-kyc" onclick="switchTab('kyc')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
+        <span>🪪 DigiLocker KYC</span>
+        <span id="badge-kyc" class="hidden bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button type="button" id="tab-battles" onclick="switchTab('battles')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
+        <span>🎲 Battles &amp; Payout</span>
+        <span id="badge-battles" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button type="button" id="tab-users" onclick="switchTab('users')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
+        <span>👥 Users</span>
+      </button>
+      <button type="button" id="tab-settings" onclick="switchTab('settings')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
+        <span>⚙️ Settings &amp; PIN</span>
+      </button>
     </div>
 
-    <!-- TAB CONTENT PANELS -->
-    <div id="panel-deposits" class="space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading deposits...</p></div>
-    <div id="panel-withdrawals" class="hidden space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading withdrawals...</p></div>
-    <div id="panel-kyc" class="hidden space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading KYC requests...</p></div>
-    <div id="panel-battles" class="hidden space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading battles...</p></div>
+    <!-- TAB PANELS -->
+    <div id="panel-deposits" class="space-y-3"><p class="text-center text-xs text-slate-400 py-10">Loading deposits...</p></div>
+    <div id="panel-withdrawals" class="hidden space-y-3"><p class="text-center text-xs text-slate-400 py-10">Loading withdrawals...</p></div>
+    <div id="panel-kyc" class="hidden space-y-3"><p class="text-center text-xs text-slate-400 py-10">Loading KYC requests...</p></div>
+    <div id="panel-battles" class="hidden space-y-4"><p class="text-center text-xs text-slate-400 py-10">Loading battles...</p></div>
 
     <!-- USERS PANEL WITH SEARCH -->
     <div id="panel-users" class="hidden space-y-3">
-      <div class="bg-white border border-gray-200 rounded-2xl p-3 shadow-sm flex items-center gap-2">
-        <span>🔍</span>
-        <input id="userSearchInput" type="text" oninput="renderUsersList()" placeholder="Search player by name or phone number..." class="flex-1 text-xs font-semibold outline-none" />
+      <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex items-center gap-2.5">
+        <span class="text-slate-400">🔍</span>
+        <input id="userSearchInput" type="text" oninput="renderUsersList()" placeholder="Search player by name or phone number..." class="flex-1 text-sm font-medium outline-none bg-transparent" />
       </div>
-      <div id="usersListContainer" class="space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading players...</p></div>
+      <div id="usersListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-center text-xs text-slate-400 py-10 col-span-2">Loading players...</p></div>
     </div>
 
     <!-- SETTINGS & ADMIN PIN PANEL -->
-    <div id="panel-settings" class="hidden space-y-4">
-      <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm max-w-md space-y-4">
-        <h2 class="text-base font-extrabold">🔐 Admin Security &amp; PIN</h2>
-        <p class="text-xs text-gray-500">Check or change your Admin Panel login password/PIN. Changes apply immediately.</p>
+    <div id="panel-settings" class="hidden">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm max-w-md space-y-5">
+        <div>
+          <h2 class="text-lg font-black text-slate-900">🔐 Admin Security &amp; PIN</h2>
+          <p class="text-xs text-slate-500 mt-1">Check or update your Admin Panel login PIN. Changes apply immediately.</p>
+        </div>
 
         <div class="space-y-2 text-xs">
-          <label class="font-bold text-gray-700 block">Current Admin PIN</label>
+          <label class="font-bold text-slate-700 block uppercase tracking-wide">Current Admin PIN</label>
           <div class="flex gap-2">
-            <input id="currentPinDisplay" type="password" readonly value="1234" class="flex-1 bg-gray-100 border border-gray-200 rounded-xl px-3 py-2 font-mono font-bold outline-none" />
-            <button type="button" onclick="toggleShowPin()" id="showPinBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-2 rounded-xl font-bold">Show</button>
+            <input id="currentPinDisplay" type="password" readonly value="1234" class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 font-mono text-sm font-black outline-none" />
+            <button type="button" onclick="toggleShowPin()" id="showPinBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2.5 rounded-xl font-bold transition">Show</button>
           </div>
         </div>
 
-        <div class="space-y-2 text-xs pt-2 border-t">
-          <label class="font-bold text-gray-700 block">New Admin PIN / Password</label>
-          <input id="newAdminPin" type="text" placeholder="Enter new PIN (min 4 chars)" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-bold outline-none focus:border-emerald-500" />
-          <button type="button" onclick="saveNewAdminPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-sm">
+        <div class="space-y-2.5 text-xs pt-3 border-t border-slate-100">
+          <label class="font-bold text-slate-700 block uppercase tracking-wide">New Admin PIN / Password</label>
+          <input id="newAdminPin" type="text" placeholder="Enter new PIN (min 4 characters)" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+          <button type="button" onclick="saveNewAdminPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-sm shadow transition">
             Save New Admin PIN
           </button>
-          <p id="pinSaveMsg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-center"></p>
+          <p id="pinSaveMsg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center"></p>
         </div>
       </div>
     </div>
@@ -136,10 +174,21 @@
       ["deposits", "withdrawals", "kyc", "battles", "users", "settings"].forEach(function(t) {
         document.getElementById("panel-" + t).classList.add("hidden");
         var btn = document.getElementById("tab-" + t);
-        btn.className = "tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm";
+        btn.className = "tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition";
       });
       document.getElementById("panel-" + tab).classList.remove("hidden");
-      document.getElementById("tab-" + tab).className = "tab-btn bg-zinc-900 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow";
+      document.getElementById("tab-" + tab).className = "tab-btn flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow transition";
+    }
+
+    function setBadge(id, count) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (count > 0) {
+        el.innerText = count;
+        el.classList.remove("hidden");
+      } else {
+        el.classList.add("hidden");
+      }
     }
 
     function openImgModal(src, caption) {
@@ -216,7 +265,7 @@
       return usersMap[uid].kycName || usersMap[uid].username || "Player";
     }
 
-    // RENDER USERS WITH SEARCH FILTER
+    // RENDER USERS
     window.renderUsersList = () => {
       const term = (document.getElementById("userSearchInput").value || "").toLowerCase().trim();
       let html = "";
@@ -228,33 +277,41 @@
 
         const kycColor = u.kycStatus === "Verified"
           ? "bg-emerald-100 text-emerald-700"
-          : (u.kycStatus === "Under Review" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-600");
+          : (u.kycStatus === "Under Review" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600");
 
         html += `
-          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p class="text-sm font-extrabold">${name} <span class="text-[10px] px-2 py-0.5 rounded-full ml-1 ${kycColor}">${u.kycStatus || "Pending"}</span></p>
-              <p class="text-xs text-gray-500 font-mono">${phone}</p>
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black text-sm shrink-0">${(name[0] || "P").toUpperCase()}</div>
+                <div class="min-w-0">
+                  <p class="text-sm font-black truncate">${name}</p>
+                  <p class="text-[11px] text-slate-500 font-mono truncate">${phone}</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${kycColor}">${u.kycStatus || "Pending"}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">₹${Number(u.balance || 0).toFixed(2)}</span>
-              <button type="button" onclick="adjustBalance('${uid}', 1)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Add</button>
-              <button type="button" onclick="adjustBalance('${uid}', -1)" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">- Cut</button>
-              <button type="button" onclick="deleteUserDoc('${uid}')" class="bg-gray-200 hover:bg-red-100 text-red-600 text-xs font-bold px-2.5 py-1.5 rounded-lg" title="Delete User">🗑️</button>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+              <span class="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">₹${Number(u.balance || 0).toFixed(2)}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustBalance('${uid}', 1)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">+ Add</button>
+                <button type="button" onclick="adjustBalance('${uid}', -1)" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">- Cut</button>
+                <button type="button" onclick="deleteUserDoc('${uid}')" class="bg-slate-100 hover:bg-red-100 text-red-600 text-xs font-bold px-2.5 py-1.5 rounded-xl transition" title="Delete User">🗑️</button>
+              </div>
             </div>
           </div>`;
       });
-      document.getElementById("usersListContainer").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No matching players found.</p>`;
+      document.getElementById("usersListContainer").innerHTML = html || `<p class="text-center text-xs text-slate-400 py-10 col-span-2">No matching players found.</p>`;
     };
 
     function startListeners() {
       if (listenersStarted) return;
       listenersStarted = true;
 
-      document.getElementById("connStatus").innerHTML = 'Firebase Live <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>';
-      document.getElementById("connStatus").className = "text-[11px] text-emerald-400 font-semibold flex items-center gap-1";
+      document.getElementById("connStatus").innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Firebase Live';
+      document.getElementById("connStatus").className = "text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5";
 
-      // LOAD ADMIN PIN FROM FIRESTORE (IF ALLOWED)
       getDoc(doc(db, "settings", "admin")).then((snap) => {
         if (snap.exists() && snap.data().pin) {
           window.currentAdminPin = String(snap.data().pin);
@@ -263,17 +320,15 @@
         }
       }).catch(() => {});
 
-      // 1. USERS LISTENER
+      // 1. USERS
       onSnapshot(collection(db, "users"), (snap) => {
         usersMap = {};
-        snap.forEach((d) => {
-          usersMap[d.id] = d.data();
-        });
+        snap.forEach((d) => { usersMap[d.id] = d.data(); });
         document.getElementById("statPlayers").innerText = snap.size;
         renderUsersList();
       });
 
-      // 2. TRANSACTIONS (DEPOSITS & WITHDRAWALS)
+      // 2. DEPOSITS & WITHDRAWALS
       onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => {
         let depHtml = "";
         let withHtml = "";
@@ -290,31 +345,31 @@
           if (typeStr.includes("deposit")) {
             if (isPending) pendingDep++;
             depHtml += `
-              <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div class="bg-white border ${isPending ? 'border-emerald-300' : 'border-slate-200'} rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p class="text-sm font-extrabold">${getUserName(t.uid)} — <span class="text-emerald-600">+₹${amtNum}</span></p>
-                  <p class="text-xs text-gray-500">${t.type}</p>
-                  <p class="text-[11px] font-bold mt-1 ${isPending ? 'text-amber-600' : 'text-gray-500'}">Status: ${t.status}</p>
+                  <p class="text-sm font-black">${getUserName(t.uid)} — <span class="text-emerald-600">+₹${amtNum}</span></p>
+                  <p class="text-xs text-slate-500 mt-0.5">${t.type}</p>
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1.5 ${isPending ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">${t.status}</span>
                 </div>
                 ${isPending ? `
                   <div class="flex gap-2">
-                    <button type="button" onclick="approveDeposit('${tid}', '${t.uid}', ${amtNum})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Approve</button>
-                    <button type="button" onclick="rejectTx('${tid}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Reject</button>
+                    <button type="button" onclick="approveDeposit('${tid}', '${t.uid}', ${amtNum})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">✓ Approve</button>
+                    <button type="button" onclick="rejectTx('${tid}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">✕ Reject</button>
                   </div>` : ``}
               </div>`;
           } else if (typeStr.includes("withdraw")) {
             if (isPending) pendingWith++;
             withHtml += `
-              <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div class="bg-white border ${isPending ? 'border-blue-300' : 'border-slate-200'} rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p class="text-sm font-extrabold">${getUserName(t.uid)} — <span class="text-red-600">-₹${amtNum}</span></p>
-                  <p class="text-xs text-gray-500">${t.type}</p>
-                  <p class="text-[11px] font-bold mt-1 ${isPending ? 'text-amber-600' : 'text-gray-500'}">Status: ${t.status}</p>
+                  <p class="text-sm font-black">${getUserName(t.uid)} — <span class="text-red-600">-₹${amtNum}</span></p>
+                  <p class="text-xs text-slate-500 mt-0.5">${t.type}</p>
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1.5 ${isPending ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">${t.status}</span>
                 </div>
                 ${isPending ? `
                   <div class="flex gap-2">
-                    <button type="button" onclick="approveWithdraw('${tid}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Mark Paid</button>
-                    <button type="button" onclick="rejectWithdraw('${tid}', '${t.uid}', ${amtNum})" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Reject &amp; Refund</button>
+                    <button type="button" onclick="approveWithdraw('${tid}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">✓ Mark Paid</button>
+                    <button type="button" onclick="rejectWithdraw('${tid}', '${t.uid}', ${amtNum})" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">↩ Reject &amp; Refund</button>
                   </div>` : ``}
               </div>`;
           }
@@ -322,32 +377,46 @@
 
         document.getElementById("statDeposits").innerText = pendingDep;
         document.getElementById("statWithdrawals").innerText = pendingWith;
-        document.getElementById("panel-deposits").innerHTML = depHtml || `<p class="text-center text-xs text-gray-500 py-8">No deposit requests found.</p>`;
-        document.getElementById("panel-withdrawals").innerHTML = withHtml || `<p class="text-center text-xs text-gray-500 py-8">No withdrawal requests found.</p>`;
+        setBadge("badge-deposits", pendingDep);
+        setBadge("badge-withdrawals", pendingWith);
+        document.getElementById("panel-deposits").innerHTML = depHtml || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No deposit requests right now.</div>`;
+        document.getElementById("panel-withdrawals").innerHTML = withHtml || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No withdrawal requests right now.</div>`;
       });
 
-      // 3. KYC REQUESTS
+      // 3. DIGILOCKER KYC REQUESTS (WITH DOCUMENT PREVIEW)
       onSnapshot(query(collection(db, "kyc_requests"), orderBy("createdAt", "desc")), (snap) => {
         let html = "";
+        let pendingKyc = 0;
         snap.forEach((d) => {
           const k = d.data();
           const kid = d.id;
           const isPending = k.status === "Pending";
+          if (isPending) pendingKyc++;
+
+          const docPreview = k.docImage
+            ? `<img src="${k.docImage}" onclick="openImgModal('${k.docImage}', 'DigiLocker Aadhaar: ${k.name} (${k.aadhaar})')" class="mt-2.5 w-full max-w-xs max-h-44 object-contain rounded-xl border-2 border-blue-200 cursor-pointer hover:opacity-90 shadow-sm" title="Click to zoom" />`
+            : `<p class="text-[10px] text-slate-400 mt-1">No document image uploaded.</p>`;
+
           html += `
-            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="bg-white border ${isPending ? 'border-amber-300' : 'border-slate-200'} rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <p class="text-sm font-extrabold">${k.name || "Unknown"}</p>
-                <p class="text-xs text-gray-600 font-mono">Aadhaar: ${k.aadhaar || "-"}</p>
-                <p class="text-[11px] font-bold mt-1 ${isPending ? 'text-amber-600' : 'text-emerald-600'}">Status: ${k.status}</p>
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-black text-slate-900">${k.name || "Unknown"}</p>
+                  <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full">${k.method || "Aadhaar"}</span>
+                </div>
+                <p class="text-xs text-slate-600 font-mono mt-0.5">Aadhaar: <b>${k.aadhaar || "-"}</b></p>
+                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1.5 ${isPending ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${k.status}</span>
+                ${docPreview}
               </div>
               ${isPending ? `
-                <div class="flex gap-2">
-                  <button type="button" onclick="approveKyc('${kid}', '${k.uid}', '${(k.name || "").replace(/'/g, "")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Approve</button>
-                  <button type="button" onclick="rejectKyc('${kid}', '${k.uid}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Reject</button>
+                <div class="flex gap-2 shrink-0">
+                  <button type="button" onclick="approveKyc('${kid}', '${k.uid}', '${(k.name || "").replace(/'/g, "")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition">✓ Approve KYC</button>
+                  <button type="button" onclick="rejectKyc('${kid}', '${k.uid}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition">✕ Reject</button>
                 </div>` : ``}
             </div>`;
         });
-        document.getElementById("panel-kyc").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No KYC requests found.</p>`;
+        setBadge("badge-kyc", pendingKyc);
+        document.getElementById("panel-kyc").innerHTML = html || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No KYC requests right now.</div>`;
       });
 
       // 4. BATTLES & PAYOUT (WITH WINNING SCREENSHOTS)
@@ -363,52 +432,57 @@
           const cName = b.name || getUserName(b.uid);
           const oName = b.opponentName || (b.opponentUid ? getUserName(b.opponentUid) : "Waiting...");
           const cShot = b.creatorScreenshot
-            ? `<img src="${b.creatorScreenshot}" onclick="openImgModal('${b.creatorScreenshot}', 'Creator Screenshot: ${cName}')" class="mt-2 w-full max-h-40 object-contain rounded-lg border border-emerald-400 cursor-pointer hover:opacity-90" title="Click to zoom" />`
-            : `<p class="text-[10px] text-gray-400 mt-1">No screenshot</p>`;
+            ? `<img src="${b.creatorScreenshot}" onclick="openImgModal('${b.creatorScreenshot}', 'Creator Screenshot: ${cName}')" class="mt-2 w-full max-h-48 object-contain rounded-xl border-2 border-emerald-400 cursor-pointer hover:opacity-90 bg-white" title="Click to zoom" />`
+            : `<p class="text-[11px] text-slate-400 mt-2 italic">No screenshot uploaded</p>`;
           const oShot = b.opponentScreenshot
-            ? `<img src="${b.opponentScreenshot}" onclick="openImgModal('${b.opponentScreenshot}', 'Opponent Screenshot: ${oName}')" class="mt-2 w-full max-h-40 object-contain rounded-lg border border-emerald-400 cursor-pointer hover:opacity-90" title="Click to zoom" />`
-            : `<p class="text-[10px] text-gray-400 mt-1">No screenshot</p>`;
+            ? `<img src="${b.opponentScreenshot}" onclick="openImgModal('${b.opponentScreenshot}', 'Opponent Screenshot: ${oName}')" class="mt-2 w-full max-h-48 object-contain rounded-xl border-2 border-emerald-400 cursor-pointer hover:opacity-90 bg-white" title="Click to zoom" />`
+            : `<p class="text-[11px] text-slate-400 mt-2 italic">No screenshot uploaded</p>`;
 
           const statusBadge = b.status === "running"
             ? "bg-emerald-100 text-emerald-700"
-            : (b.status === "open" ? "bg-amber-100 text-amber-700" : "bg-gray-200 text-gray-700");
+            : (b.status === "open" ? "bg-amber-100 text-amber-700" : "bg-slate-200 text-slate-700");
 
           html += `
-            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${statusBadge}">${b.status}</span>
-                  <span class="text-xs font-extrabold">Entry: ₹${b.amount} | Prize: <span class="text-emerald-600">₹${b.win}</span></span>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <div class="flex items-center gap-2.5">
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${statusBadge}">${b.status}</span>
+                  <span class="text-xs font-extrabold text-slate-800">Entry: ₹${b.amount} • Prize: <span class="text-emerald-600">₹${b.win}</span></span>
                 </div>
-                <span class="text-xs font-mono bg-gray-100 px-2.5 py-0.5 rounded-lg">Room: <b>${b.roomCode || "Not set"}</b></span>
+                <span class="text-xs font-mono bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg">Room: <b>${b.roomCode || "Not set"}</b></span>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs">
-                  <p class="font-extrabold text-sky-900">Creator: ${cName}</p>
-                  <p class="mt-1">Result: <b class="text-black">${b.creatorResult || "Pending"}</b></p>
+                <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <p class="font-black text-sky-950">Creator: ${cName}</p>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-sky-200">${b.creatorResult || "Pending"}</span>
+                  </div>
                   ${cShot}
                 </div>
-                <div class="bg-orange-50 border border-orange-200 rounded-xl p-3 text-xs">
-                  <p class="font-extrabold text-orange-900">Opponent: ${oName}</p>
-                  <p class="mt-1">Result: <b class="text-black">${b.opponentResult || "Pending"}</b></p>
+                <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <p class="font-black text-orange-950">Opponent: ${oName}</p>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-orange-200">${b.opponentResult || "Pending"}</span>
+                  </div>
                   ${oShot}
                 </div>
               </div>
 
               ${(b.status === "running" && b.opponentUid) ? `
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                  <button type="button" onclick="settleWinner('${bid}', '${b.uid}', ${b.win}, '${cName}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-xl">🏆 ${cName} Wins (₹${b.win})</button>
-                  <button type="button" onclick="settleWinner('${bid}', '${b.opponentUid}', ${b.win}, '${oName}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold py-2.5 rounded-xl">🏆 ${oName} Wins (₹${b.win})</button>
-                  <button type="button" onclick="cancelAndRefundBoth('${bid}', '${b.uid}', '${b.opponentUid}', ${b.amount})" class="bg-gray-600 hover:bg-gray-700 text-white text-xs font-extrabold py-2.5 rounded-xl">↩️ Cancel &amp; Refund Both</button>
+                  <button type="button" onclick="settleWinner('${bid}', '${b.uid}', ${b.win}, '${cName}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm transition">🏆 ${cName} Wins (₹${b.win})</button>
+                  <button type="button" onclick="settleWinner('${bid}', '${b.opponentUid}', ${b.win}, '${oName}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm transition">🏆 ${oName} Wins (₹${b.win})</button>
+                  <button type="button" onclick="cancelAndRefundBoth('${bid}', '${b.uid}', '${b.opponentUid}', ${b.amount})" class="bg-slate-600 hover:bg-slate-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm transition">↩ Cancel &amp; Refund Both</button>
                 </div>` : ``}
               ${b.status === "open" ? `
-                <button type="button" onclick="cancelOpenAdmin('${bid}', '${b.uid}', ${b.amount})" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 rounded-xl">Cancel Open Battle &amp; Refund ₹${b.amount}</button>` : ``}
+                <button type="button" onclick="cancelOpenAdmin('${bid}', '${b.uid}', ${b.amount})" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm transition">Cancel Open Battle &amp; Refund ₹${b.amount}</button>` : ``}
             </div>`;
         });
 
         document.getElementById("statBattles").innerText = activeCount;
-        document.getElementById("panel-battles").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No battles found.</p>`;
+        setBadge("badge-battles", activeCount);
+        document.getElementById("panel-battles").innerHTML = html || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No battles found.</div>`;
       });
     }
 
@@ -425,24 +499,20 @@
       }
     });
 
-    // ACTIONS (PIN SAVE WITH LOCAL + FIRESTORE FALLBACK)
+    // ACTIONS
     window.saveNewAdminPin = async () => {
       const newPin = document.getElementById("newAdminPin").value.trim();
       const msgEl = document.getElementById("pinSaveMsg");
       if (newPin.length < 4) return alert("Please enter a PIN of at least 4 characters.");
-
-      // 1. Save immediately in browser so it works right away
       window.currentAdminPin = newPin;
       localStorage.setItem("shikraya_admin_pin", newPin);
       document.getElementById("currentPinDisplay").value = newPin;
       document.getElementById("newAdminPin").value = "";
-
-      // 2. Also try syncing to Firestore
       try {
         await setDoc(doc(db, "settings", "admin"), { pin: newPin }, { merge: true });
         msgEl.innerText = "Admin PIN updated & synced to Firebase: " + newPin;
       } catch (err) {
-        msgEl.innerText = "Admin PIN updated on this device: " + newPin + " (Add 'settings' rule in Firestore to sync across devices)";
+        msgEl.innerText = "Admin PIN updated on this device: " + newPin;
       }
       msgEl.classList.remove("hidden");
     };
