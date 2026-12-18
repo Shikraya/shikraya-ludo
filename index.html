@@ -1,1 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shikraya Ludo Players</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex justify-center">
+  <div class="w-full max-w-md bg-slate-800 min-h-screen flex flex-col justify-between shadow-2xl">
+    
+    <!-- Header -->
+    <header class="bg-indigo-700 p-4 flex justify-between items-center shadow-md">
+      <div>
+        <h1 class="text-lg font-bold tracking-wide">Shikraya Ludo Players</h1>
+        <p class="text-xs text-indigo-200">Play Ludo & Win Real Cash</p>
+      </div>
+      <div class="bg-indigo-900 px-3 py-1 rounded-full text-sm font-semibold">
+        ₹<span id="balance">100</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="p-4 flex-1 overflow-y-auto space-y-4">
+      
+      <!-- Banner -->
+      <div class="bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl p-4 text-center shadow-lg">
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-100">Special Offer</p>
+        <h2 class="text-xl font-extrabold mt-1">Instant Withdrawal via UPI</h2>
+        <p class="text-xs mt-1 opacity-90">5% Platform Fee | 24x7 Support</p>
+      </div>
+
+      <!-- Create Challenge -->
+      <div class="bg-slate-700 rounded-xl p-4 space-y-3">
+        <h3 class="font-bold text-sm text-indigo-300">Set New Challenge</h3>
+        <div class="flex gap-2">
+          <input id="betAmount" type="number" placeholder="Amount (₹10 - ₹1000)" class="flex-1 bg-slate-900 rounded-lg px-3 py-2 text-sm outline-none border border-slate-600 focus:border-indigo-400" />
+          <button onclick="addBattle()" class="bg-emerald-500 hover:bg-emerald-600 px-4 py-2 rounded-lg text-sm font-bold transition">
+            SET
+          </button>
+        </div>
+      </div>
+
+      <!-- Open Battles -->
+      <div class="space-y-2">
+        <h3 class="font-bold text-sm text-slate-300">Open Battles</h3>
+        <div id="battleList" class="space-y-2">
+          <!-- Battles JS se yahan aayenge -->
+        </div>
+      </div>
+
+      <!-- Disclaimer -->
+      <p class="text-[11px] text-slate-400 text-center pt-2">
+        This game involves an element of financial risk and may be addictive. Please play responsibly. (18+ only)
+      </p>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bg-slate-900 border-t border-slate-700 p-3 flex justify-around text-xs font-medium text-slate-300">
+      <button onclick="alert('Home tab')" class="text-indigo-400 font-bold">🏠 Home</button>
+      <button onclick="addMoney()" class="hover:text-white">💰 Add ₹100</button>
+      <button onclick="alert('WhatsApp support link yahan lagega')" class="hover:text-white">💬 Support</button>
+    </nav>
+  </div>
+
+  <script>
+    let balance = 100;
+    let battles = [
+      { name: "Rohit", amount: 50, win: 95 },
+      { name: "Amit", amount: 100, win: 190 }
+    ];
+
+    function renderBattles() {
+      const list = document.getElementById("battleList");
+      list.innerHTML = battles.map((b, i) => `
+        <div class="bg-slate-700 rounded-xl p-3 flex justify-between items-center border border-slate-600">
+          <div>
+            <p class="text-xs text-slate-300">Challenge by <b class="text-white">${b.name}</b></p>
+            <p class="text-sm font-bold text-amber-400">Entry: ₹${b.amount} • Win: ₹${b.win}</p>
+          </div>
+          <button onclick="playBattle(${i})" class="bg-indigo-500 hover:bg-indigo-600 px-4 py-1.5 rounded-lg text-xs font-bold">
+            PLAY
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function addBattle() {
+      const amt = parseInt(document.getElementById("betAmount").value);
+      if (!amt || amt < 10) return alert("Kam se kam ₹10 daalein.");
+      if (amt > balance) return alert("Wallet mein kam paise hain!");
+      balance -= amt;
+      document.getElementById("balance").innerText = balance;
+      battles.unshift({ name: "You", amount: amt, win: Math.floor(amt * 1.9) });
+      document.getElementById("betAmount").value = "";
+      renderBattles();
+    }
+
+    function playBattle(index) {
 
