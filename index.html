@@ -357,11 +357,11 @@
 
               <div id="kycBox" class="border border-blue-400 bg-blue-50 rounded-xl p-3 flex items-center justify-between">
                 <div>
-                  <p class="text-[11px] text-gray-600">DigiLocker KYC Status</p>
+                  <p class="text-[11px] text-gray-600">Aadhaar KYC Status</p>
                   <p id="kycStatusText" class="text-sm font-extrabold text-blue-700">Pending</p>
                 </div>
                 <button type="button" id="kycActionBtn" onclick="openKycModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">
-                  Verify via DigiLocker
+                  Complete KYC
                 </button>
               </div>
             </div>
@@ -488,50 +488,62 @@
     </div>
   </div>
 
-  <!-- DIGILOCKER KYC VERIFICATION MODAL -->
+  <!-- AADHAAR KYC VERIFICATION MODAL (Front + Back + Name + DOB) -->
   <div id="kycModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
+    <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl my-auto">
       <div class="flex justify-between items-center border-b pb-2">
         <div class="flex items-center gap-2">
-          <span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded">DL</span>
-          <h3 class="font-extrabold text-base text-blue-800">DigiLocker KYC Verification</h3>
+          <span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded">KYC</span>
+          <h3 class="font-extrabold text-base text-blue-800">Aadhaar Verification</h3>
         </div>
         <button type="button" onclick="closeKycModal()" class="text-xl font-bold text-gray-500">✕</button>
       </div>
 
-      <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-[11px] text-blue-900 space-y-1">
-        <p class="font-bold">How to verify via DigiLocker:</p>
-        <p>1. Open <a href="https://www.digilocker.gov.in/" target="_blank" class="underline font-bold text-blue-700">DigiLocker</a> app/site &amp; download your Aadhaar.</p>
-        <p>2. Enter details below and upload your Aadhaar image/screenshot.</p>
-      </div>
-
       <div class="space-y-2.5 text-left text-xs">
         <div>
-          <label class="font-bold text-gray-700 block mb-1">Full Name (As on DigiLocker Aadhaar)</label>
+          <label class="font-bold text-gray-700 block mb-1">Full Name (As on Aadhaar)</label>
           <input id="kycName" type="text" placeholder="Enter your full name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" />
         </div>
+
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">Date of Birth (As on Aadhaar)</label>
+          <input id="kycDob" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" />
+        </div>
+
         <div>
           <label class="font-bold text-gray-700 block mb-1">12-Digit Aadhaar Number</label>
           <input id="kycAadhaar" type="tel" maxlength="12" placeholder="Enter 12-digit number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" />
         </div>
 
-        <div>
-          <label class="font-bold text-gray-700 block mb-1">Upload DigiLocker Aadhaar Document / Screenshot</label>
-          <input id="kycFileInput" type="file" accept="image/*" onchange="previewKycImage(event)" class="hidden" />
-          <button type="button" onclick="document.getElementById('kycFileInput').click()" class="w-full border-2 border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl py-3 text-xs font-bold">
-            📄 Choose DigiLocker Aadhaar Image
-          </button>
-          <img id="kycPreview" src="" alt="Aadhaar Preview" class="hidden w-full max-h-36 object-contain rounded-lg border border-gray-200 mt-2 mx-auto" />
+        <!-- Front & Back Upload Grid -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div>
+            <label class="font-bold text-gray-700 block mb-1 text-[11px]">Front Side Photo</label>
+            <input id="kycFrontInput" type="file" accept="image/*" onchange="previewKycImage(event, 'front')" class="hidden" />
+            <button type="button" onclick="document.getElementById('kycFrontInput').click()" class="w-full border-2 border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl py-3 text-[11px] font-bold text-center">
+              📷 Upload Front
+            </button>
+            <img id="kycFrontPreview" src="" alt="Front Preview" class="hidden w-full h-24 object-cover rounded-lg border border-gray-200 mt-1.5" />
+          </div>
+
+          <div>
+            <label class="font-bold text-gray-700 block mb-1 text-[11px]">Back Side Photo</label>
+            <input id="kycBackInput" type="file" accept="image/*" onchange="previewKycImage(event, 'back')" class="hidden" />
+            <button type="button" onclick="document.getElementById('kycBackInput').click()" class="w-full border-2 border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl py-3 text-[11px] font-bold text-center">
+              📷 Upload Back
+            </button>
+            <img id="kycBackPreview" src="" alt="Back Preview" class="hidden w-full h-24 object-cover rounded-lg border border-gray-200 mt-1.5" />
+          </div>
         </div>
 
         <label class="flex items-start gap-2 pt-1 cursor-pointer">
           <input id="kycConsent" type="checkbox" class="mt-0.5 accent-blue-600" />
-          <span class="text-[10px] text-gray-600">I confirm this Aadhaar document is fetched from my DigiLocker account and is genuine.</span>
+          <span class="text-[10px] text-gray-600">I confirm my Name, DOB, and Aadhaar photos are genuine and belong to me.</span>
         </label>
       </div>
 
       <button type="button" id="submitKycBtn" onclick="submitKyc()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-bold text-sm shadow">
-        Submit DigiLocker KYC
+        Submit KYC for Verification
       </button>
     </div>
   </div>
@@ -594,7 +606,8 @@
     let activeWinBid = null;
     let activeWinRole = null;
     let winScreenshotData = "";
-    window.kycDocData = "";
+    window.kycFrontData = "";
+    window.kycBackData = "";
 
     window.isLoggedIn = false;
     window.balance = 10;
@@ -935,20 +948,23 @@
       await updateDoc(doc(db, "users", currentUid), { username: newName });
     };
 
-    window.submitKycDb = async (name, aadhaar, docImg) => {
+    window.submitKycDb = async (name, dob, aadhaar, frontImg, backImg) => {
       if (!currentUid) return;
       await updateDoc(doc(db, "users", currentUid), {
         kycStatus: "Under Review",
         kycName: name,
+        dob: dob,
         username: name,
-        kycMethod: "DigiLocker"
+        kycMethod: "Aadhaar Front & Back"
       });
       await addDoc(collection(db, "kyc_requests"), {
         uid: currentUid,
         name: name,
+        dob: dob,
         aadhaar: aadhaar,
-        method: "DigiLocker",
-        docImage: docImg || "",
+        method: "Aadhaar Front & Back",
+        frontImage: frontImg || "",
+        backImage: backImg || "",
         status: "Pending",
         createdAt: serverTimestamp()
       });
@@ -1239,17 +1255,20 @@
       }
     }
 
-    // DIGILOCKER KYC FUNCTIONS
+    // AADHAAR KYC FUNCTIONS (FRONT + BACK + NAME + DOB)
     function openKycModal() {
-      window.kycDocData = "";
-      document.getElementById("kycFileInput").value = "";
-      document.getElementById("kycPreview").classList.add("hidden");
+      window.kycFrontData = "";
+      window.kycBackData = "";
+      document.getElementById("kycFrontInput").value = "";
+      document.getElementById("kycBackInput").value = "";
+      document.getElementById("kycFrontPreview").classList.add("hidden");
+      document.getElementById("kycBackPreview").classList.add("hidden");
       document.getElementById("kycConsent").checked = false;
       document.getElementById("kycModal").classList.remove("hidden");
     }
     function closeKycModal() { document.getElementById("kycModal").classList.add("hidden"); }
 
-    function previewKycImage(event) {
+    function previewKycImage(event, side) {
       var file = event.target.files[0];
       if (!file) return;
       var reader = new FileReader();
@@ -1262,10 +1281,19 @@
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          window.kycDocData = canvas.toDataURL("image/jpeg", 0.65);
-          var prev = document.getElementById("kycPreview");
-          prev.src = window.kycDocData;
-          prev.classList.remove("hidden");
+          var dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+
+          if (side === "front") {
+            window.kycFrontData = dataUrl;
+            var fp = document.getElementById("kycFrontPreview");
+            fp.src = dataUrl;
+            fp.classList.remove("hidden");
+          } else {
+            window.kycBackData = dataUrl;
+            var bp = document.getElementById("kycBackPreview");
+            bp.src = dataUrl;
+            bp.classList.remove("hidden");
+          }
         };
         img.src = e.target.result;
       };
@@ -1274,15 +1302,20 @@
 
     function submitKyc() {
       var name = document.getElementById("kycName").value.trim();
+      var dob = document.getElementById("kycDob").value;
       var num = document.getElementById("kycAadhaar").value.trim();
       var consent = document.getElementById("kycConsent").checked;
-      if (name.length < 3) return alert("Please enter your full name as on DigiLocker Aadhaar.");
+
+      if (name.length < 3) return alert("Please enter your full name as on Aadhaar.");
+      if (!dob) return alert("Please select your Date of Birth.");
       if (!/^\d{12}$/.test(num)) return alert("Please enter a valid 12-digit Aadhaar number.");
-      if (!window.kycDocData) return alert("Please upload your DigiLocker Aadhaar document/screenshot.");
-      if (!consent) return alert("Please tick the DigiLocker confirmation checkbox.");
-      if (window.submitKycDb) window.submitKycDb(name, num, window.kycDocData);
+      if (!window.kycFrontData) return alert("Please upload the FRONT side photo of your Aadhaar.");
+      if (!window.kycBackData) return alert("Please upload the BACK side photo of your Aadhaar.");
+      if (!consent) return alert("Please tick the confirmation checkbox.");
+
+      if (window.submitKycDb) window.submitKycDb(name, dob, num, window.kycFrontData, window.kycBackData);
       closeKycModal();
-      alert("DigiLocker KYC submitted for admin review!");
+      alert("KYC submitted with Front & Back photos! Admin will verify soon.");
     }
 
     function openPolicy(type) {
