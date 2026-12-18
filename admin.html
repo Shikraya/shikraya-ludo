@@ -8,6 +8,25 @@
 </head>
 <body class="bg-gray-50 text-gray-900 min-h-screen">
 
+  <!-- ADMIN LOGIN SCREEN (PIN LOCK) -->
+  <div id="adminLoginScreen" class="fixed inset-0 z-50 bg-zinc-900 flex items-center justify-center p-4">
+    <div class="bg-white text-gray-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
+      <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 mx-auto rounded-full border-4 border-yellow-400 shadow object-cover" />
+      <div>
+        <h1 class="text-xl font-black tracking-tight">Admin Panel Login</h1>
+        <p class="text-xs text-gray-500 mt-1">Enter your Admin PIN / Password to continue</p>
+      </div>
+      <div class="space-y-3">
+        <input id="adminPinInput" type="password" placeholder="Enter Admin PIN (Default: 1234)" onkeydown="if(event.key==='Enter') checkAdminPin()" class="w-full border border-gray-300 rounded-xl px-4 py-3 text-center text-lg font-black tracking-widest outline-none focus:border-zinc-900" />
+        <button type="button" onclick="checkAdminPin()" class="w-full bg-zinc-900 hover:bg-emerald-600 text-white py-3 rounded-xl font-extrabold text-sm transition shadow">
+          Unlock Admin Panel
+        </button>
+      </div>
+      <p id="pinError" class="hidden text-xs text-red-600 font-bold bg-red-50 border border-red-200 rounded-lg p-2"></p>
+      <a href="index.html" class="inline-block text-xs text-gray-500 hover:text-gray-800 font-semibold underline">← Back to Main Site</a>
+    </div>
+  </div>
+
   <!-- FULL SCREEN SCREENSHOT VIEWER MODAL -->
   <div id="imgModal" onclick="closeImgModal()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4 cursor-pointer">
     <div class="relative max-w-2xl w-full text-center" onclick="event.stopPropagation()">
@@ -30,7 +49,7 @@
     </div>
     <div class="flex items-center gap-2">
       <a href="index.html" target="_blank" class="bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-zinc-600">Open Site ↗</a>
-      <button type="button" onclick="adminLogout()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Logout</button>
+      <button type="button" onclick="adminLogout()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Lock / Logout</button>
     </div>
   </header>
 
@@ -63,6 +82,7 @@
       <button type="button" id="tab-kyc" onclick="switchTab('kyc')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">🪪 KYC Requests</button>
       <button type="button" id="tab-battles" onclick="switchTab('battles')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">🎲 Battles &amp; Payout</button>
       <button type="button" id="tab-users" onclick="switchTab('users')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">👥 Users</button>
+      <button type="button" id="tab-settings" onclick="switchTab('settings')" class="tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm">⚙️ Settings &amp; PIN</button>
     </div>
 
     <!-- TAB CONTENT PANELS -->
@@ -70,14 +90,48 @@
     <div id="panel-withdrawals" class="hidden space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading withdrawals...</p></div>
     <div id="panel-kyc" class="hidden space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading KYC requests...</p></div>
     <div id="panel-battles" class="hidden space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading battles...</p></div>
-    <div id="panel-users" class="hidden space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading players...</p></div>
+
+    <!-- USERS PANEL WITH SEARCH -->
+    <div id="panel-users" class="hidden space-y-3">
+      <div class="bg-white border border-gray-200 rounded-2xl p-3 shadow-sm flex items-center gap-2">
+        <span>🔍</span>
+        <input id="userSearchInput" type="text" oninput="renderUsersList()" placeholder="Search player by name or phone number..." class="flex-1 text-xs font-semibold outline-none" />
+      </div>
+      <div id="usersListContainer" class="space-y-3"><p class="text-center text-xs text-gray-500 py-8">Loading players...</p></div>
+    </div>
+
+    <!-- SETTINGS & ADMIN PIN PANEL -->
+    <div id="panel-settings" class="hidden space-y-4">
+      <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm max-w-md space-y-4">
+        <h2 class="text-base font-extrabold">🔐 Admin Security &amp; PIN</h2>
+        <p class="text-xs text-gray-500">Change your Admin Panel login password/PIN. It is saved securely in Firebase.</p>
+
+        <div class="space-y-2 text-xs">
+          <label class="font-bold text-gray-700 block">Current Admin PIN</label>
+          <div class="flex gap-2">
+            <input id="currentPinDisplay" type="password" readonly value="1234" class="flex-1 bg-gray-100 border border-gray-200 rounded-xl px-3 py-2 font-mono font-bold outline-none" />
+            <button type="button" onclick="toggleShowPin()" id="showPinBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-2 rounded-xl font-bold">Show</button>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs pt-2 border-t">
+          <label class="font-bold text-gray-700 block">New Admin PIN / Password</label>
+          <input id="newAdminPin" type="text" placeholder="Enter new PIN (min 4 chars)" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-bold outline-none focus:border-emerald-500" />
+          <button type="button" onclick="saveNewAdminPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-sm">
+            Save New Admin PIN
+          </button>
+        </div>
+      </div>
+    </div>
 
   </main>
 
-  <!-- UI SCRIPTS (Works immediately even before Firebase loads) -->
+  <!-- UI SCRIPTS -->
   <script>
+    window.currentAdminPin = "1234";
+
     function switchTab(tab) {
-      ["deposits", "withdrawals", "kyc", "battles", "users"].forEach(function(t) {
+      ["deposits", "withdrawals", "kyc", "battles", "users", "settings"].forEach(function(t) {
         document.getElementById("panel-" + t).classList.add("hidden");
         var btn = document.getElementById("tab-" + t);
         btn.className = "tab-btn bg-white text-gray-800 border border-gray-200 hover:bg-gray-100 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm";
@@ -96,10 +150,40 @@
       document.getElementById("imgModal").classList.add("hidden");
     }
 
-    function adminLogout() {
-      if (confirm("Logout from Admin Panel?")) {
-        window.location.href = "index.html";
+    function checkAdminPin() {
+      var entered = document.getElementById("adminPinInput").value.trim();
+      var saved = localStorage.getItem("shikraya_admin_pin") || window.currentAdminPin || "1234";
+      var err = document.getElementById("pinError");
+      if (entered === saved) {
+        sessionStorage.setItem("shikraya_admin_unlocked", "1");
+        document.getElementById("adminLoginScreen").classList.add("hidden");
+        err.classList.add("hidden");
+      } else {
+        err.innerText = "Wrong Admin PIN! Please try again.";
+        err.classList.remove("hidden");
       }
+    }
+
+    function adminLogout() {
+      sessionStorage.removeItem("shikraya_admin_unlocked");
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminLoginScreen").classList.remove("hidden");
+    }
+
+    function toggleShowPin() {
+      var inp = document.getElementById("currentPinDisplay");
+      var btn = document.getElementById("showPinBtn");
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.innerText = "Hide";
+      } else {
+        inp.type = "password";
+        btn.innerText = "Show";
+      }
+    }
+
+    if (sessionStorage.getItem("shikraya_admin_unlocked") === "1") {
+      document.getElementById("adminLoginScreen").classList.add("hidden");
     }
   </script>
 
@@ -107,7 +191,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
@@ -130,6 +214,37 @@
       return usersMap[uid].kycName || usersMap[uid].username || "Player";
     }
 
+    // RENDER USERS WITH SEARCH FILTER
+    window.renderUsersList = () => {
+      const term = (document.getElementById("userSearchInput").value || "").toLowerCase().trim();
+      let html = "";
+      Object.keys(usersMap).forEach((uid) => {
+        const u = usersMap[uid];
+        const name = u.kycName || u.username || "Player";
+        const phone = u.phone || uid.slice(0, 12);
+        if (term && !name.toLowerCase().includes(term) && !phone.toLowerCase().includes(term)) return;
+
+        const kycColor = u.kycStatus === "Verified"
+          ? "bg-emerald-100 text-emerald-700"
+          : (u.kycStatus === "Under Review" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-600");
+
+        html += `
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-extrabold">${name} <span class="text-[10px] px-2 py-0.5 rounded-full ml-1 ${kycColor}">${u.kycStatus || "Pending"}</span></p>
+              <p class="text-xs text-gray-500 font-mono">${phone}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">₹${Number(u.balance || 0).toFixed(2)}</span>
+              <button type="button" onclick="adjustBalance('${uid}', 1)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Add</button>
+              <button type="button" onclick="adjustBalance('${uid}', -1)" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">- Cut</button>
+              <button type="button" onclick="deleteUserDoc('${uid}')" class="bg-gray-200 hover:bg-red-100 text-red-600 text-xs font-bold px-2.5 py-1.5 rounded-lg" title="Delete User">🗑️</button>
+            </div>
+          </div>`;
+      });
+      document.getElementById("usersListContainer").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No matching players found.</p>`;
+    };
+
     function startListeners() {
       if (listenersStarted) return;
       listenersStarted = true;
@@ -137,34 +252,23 @@
       document.getElementById("connStatus").innerHTML = 'Firebase Live <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>';
       document.getElementById("connStatus").className = "text-[11px] text-emerald-400 font-semibold flex items-center gap-1";
 
+      // LOAD ADMIN PIN FROM FIRESTORE
+      getDoc(doc(db, "settings", "admin")).then((snap) => {
+        if (snap.exists() && snap.data().pin) {
+          window.currentAdminPin = String(snap.data().pin);
+          localStorage.setItem("shikraya_admin_pin", window.currentAdminPin);
+          document.getElementById("currentPinDisplay").value = window.currentAdminPin;
+        }
+      }).catch(() => {});
+
       // 1. USERS LISTENER
       onSnapshot(collection(db, "users"), (snap) => {
         usersMap = {};
-        let html = "";
         snap.forEach((d) => {
-          const u = d.data();
-          const uid = d.id;
-          usersMap[uid] = u;
-          const name = u.kycName || u.username || "Player";
-          const kycColor = u.kycStatus === "Verified" ? "bg-emerald-100 text-emerald-700" : (u.kycStatus === "Under Review" ? "bg-amber-100 text-amber-700" : "bg-gray-100 text-gray-600");
-
-          html += `
-            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p class="text-sm font-extrabold">${name} <span class="text-[10px] px-2 py-0.5 rounded-full ml-1 ${kycColor}">${u.kycStatus || "Pending"}</span></p>
-                <p class="text-xs text-gray-500 font-mono">${u.phone || uid.slice(0, 12)}</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">₹${Number(u.balance || 0).toFixed(2)}</span>
-                <button type="button" onclick="adjustBalance('${uid}', 1)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">+ Add</button>
-                <button type="button" onclick="adjustBalance('${uid}', -1)" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">- Deduct</button>
-              </div>
-            </div>`;
+          usersMap[d.id] = d.data();
         });
         document.getElementById("statPlayers").innerText = snap.size;
-        document.getElementById("panel-users").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No players found.</p>`;
-      }, (err) => {
-        console.error("Users error:", err);
+        renderUsersList();
       });
 
       // 2. TRANSACTIONS (DEPOSITS & WITHDRAWALS)
@@ -218,8 +322,6 @@
         document.getElementById("statWithdrawals").innerText = pendingWith;
         document.getElementById("panel-deposits").innerHTML = depHtml || `<p class="text-center text-xs text-gray-500 py-8">No deposit requests found.</p>`;
         document.getElementById("panel-withdrawals").innerHTML = withHtml || `<p class="text-center text-xs text-gray-500 py-8">No withdrawal requests found.</p>`;
-      }, (err) => {
-        console.error("Transactions error:", err);
       });
 
       // 3. KYC REQUESTS
@@ -244,8 +346,6 @@
             </div>`;
         });
         document.getElementById("panel-kyc").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No KYC requests found.</p>`;
-      }, (err) => {
-        console.error("KYC error:", err);
       });
 
       // 4. BATTLES & PAYOUT (WITH WINNING SCREENSHOTS)
@@ -307,12 +407,9 @@
 
         document.getElementById("statBattles").innerText = activeCount;
         document.getElementById("panel-battles").innerHTML = html || `<p class="text-center text-xs text-gray-500 py-8">No battles found.</p>`;
-      }, (err) => {
-        console.error("Battles error:", err);
       });
     }
 
-    // AUTO-CONNECT FIREBASE AUTH (So Firestore Rules allow reading data)
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         startListeners();
@@ -320,7 +417,6 @@
         try {
           await signInAnonymously(auth);
         } catch (err) {
-          console.error("Auth error:", err);
           document.getElementById("connStatus").innerText = "Auth Error — Login on main site first";
           document.getElementById("connStatus").className = "text-[11px] text-red-400 font-semibold";
         }
@@ -328,6 +424,17 @@
     });
 
     // ACTIONS
+    window.saveNewAdminPin = async () => {
+      const newPin = document.getElementById("newAdminPin").value.trim();
+      if (newPin.length < 4) return alert("Please enter a PIN of at least 4 characters.");
+      await setDoc(doc(db, "settings", "admin"), { pin: newPin }, { merge: true });
+      window.currentAdminPin = newPin;
+      localStorage.setItem("shikraya_admin_pin", newPin);
+      document.getElementById("currentPinDisplay").value = newPin;
+      document.getElementById("newAdminPin").value = "";
+      alert("Admin PIN updated successfully to: " + newPin);
+    };
+
     window.adjustBalance = async (uid, sign) => {
       const label = sign > 0 ? "add to" : "deduct from";
       const val = parseFloat(prompt(`Enter amount to ${label} ${getUserName(uid)}'s wallet:`));
@@ -335,6 +442,12 @@
       await updateDoc(doc(db, "users", uid), { balance: increment(sign * val) });
       alert("Balance updated!");
     };
+
+    window.deleteUserDoc = async (uid) => {
+      if (!confirm(`Delete ${getUserName(uid)} from Firestore users list?`)) return;
+      await deleteDoc(doc(db, "users", uid));
+    };
+
     window.approveDeposit = async (tid, uid, amt) => {
       if (!confirm(`Approve ₹${amt} deposit for ${getUserName(uid)}?`)) return;
       await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
