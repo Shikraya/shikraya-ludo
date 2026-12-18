@@ -8,8 +8,72 @@
 </head>
 <body id="appBody" class="bg-gray-50 text-gray-900 min-h-screen transition-colors duration-200">
 
-  <div class="flex min-h-screen w-full">
+  <div class="flex min-h-screen w-full relative">
     
+    <!-- SIDEBAR DRAWER MENU (Screenshot jaisa exact menu) -->
+    <div id="sidebarOverlay" onclick="closeMenu()" class="hidden fixed inset-0 bg-black/50 z-40"></div>
+    <aside id="sidebarDrawer" class="fixed top-0 left-0 h-full w-72 bg-white text-gray-900 shadow-2xl z-50 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between overflow-y-auto">
+      <div>
+        <!-- Dark Top Bar -->
+        <div class="bg-zinc-900 text-white px-4 py-2.5 flex items-center justify-between">
+          <span class="font-bold text-sm tracking-wide">shikrayaludo</span>
+          <button type="button" onclick="closeMenu()" class="text-xl leading-none hover:text-gray-300">✕</button>
+        </div>
+
+        <!-- User Greeting Header -->
+        <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100">
+          <span class="text-2xl font-extrabold tracking-tight">Sahib 👋</span>
+          <div class="w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center text-xl shadow">
+            🧑
+          </div>
+        </div>
+
+        <!-- Menu Links -->
+        <nav class="py-2 text-[15px] font-medium text-gray-800 divide-y divide-gray-100">
+          <button type="button" onclick="menuGo('home')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
+            <span class="flex items-center gap-3.5"><span>🎲</span> Play</span>
+            <span class="text-gray-400">›</span>
+          </button>
+          <button type="button" onclick="menuGo('wallet')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
+            <span class="flex items-center gap-3.5"><span>👛</span> Wallet</span>
+            <span class="text-gray-400">›</span>
+          </button>
+          <button type="button" onclick="menuGo('history')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
+            <span class="flex items-center gap-3.5"><span>🕒</span> History</span>
+            <span class="text-gray-400">›</span>
+          </button>
+          <button type="button" onclick="menuGo('profile')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
+            <span class="flex items-center gap-3.5"><span>👥</span> Profile</span>
+            <span class="text-gray-400">›</span>
+          </button>
+          <button type="button" onclick="menuGo('refer')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
+            <span class="flex items-center gap-3.5"><span>🎁</span> Refer & Earn</span>
+            <span class="text-gray-400">›</span>
+          </button>
+          <button type="button" onclick="openPolicy('terms')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50 text-left">
+            <span class="flex items-center gap-3.5"><span>🛡️</span> Term & Conditions</span>
+            <span class="text-gray-400">›</span>
+          </button>
+          <button type="button" onclick="openPolicy('gst')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
+            <span class="flex items-center gap-3.5"><span>🧾</span> GST Policy</span>
+            <span class="text-gray-400">›</span>
+          </button>
+          <button type="button" onclick="openPolicy('privacy')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
+            <span class="flex items-center gap-3.5"><span>🔒</span> Privacy Policy</span>
+            <span class="text-gray-400">›</span>
+          </button>
+          <button type="button" onclick="openPolicy('refund')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
+            <span class="flex items-center gap-3.5"><span>↩️</span> Refund Policy</span>
+            <span class="text-gray-400">›</span>
+          </button>
+          <button type="button" onclick="menuGo('support')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
+            <span class="flex items-center gap-3.5"><span>🎧</span> Support</span>
+            <span class="text-gray-400">›</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
     <!-- LEFT SIDE: Mobile App Panel -->
     <div id="mobilePanel" class="w-full md:w-[420px] min-h-screen bg-white shadow-xl border-r border-gray-200 flex flex-col justify-between transition-colors duration-200">
       
@@ -39,7 +103,7 @@
           </div>
         </header>
 
-        <!-- HOME VIEW -->
+        <!-- HOME / PLAY VIEW -->
         <div id="homeView" class="p-4 space-y-4">
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs leading-relaxed text-gray-800 shadow-sm">
             <span class="font-bold text-red-600">⚠️ Notice:-</span> 👉 Only Telegram support. All games <b>5% commission</b>, referral <b>2%</b> 🥰<br>
@@ -108,13 +172,11 @@
             <span class="text-xs font-bold text-gray-500">My Wallet</span>
           </div>
 
-          <!-- Balance Card -->
           <div class="bg-gradient-to-r from-emerald-600 to-green-500 text-white rounded-2xl p-5 shadow-lg text-center">
             <p class="text-xs uppercase tracking-wider opacity-90">Total Balance</p>
             <h2 class="text-3xl font-black mt-1">₹<span id="walletBalance">100.00</span></h2>
           </div>
 
-          <!-- Add Cash Box -->
           <div class="border border-gray-200 bg-gray-50 text-gray-900 rounded-xl p-3 space-y-2">
             <h3 class="font-bold text-sm text-emerald-700">➕ Add Cash (Scan UPI QR)</h3>
             <div class="flex gap-2">
@@ -128,7 +190,6 @@
             </div>
           </div>
 
-          <!-- Withdraw Cash Box -->
           <div class="border border-gray-200 bg-gray-50 text-gray-900 rounded-xl p-3 space-y-2">
             <h3 class="font-bold text-sm text-blue-700">🏦 Withdraw Cash (Min ₹300)</h3>
             <input id="upiId" type="text" placeholder="Enter UPI ID (e.g. name@ybl)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
@@ -137,11 +198,70 @@
               <button type="button" onclick="withdrawCash()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold">WITHDRAW</button>
             </div>
           </div>
+        </div>
 
-          <!-- History -->
-          <div>
-            <h3 class="font-bold text-sm mb-2">Recent Transactions</h3>
-            <div id="txList" class="space-y-2 text-xs"></div>
+        <!-- HISTORY VIEW -->
+        <div id="historyView" class="hidden p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back</button>
+            <span class="text-xs font-bold text-gray-500">Transaction & Game History</span>
+          </div>
+          <div id="txList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- PROFILE VIEW -->
+        <div id="profileView" class="hidden p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back</button>
+            <span class="text-xs font-bold text-gray-500">My Profile</span>
+          </div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 text-center space-y-2 text-gray-900">
+            <div class="w-16 h-16 mx-auto rounded-full bg-orange-500 text-white flex items-center justify-center text-3xl shadow">🧑</div>
+            <h3 class="text-xl font-extrabold">Sahib</h3>
+            <p class="text-xs text-gray-500">Player ID: #SL1001</p>
+            <div class="grid grid-cols-2 gap-2 pt-3 text-xs">
+              <div class="bg-gray-50 border rounded-xl p-2.5">
+                <p class="text-gray-500">KYC Status</p>
+                <p class="font-bold text-amber-600">Pending</p>
+              </div>
+              <div class="bg-gray-50 border rounded-xl p-2.5">
+                <p class="text-gray-500">Wallet</p>
+                <p class="font-bold text-emerald-600">₹<span id="profileBalance">100.00</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REFER & EARN VIEW -->
+        <div id="referView" class="hidden p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back</button>
+            <span class="text-xs font-bold text-gray-500">Refer & Earn</span>
+          </div>
+          <div class="bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-2xl p-5 text-center space-y-3 shadow-lg">
+            <div class="text-4xl">🎁</div>
+            <h3 class="text-xl font-extrabold">Earn 2% Lifetime Bonus!</h3>
+            <p class="text-xs opacity-90">Apne doston ko invite karein aur unke har winning match par 2% referral commission kamayein.</p>
+            <div class="bg-white/20 rounded-xl p-2.5 flex items-center justify-between text-sm font-mono">
+              <span id="refCode">SHIKRAYA2026</span>
+              <button type="button" onclick="copyRef()" class="bg-yellow-400 text-black text-xs font-bold px-3 py-1 rounded-lg">COPY</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUPPORT VIEW -->
+        <div id="supportView" class="hidden p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back</button>
+            <span class="text-xs font-bold text-gray-500">24x7 Support</span>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 text-gray-900 rounded-2xl p-5 text-center space-y-3">
+            <div class="text-4xl">🎧</div>
+            <h3 class="font-extrabold text-lg">Need Help?</h3>
+            <p class="text-xs text-gray-600">Deposit, withdrawal ya game issue ke liye humari team se Telegram par sampark karein.</p>
+            <a href="https://t.me/" target="_blank" class="inline-block w-full bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-bold text-sm">
+              ✈️ Open Telegram Support
+            </a>
           </div>
         </div>
 
@@ -185,50 +305,33 @@
         <h3 class="font-extrabold text-base text-emerald-700">Scan & Pay ₹<span id="qrAmountText">0</span></h3>
         <button type="button" onclick="closeQrModal()" class="text-xl font-bold text-gray-500">✕</button>
       </div>
-
-      <!-- Dynamic UPI QR Image -->
       <div class="bg-gray-50 p-3 rounded-xl border inline-block mx-auto">
         <img id="qrImage" src="" alt="UPI QR Code" class="w-48 h-48 mx-auto rounded-lg" />
       </div>
-
-      <p class="text-xs text-gray-600">
-        UPI ID: <b id="merchantUpiText" class="text-black select-all">8278471856@ptyes</b>
-      </p>
+      <p class="text-xs text-gray-600">UPI ID: <b id="merchantUpiText" class="text-black select-all">8278471856@ptyes</b></p>
       <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
         PhonePe / GPay / Paytm se QR scan karke payment karein, aur neeche apna <b>12-digit UTR number</b> daalein.
       </p>
-
       <input id="utrInput" type="text" placeholder="Enter 12-digit UTR / Ref No." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-center outline-none focus:border-emerald-500" />
-      
-      <button type="button" onclick="confirmPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm">
-        Submit Payment
-      </button>
+      <button type="button" onclick="confirmPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm">Submit Payment</button>
     </div>
   </div>
 
-  <!-- Rules Modal -->
-  <div id="rulesModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <!-- POLICY / RULES MODAL -->
+  <div id="policyModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-extrabold text-lg">Game Rules</h3>
-        <button type="button" onclick="closeRules()" class="text-xl font-bold text-gray-500">✕</button>
+        <h3 id="policyTitle" class="font-extrabold text-lg">Policy</h3>
+        <button type="button" onclick="closePolicy()" class="text-xl font-bold text-gray-500">✕</button>
       </div>
-      <ul class="text-xs space-y-2 list-disc pl-4 text-gray-700">
-        <li>Sirf <b>Ludo King</b> app par classic mode mein khelein.</li>
-        <li>Match jeetne ke baad turant <b>winning screenshot</b> upload karein.</li>
-        <li>Minimum withdrawal <b>₹300</b> hai (Timing: 10:00 AM se 11:00 PM).</li>
-        <li>Platform commission <b>5%</b> aur Referral bonus <b>2%</b> hai.</li>
-        <li>Fake screenshot daalne par account block aur penalty lag sakti hai.</li>
-      </ul>
-      <button type="button" onclick="closeRules()" class="w-full bg-emerald-600 text-white py-2 rounded-xl font-bold text-sm mt-2">OK, Samajh Gaya</button>
+      <div id="policyContent" class="text-xs space-y-2 text-gray-700 leading-relaxed"></div>
+      <button type="button" onclick="closePolicy()" class="w-full bg-emerald-600 text-white py-2 rounded-xl font-bold text-sm mt-2">Close</button>
     </div>
   </div>
 
   <script>
-    // ====== APKI ASLI UPI ID UPDATED HAI ======
     var MERCHANT_UPI = "8278471856@ptyes";
     var MERCHANT_NAME = "Shikraya Ludo Players";
-    // ==========================================
 
     var balance = 100;
     var pendingAmount = 0;
@@ -238,24 +341,45 @@
       { name: "Amit", amount: 100, win: 190 }
     ];
     var transactions = [
-      { type: "Signup Bonus", amount: 100, status: "Success", color: "text-emerald-600" }
+      { type: "Signup Bonus", amount: "+100", status: "Success", color: "text-emerald-600" }
     ];
 
     function updateBalance() {
       document.getElementById("balance").innerText = balance.toFixed(2);
       document.getElementById("walletBalance").innerText = balance.toFixed(2);
+      document.getElementById("profileBalance").innerText = balance.toFixed(2);
+    }
+
+    function openMenu() {
+      document.getElementById("sidebarOverlay").classList.remove("hidden");
+      document.getElementById("sidebarDrawer").classList.remove("-translate-x-full");
+    }
+
+    function closeMenu() {
+      document.getElementById("sidebarOverlay").classList.add("hidden");
+      document.getElementById("sidebarDrawer").classList.add("-translate-x-full");
     }
 
     function hideAllViews() {
-      document.getElementById("homeView").classList.add("hidden");
-      document.getElementById("lobbyView").classList.add("hidden");
-      document.getElementById("walletView").classList.add("hidden");
+      var ids = ["homeView", "lobbyView", "walletView", "historyView", "profileView", "referView", "supportView"];
+      for (var i = 0; i < ids.length; i++) {
+        document.getElementById(ids[i]).classList.add("hidden");
+      }
     }
 
-    function showHome() {
+    function menuGo(page) {
+      closeMenu();
       hideAllViews();
-      document.getElementById("homeView").classList.remove("hidden");
+      if (page === "home") document.getElementById("homeView").classList.remove("hidden");
+      if (page === "wallet") { document.getElementById("walletView").classList.remove("hidden"); updateBalance(); }
+      if (page === "history") { document.getElementById("historyView").classList.remove("hidden"); renderTransactions(); }
+      if (page === "profile") { document.getElementById("profileView").classList.remove("hidden"); updateBalance(); }
+      if (page === "refer") document.getElementById("referView").classList.remove("hidden");
+      if (page === "support") document.getElementById("supportView").classList.remove("hidden");
     }
+
+    function showHome() { menuGo("home"); }
+    function showWallet() { menuGo("wallet"); }
 
     function openLobby(title) {
       hideAllViews();
@@ -264,28 +388,46 @@
       renderBattles();
     }
 
-    function showWallet() {
-      hideAllViews();
-      document.getElementById("walletView").classList.remove("hidden");
-      updateBalance();
-      renderTransactions();
+    function openPolicy(type) {
+      closeMenu();
+      var titleEl = document.getElementById("policyTitle");
+      var contentEl = document.getElementById("policyContent");
+
+      if (type === "terms") {
+        titleEl.innerText = "Term & Conditions";
+        contentEl.innerHTML = "<p>1. Ye platform sirf <b>18+ users</b> ke liye hai.</p><p>2. Har match par <b>5% platform commission</b> lagu hota hai.</p><p>3. Fake screenshot ya cheating karne par account turant block kar diya jayega.</p>";
+      } else if (type === "gst") {
+        titleEl.innerText = "GST Policy";
+        contentEl.innerHTML = "<p>Indian gaming regulations ke tahat real-money deposits aur winnings par lagu taxes (GST / TDS) rules follow kiye jate hain.</p>";
+      } else if (type === "privacy") {
+        titleEl.innerText = "Privacy Policy";
+        contentEl.innerHTML = "<p>Aapka mobile number, UPI details aur game history secure rakhe jate hain aur kisi third-party ke saath share nahi kiye jate.</p>";
+      } else if (type === "refund") {
+        titleEl.innerText = "Refund Policy";
+        contentEl.innerHTML = "<p>Agar koi match cancel hota hai ya game shuru nahi hota, to entry amount wapas wallet mein refund kar diya jayega.</p>";
+      } else {
+        titleEl.innerText = "Game Rules";
+        contentEl.innerHTML = "<p>• Sirf <b>Ludo King</b> app par classic mode mein khelein.<br>• Jeetne ke baad turant screenshot upload karein.<br>• Min withdrawal: <b>₹300</b> (10 AM - 11 PM).<br>• Commission: <b>5%</b> | Referral: <b>2%</b>.</p>";
+      }
+      document.getElementById("policyModal").classList.remove("hidden");
+    }
+
+    function openRules() { openPolicy("rules"); }
+    function closePolicy() { document.getElementById("policyModal").classList.add("hidden"); }
+
+    function copyRef() {
+      navigator.clipboard.writeText("SHIKRAYA2026");
+      alert("Referral code SHIKRAYA2026 copy ho gaya!");
     }
 
     function openQrModal() {
       var amt = parseInt(document.getElementById("addAmt").value, 10);
-      if (!amt || amt < 10) {
-        alert("Kam se kam ₹10 add karein.");
-        return;
-      }
+      if (!amt || amt < 10) return alert("Kam se kam ₹10 add karein.");
       pendingAmount = amt;
       document.getElementById("qrAmountText").innerText = amt;
       document.getElementById("merchantUpiText").innerText = MERCHANT_UPI;
-
-      // Dynamic UPI QR Code URL
       var upiLink = "upi://pay?pa=" + encodeURIComponent(MERCHANT_UPI) + "&pn=" + encodeURIComponent(MERCHANT_NAME) + "&am=" + amt + "&cu=INR";
-      var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(upiLink);
-      document.getElementById("qrImage").src = qrUrl;
-
+      document.getElementById("qrImage").src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(upiLink);
       document.getElementById("qrModal").classList.remove("hidden");
     }
 
@@ -296,17 +438,9 @@
 
     function confirmPayment() {
       var utr = document.getElementById("utrInput").value.trim();
-      if (utr.length < 8) {
-        alert("Kripya sahi UTR / Reference number daalein.");
-        return;
-      }
+      if (utr.length < 8) return alert("Kripya sahi UTR / Reference number daalein.");
       balance += pendingAmount;
-      transactions.unshift({
-        type: "UPI Deposit (UTR: " + utr + ")",
-        amount: "+" + pendingAmount,
-        status: "Pending Verify (Demo)",
-        color: "text-emerald-600"
-      });
+      transactions.unshift({ type: "UPI Deposit (UTR: " + utr + ")", amount: "+" + pendingAmount, status: "Pending Verify (Demo)", color: "text-emerald-600" });
       document.getElementById("addAmt").value = "";
       closeQrModal();
       updateBalance();
@@ -322,8 +456,7 @@
         html += '<div class="border border-gray-200 rounded-xl p-3 flex justify-between items-center bg-gray-50 text-gray-900">';
         html += '<div><p class="text-[11px] text-gray-500">Challenge from <b>' + b.name + '</b></p>';
         html += '<p class="text-sm font-extrabold">Entry: ₹' + b.amount + ' • Win: <span class="text-emerald-600">₹' + b.win + '</span></p></div>';
-        html += '<button type="button" onclick="playBattle()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold">PLAY</button>';
-        html += '</div>';
+        html += '<button type="button" onclick="playBattle()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold">PLAY</button></div>';
       }
       list.innerHTML = html;
     }
@@ -335,8 +468,7 @@
         var t = transactions[i];
         html += '<div class="flex justify-between items-center p-2.5 border border-gray-200 rounded-lg bg-white text-gray-900">';
         html += '<div><p class="font-bold">' + t.type + '</p><p class="text-[10px] text-gray-500">' + t.status + '</p></div>';
-        html += '<span class="font-extrabold ' + t.color + '">₹' + t.amount + '</span>';
-        html += '</div>';
+        html += '<span class="font-extrabold ' + t.color + '">₹' + t.amount + '</span></div>';
       }
       list.innerHTML = html;
     }
@@ -344,18 +476,9 @@
     function withdrawCash() {
       var amt = parseInt(document.getElementById("withdrawAmt").value, 10);
       var upi = document.getElementById("upiId").value.trim();
-      if (!upi) {
-        alert("Apni UPI ID daalein.");
-        return;
-      }
-      if (!amt || amt < 300) {
-        alert("Minimum withdrawal ₹300 hai.");
-        return;
-      }
-      if (amt > balance) {
-        alert("Wallet mein balance kam hai!");
-        return;
-      }
+      if (!upi) return alert("Apni UPI ID daalein.");
+      if (!amt || amt < 300) return alert("Minimum withdrawal ₹300 hai.");
+      if (amt > balance) return alert("Wallet mein balance kam hai!");
       balance -= amt;
       transactions.unshift({ type: "Withdraw (" + upi + ")", amount: "-" + amt, status: "Pending (Demo)", color: "text-red-600" });
       document.getElementById("withdrawAmt").value = "";
@@ -368,14 +491,8 @@
     function addBattle() {
       var input = document.getElementById("betAmount");
       var amt = parseInt(input.value, 10);
-      if (!amt || amt < 50) {
-        alert("Kam se kam ₹50 ka battle lagayein.");
-        return;
-      }
-      if (amt > balance) {
-        alert("Wallet mein balance kam hai! Wallet par jakar paise add karein.");
-        return;
-      }
+      if (!amt || amt < 50) return alert("Kam se kam ₹50 ka battle lagayein.");
+      if (amt > balance) return alert("Wallet mein balance kam hai!");
       balance -= amt;
       transactions.unshift({ type: "Battle Entry", amount: "-" + amt, status: "Playing", color: "text-orange-600" });
       updateBalance();
@@ -387,18 +504,6 @@
     function playBattle() {
       var roomCode = Math.floor(10000000 + Math.random() * 90000000);
       alert("Ludo King Room Code: " + roomCode + "\n(Ye demo code hai)");
-    }
-
-    function openRules() {
-      document.getElementById("rulesModal").classList.remove("hidden");
-    }
-
-    function closeRules() {
-      document.getElementById("rulesModal").classList.add("hidden");
-    }
-
-    function openMenu() {
-      showWallet();
     }
 
     function toggleTheme() {
