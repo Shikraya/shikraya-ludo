@@ -104,7 +104,7 @@
     <div id="panel-settings" class="hidden space-y-4">
       <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm max-w-md space-y-4">
         <h2 class="text-base font-extrabold">🔐 Admin Security &amp; PIN</h2>
-        <p class="text-xs text-gray-500">Change your Admin Panel login password/PIN. It is saved securely in Firebase.</p>
+        <p class="text-xs text-gray-500">Check or change your Admin Panel login password/PIN. Changes apply immediately.</p>
 
         <div class="space-y-2 text-xs">
           <label class="font-bold text-gray-700 block">Current Admin PIN</label>
@@ -120,6 +120,7 @@
           <button type="button" onclick="saveNewAdminPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-sm">
             Save New Admin PIN
           </button>
+          <p id="pinSaveMsg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 text-center"></p>
         </div>
       </div>
     </div>
@@ -128,7 +129,8 @@
 
   <!-- UI SCRIPTS -->
   <script>
-    window.currentAdminPin = "1234";
+    window.currentAdminPin = localStorage.getItem("shikraya_admin_pin") || "1234";
+    document.getElementById("currentPinDisplay").value = window.currentAdminPin;
 
     function switchTab(tab) {
       ["deposits", "withdrawals", "kyc", "battles", "users", "settings"].forEach(function(t) {
@@ -252,7 +254,7 @@
       document.getElementById("connStatus").innerHTML = 'Firebase Live <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>';
       document.getElementById("connStatus").className = "text-[11px] text-emerald-400 font-semibold flex items-center gap-1";
 
-      // LOAD ADMIN PIN FROM FIRESTORE
+      // LOAD ADMIN PIN FROM FIRESTORE (IF ALLOWED)
       getDoc(doc(db, "settings", "admin")).then((snap) => {
         if (snap.exists() && snap.data().pin) {
           window.currentAdminPin = String(snap.data().pin);
@@ -423,16 +425,26 @@
       }
     });
 
-    // ACTIONS
+    // ACTIONS (PIN SAVE WITH LOCAL + FIRESTORE FALLBACK)
     window.saveNewAdminPin = async () => {
       const newPin = document.getElementById("newAdminPin").value.trim();
+      const msgEl = document.getElementById("pinSaveMsg");
       if (newPin.length < 4) return alert("Please enter a PIN of at least 4 characters.");
-      await setDoc(doc(db, "settings", "admin"), { pin: newPin }, { merge: true });
+
+      // 1. Save immediately in browser so it works right away
       window.currentAdminPin = newPin;
       localStorage.setItem("shikraya_admin_pin", newPin);
       document.getElementById("currentPinDisplay").value = newPin;
       document.getElementById("newAdminPin").value = "";
-      alert("Admin PIN updated successfully to: " + newPin);
+
+      // 2. Also try syncing to Firestore
+      try {
+        await setDoc(doc(db, "settings", "admin"), { pin: newPin }, { merge: true });
+        msgEl.innerText = "Admin PIN updated & synced to Firebase: " + newPin;
+      } catch (err) {
+        msgEl.innerText = "Admin PIN updated on this device: " + newPin + " (Add 'settings' rule in Firestore to sync across devices)";
+      }
+      msgEl.classList.remove("hidden");
     };
 
     window.adjustBalance = async (uid, sign) => {
