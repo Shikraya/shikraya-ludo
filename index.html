@@ -11,26 +11,28 @@
 </head>
 <body id="appBody" class="bg-gray-50 text-gray-900 min-h-screen transition-colors duration-200">
 
-  <!-- MOBILE OTP LOGIN SCREEN (Shown when logged out) -->
-  <div id="authScreen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-zinc-900 to-emerald-950 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white text-gray-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+  <!-- MOBILE OTP LOGIN MODAL (Opens on PLAY NOW) -->
+  <div id="authScreen" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-gray-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 relative">
+      <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-xl font-bold">✕</button>
+
       <div class="text-center space-y-2">
         <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 mx-auto rounded-full border-4 border-yellow-400 shadow object-cover" />
         <h1 class="text-xl font-black tracking-tight">Shikraya Ludo Players</h1>
-        <p class="text-xs text-gray-500">Apne Mobile Number se OTP Login karein (₹10 Bonus!)</p>
+        <p class="text-xs text-gray-500">Login with your mobile number &amp; get ₹10 bonus!</p>
       </div>
 
       <!-- Step 1: Phone Number -->
       <div id="phoneStep" class="space-y-3 text-xs">
         <div>
           <label class="font-bold text-gray-700 block mb-1">Mobile Number</label>
-          <div class="flex border border-gray-300 rounded-xl overflow-hidden focus-within:border-emerald-500">
+          <div class="flex border border-gray-300 rounded-xl overflow-hidden focus-within:border-blue-500">
             <span class="bg-gray-100 px-3 py-2.5 text-sm font-bold text-gray-700 border-r border-gray-300">+91</span>
-            <input id="loginPhone" type="tel" maxlength="10" placeholder="10-digit mobile number" onkeydown="if(event.key==='Enter') sendOtp()" class="flex-1 px-3 py-2.5 text-sm font-semibold outline-none" />
+            <input id="loginPhone" type="tel" maxlength="10" placeholder="Enter 10-digit mobile number" onkeydown="if(event.key==='Enter') sendOtp()" class="flex-1 px-3 py-2.5 text-sm font-semibold outline-none" />
           </div>
         </div>
         <div id="recaptcha-container" class="flex justify-center"></div>
-        <button type="button" id="sendOtpBtn" onclick="sendOtp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
+        <button type="button" id="sendOtpBtn" onclick="sendOtp()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
           Send OTP
         </button>
       </div>
@@ -38,14 +40,14 @@
       <!-- Step 2: Verify OTP -->
       <div id="otpStep" class="hidden space-y-3 text-xs">
         <p class="text-center text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 font-semibold">
-          OTP bhej diya gaya hai: <b id="otpPhoneDisplay">+91</b>
+          OTP sent to: <b id="otpPhoneDisplay">+91</b>
         </p>
         <div>
           <label class="font-bold text-gray-700 block mb-1">Enter 6-Digit OTP</label>
-          <input id="loginOtp" type="tel" maxlength="6" placeholder="------" onkeydown="if(event.key==='Enter') verifyOtp()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-center text-lg font-black tracking-[0.4em] outline-none focus:border-emerald-500" />
+          <input id="loginOtp" type="tel" maxlength="6" placeholder="------" onkeydown="if(event.key==='Enter') verifyOtp()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-center text-lg font-black tracking-[0.4em] outline-none focus:border-blue-500" />
         </div>
         <button type="button" id="verifyOtpBtn" onclick="verifyOtp()" class="w-full bg-zinc-900 hover:bg-emerald-600 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
-          Verify & Login
+          Verify &amp; Login
         </button>
         <button type="button" onclick="resetPhoneStep()" class="w-full text-xs text-gray-500 hover:text-gray-800 font-semibold underline">
           ← Change Mobile Number
@@ -55,8 +57,30 @@
       <p id="authError" class="hidden text-xs text-red-600 font-semibold text-center bg-red-50 border border-red-200 rounded-lg p-2"></p>
 
       <p class="text-[11px] text-center text-gray-500">
-        Help chahiye? <a href="https://t.me/shikrayasahib" target="_blank" class="text-sky-600 font-bold underline">Telegram Support</a>
+        Need help? <a href="https://t.me/shikrayasahib" target="_blank" class="text-sky-600 font-bold underline">Telegram Support</a>
       </p>
+    </div>
+  </div>
+
+  <!-- WINNING SCREENSHOT UPLOAD MODAL (Camera / Files) -->
+  <div id="winModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl text-center">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold text-base text-emerald-700">🏆 Upload Winning Screenshot</h3>
+        <button type="button" onclick="closeWinModal()" class="text-xl font-bold text-gray-500">✕</button>
+      </div>
+      <p class="text-xs text-gray-600">Take a photo with your <b>Camera</b> or choose from <b>Files / Gallery</b>.</p>
+
+      <input id="winFileInput" type="file" accept="image/*" onchange="previewWinImage(event)" class="hidden" />
+      <button type="button" onclick="document.getElementById('winFileInput').click()" class="w-full border-2 border-dashed border-emerald-400 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl py-4 text-xs font-bold">
+        📷 Open Camera / Choose Screenshot
+      </button>
+
+      <img id="winPreview" src="" alt="Screenshot Preview" class="hidden w-full max-h-56 object-contain rounded-xl border border-gray-200 mx-auto" />
+
+      <button type="button" id="submitWinBtn" onclick="submitWinWithProof()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm">
+        Submit Result &amp; Proof
+      </button>
     </div>
   </div>
 
@@ -72,7 +96,7 @@
         </div>
 
         <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100">
-          <span class="text-2xl font-extrabold tracking-tight" id="sidebarName">Player 👋</span>
+          <span class="text-2xl font-extrabold tracking-tight" id="sidebarName">Guest 👋</span>
           <div class="w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center text-xl shadow">🧑</div>
         </div>
 
@@ -87,16 +111,16 @@
             <span class="flex items-center gap-3.5"><span>🕒</span> History</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="menuGo('profile')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>👤</span> Profile & KYC</span><span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>👤</span> Profile &amp; KYC</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="menuGo('refer')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🎁</span> Refer & Earn</span><span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>🎁</span> Refer &amp; Earn</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="installApp()" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-emerald-50 text-emerald-700 font-bold">
             <span class="flex items-center gap-3.5"><span>📲</span> Add to Home Screen</span><span class="text-emerald-500">›</span>
           </button>
           <button type="button" onclick="openPolicy('terms')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50 text-left">
-            <span class="flex items-center gap-3.5"><span>🛡️</span> Terms & Conditions</span><span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>🛡️</span> Terms &amp; Conditions</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="openPolicy('gst')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
             <span class="flex items-center gap-3.5"><span>🧾</span> GST Policy</span><span class="text-gray-400">›</span>
@@ -120,10 +144,10 @@
     <!-- LEFT SIDE: Mobile App Panel -->
     <div id="mobilePanel" class="w-full md:w-[420px] min-h-screen bg-white shadow-xl border-r border-gray-200 flex flex-col justify-between transition-colors duration-200">
       
-      <div>
+      <div class="flex-1 flex flex-col">
         <!-- TOP PROMO BANNER -->
         <div class="bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 text-white text-center text-[11px] font-extrabold py-1.5 px-2 tracking-wide shadow-sm">
-          🎉 Shikraya Ludo: Get ₹10 Bonus + Instant UPI Withdraw! 🚀
+          Exclusive Offer! Win Real Cash 🎉
         </div>
 
         <!-- Top Header -->
@@ -139,21 +163,42 @@
             <button type="button" onclick="installApp()" title="Add to Home Screen" class="px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center gap-1">
               <span>⬇️</span>
             </button>
-            <span id="dbStatus" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">Live...</span>
             <button type="button" onclick="toggleTheme()" id="themeBtn" class="px-1.5 py-1 rounded-full bg-gray-200 text-xs font-bold" title="Switch Theme">☀️</button>
-            <button type="button" onclick="showWallet()" class="px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-sm flex items-center gap-1 hover:bg-emerald-100">
+            <button type="button" id="guideHeaderBtn" onclick="openRules()" class="px-2.5 py-1 rounded-lg border border-gray-400 bg-white text-gray-800 font-bold text-xs hover:bg-gray-100">
+              ⓘ Guide
+            </button>
+            <button type="button" id="walletHeaderBtn" onclick="showWallet()" class="hidden px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-sm flex items-center gap-1 hover:bg-emerald-100">
               <span>💰</span><span id="balance">10.00</span>
             </button>
           </div>
         </header>
 
-        <!-- HOME / PLAY VIEW -->
-        <div id="homeView" class="p-4 space-y-4">
+        <!-- LANDING VIEW (Before Login) -->
+        <div id="landingView" class="flex-1 flex flex-col justify-between p-6 text-center">
+          <div class="my-auto space-y-5 py-10">
+            <div class="text-7xl select-none">🎲</div>
+            <p class="text-xs italic text-gray-500 max-w-xs mx-auto leading-relaxed">
+              This game involves an element of financial risk and may be addictive. Please play responsibly and at your own risk.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3 pt-4">
+            <button type="button" onclick="openAuthModal()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm py-3 rounded-lg shadow-md tracking-wide transition">
+              PLAY NOW
+            </button>
+            <a href="https://t.me/shikrayasahib" target="_blank" title="Support" class="telegram-link w-12 h-12 rounded-full bg-orange-50 border border-orange-200 flex items-center justify-center text-2xl shadow hover:bg-orange-100 shrink-0">
+              🎧
+            </a>
+          </div>
+        </div>
+
+        <!-- HOME / PLAY VIEW (After Login) -->
+        <div id="homeView" class="hidden p-4 space-y-4">
           <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-xl p-3 text-xs leading-relaxed text-gray-800 shadow-sm space-y-1">
-            <p class="font-extrabold text-red-600 flex items-center gap-1">📢 महत्वपूर्ण सूचना (Important Notice)</p>
+            <p class="font-extrabold text-red-600 flex items-center gap-1">📢 Important Notice</p>
             <p>👉 <b>Support:</b> <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link text-sky-600 underline font-bold">Only Telegram Support</a> | <b>Commission:</b> 5% | <b>Referral:</b> 2% 🎁</p>
             <p>👉 <b>Withdrawal:</b> Min ₹300 | <b>Timing:</b> 10:00 AM Open – 11:00 PM Close ⏰</p>
-            <p class="text-[11px] text-emerald-700 font-semibold">विश्वास के साथ खेलें और तुरंत पेमेंट पाएं! 🥰❤️</p>
+            <p class="text-[11px] text-emerald-700 font-semibold">Play with confidence and get instant payouts!</p>
           </div>
 
           <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link flex items-center justify-between bg-sky-50 border border-sky-200 hover:bg-sky-100 rounded-xl px-3.5 py-2.5 transition shadow-sm">
@@ -161,7 +206,7 @@
               <div class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center text-lg shadow">✈️</div>
               <div>
                 <p class="text-xs font-extrabold text-sky-900">Need Help? Contact @shikrayasahib</p>
-                <p class="text-[10px] text-sky-700">Deposit, Withdrawal & Match Support</p>
+                <p class="text-[10px] text-sky-700">Deposit, Withdrawal &amp; Match Support</p>
               </div>
             </div>
             <span class="bg-sky-500 text-white text-[11px] font-bold px-3 py-1 rounded-lg">Chat</span>
@@ -189,7 +234,7 @@
               <span class="absolute top-2 left-2 bg-yellow-400 text-black text-[9px] font-black px-2 py-0.5 rounded-full">APP MODE</span>
               <div class="h-28 flex flex-col items-center justify-center text-center pt-3">
                 <div class="text-4xl mb-1">🏆</div>
-                <div class="font-black text-base tracking-wide text-yellow-300 leading-none">LUDO<br>CLASSIC</div>
+                <div class="font-black text-base tracking-wide text-yellow-300 leading-none">LUDO<br>QUICK</div>
               </div>
               <div class="bg-black/30 rounded-xl py-1 text-center mt-1">
                 <p class="text-[11px] font-bold">₹50-₹25000</p>
@@ -216,7 +261,7 @@
           <!-- Open Battles Section -->
           <div class="flex items-center gap-2 pt-1">
             <div class="h-[1.5px] bg-gray-300 flex-1"></div>
-            <h3 id="lobbyTitle" class="text-sm font-extrabold text-gray-700 whitespace-nowrap">🏆 Open Battles (Classic) 🏆</h3>
+            <h3 id="lobbyTitle" class="text-sm font-extrabold text-gray-700 whitespace-nowrap">🏆 Open Battles (Ludo Classic) 🏆</h3>
             <div class="h-[1.5px] bg-gray-300 flex-1"></div>
           </div>
           <div id="openBattleList" class="space-y-2.5"></div>
@@ -228,6 +273,15 @@
             <div class="h-[1.5px] bg-emerald-300 flex-1"></div>
           </div>
           <div id="runningBattleList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- FULL DEDICATED TABLE / MATCH ROOM VIEW -->
+        <div id="tableView" class="hidden p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="backToLobby()" class="text-sm font-bold text-emerald-600 hover:underline">← Back to Battles</button>
+            <button type="button" onclick="openRules()" class="text-xs font-bold border border-gray-300 px-2.5 py-1 rounded-lg hover:bg-gray-100">ⓘ Rules</button>
+          </div>
+          <div id="tableRoomContent" class="space-y-4"></div>
         </div>
 
         <!-- WALLET VIEW -->
@@ -269,7 +323,7 @@
         <div id="historyView" class="hidden p-4 space-y-4">
           <div class="flex items-center justify-between">
             <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back</button>
-            <span class="text-xs font-bold text-gray-500">Transaction & Game History</span>
+            <span class="text-xs font-bold text-gray-500">Transaction &amp; Game History</span>
           </div>
           <div id="txList" class="space-y-2 text-xs"></div>
         </div>
@@ -353,11 +407,11 @@
           </div>
 
           <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
-            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Invite Friends & Earn</div>
+            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Invite Friends &amp; Earn</div>
             <div class="p-4 space-y-3 text-center">
               <div class="w-28 h-28 mx-auto rounded-full bg-emerald-50 flex flex-col items-center justify-center border-2 border-emerald-200">
                 <span class="text-4xl">🎁</span>
-                <span class="text-[10px] font-extrabold text-emerald-700 mt-1">REFER & WIN</span>
+                <span class="text-[10px] font-extrabold text-emerald-700 mt-1">REFER &amp; WIN</span>
               </div>
 
               <div class="flex border border-gray-300 rounded-lg overflow-hidden">
@@ -401,27 +455,26 @@
           <div class="bg-sky-50 border border-sky-200 text-gray-900 rounded-2xl p-5 text-center space-y-3">
             <div class="text-4xl">🎧</div>
             <h3 class="font-extrabold text-lg">Need Help?</h3>
-            <p class="text-xs text-gray-600">Deposit, withdrawal ya game issue ke liye humari team se seedha Telegram par sampark karein.</p>
+            <p class="text-xs text-gray-600">For deposit, withdrawal, or match issues, contact our support team directly on Telegram.</p>
             <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link inline-block w-full bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-bold text-sm">
               ✈️ Open Telegram (@shikrayasahib)
             </a>
           </div>
         </div>
-
       </div>
 
       <div class="p-3 text-center text-[10px] text-gray-400 border-t border-gray-100">
-        This game involves financial risk & may be addictive. Play responsibly. (18+ only)
+        This game involves financial risk &amp; may be addictive. Play responsibly. (18+ only)
       </div>
     </div>
 
     <!-- RIGHT SIDE: Desktop Promo Area -->
-    <div id="desktopPromo" class="hidden md:flex flex-1 flex-col items-center justify-between p-10 text-center">
+    <div id="desktopPromo" class="hidden md:flex flex-1 flex-col items-center justify-between p-10 text-center bg-white">
       <div></div>
       <div class="space-y-5">
-        <img src="Shikraya Ludo Players Emblem.png" alt="Shikraya Ludo Players" class="w-44 h-44 mx-auto rounded-full object-cover border-4 border-yellow-400 shadow-2xl" />
-        <h1 class="text-3xl font-light tracking-wide">
-          PLAY LUDO & <b class="font-extrabold">WIN REAL CASH!</b>
+        <img src="Shikraya Ludo Players Emblem.png" alt="Shikraya Ludo Players" class="w-40 h-40 mx-auto rounded-full object-cover border-4 border-yellow-400 shadow-2xl" />
+        <h1 class="text-3xl font-light tracking-wide text-gray-800">
+          PLAY LUDO &amp; <b class="font-extrabold text-black">WIN REAL CASH!</b>
         </h1>
       </div>
 
@@ -430,11 +483,6 @@
       </p>
     </div>
   </div>
-
-  <!-- Floating Telegram Button -->
-  <a href="https://t.me/shikrayasahib" target="_blank" title="Telegram Support (@shikrayasahib)" class="telegram-link fixed bottom-5 right-5 w-14 h-14 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white shadow-xl flex items-center justify-center text-2xl transition">
-    ✈️
-  </a>
 
   <!-- AADHAAR KYC MODAL -->
   <div id="kycModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
@@ -463,7 +511,7 @@
   <div id="qrModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl text-center">
       <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-extrabold text-base text-emerald-700">Scan & Pay ₹<span id="qrAmountText">0</span></h3>
+        <h3 class="font-extrabold text-base text-emerald-700">Scan &amp; Pay ₹<span id="qrAmountText">0</span></h3>
         <button type="button" onclick="closeQrModal()" class="text-xl font-bold text-gray-500">✕</button>
       </div>
       <div class="bg-gray-50 p-3 rounded-xl border inline-block mx-auto">
@@ -471,7 +519,7 @@
       </div>
       <p class="text-xs text-gray-600">UPI ID: <b id="merchantUpiText" class="text-black select-all">8278471856@ptyes</b></p>
       <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
-        PhonePe / GPay / Paytm se QR scan karke payment karein, aur neeche apna <b>12-digit UTR number</b> daalein.
+        Scan this QR using PhonePe / GPay / Paytm, then enter your <b>12-digit UTR number</b> below.
       </p>
       <input id="utrInput" type="text" placeholder="Enter 12-digit UTR / Ref No." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-center outline-none focus:border-emerald-500" />
       <button type="button" onclick="confirmPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm">Submit Payment Request</button>
@@ -490,7 +538,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE LIVE INTEGRATION + PHONE OTP -->
+  <!-- FIREBASE LIVE INTEGRATION + PHONE OTP + AUTO-BOT + SCREENSHOT UPLOAD -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -512,6 +560,13 @@
     let currentUid = null;
     let confirmationResult = null;
     let recaptchaVerifier = null;
+    let latestBattles = {};
+    let activeTableBid = null;
+    let activeWinBid = null;
+    let activeWinRole = null;
+    let winScreenshotData = "";
+
+    window.isLoggedIn = false;
     window.balance = 10;
     window.pendingAmount = 0;
     window.username = "Player";
@@ -521,11 +576,9 @@
       el.innerText = msg;
       el.classList.remove("hidden");
     }
-
     function hideAuthError() {
       document.getElementById("authError").classList.add("hidden");
     }
-
     function updateBalanceUI() {
       document.getElementById("balance").innerText = window.balance.toFixed(2);
       document.getElementById("walletBalance").innerText = window.balance.toFixed(2);
@@ -535,7 +588,7 @@
     window.sendOtp = async () => {
       hideAuthError();
       const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
-      if (rawPhone.length !== 10) return showAuthError("Kripya sahi 10-digit mobile number daalein.");
+      if (rawPhone.length !== 10) return showAuthError("Please enter a valid 10-digit mobile number.");
       const fullPhone = "+91" + rawPhone;
       const btn = document.getElementById("sendOtpBtn");
       btn.disabled = true;
@@ -543,9 +596,7 @@
 
       try {
         if (!recaptchaVerifier) {
-          recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-            size: "invisible"
-          });
+          recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
         }
         confirmationResult = await signInWithPhoneNumber(auth, fullPhone, recaptchaVerifier);
         document.getElementById("otpPhoneDisplay").innerText = fullPhone;
@@ -553,7 +604,7 @@
         document.getElementById("otpStep").classList.remove("hidden");
       } catch (err) {
         console.error(err);
-        showAuthError("OTP nahi bheja ja saka: " + (err.message || err.code));
+        showAuthError("Failed to send OTP: " + (err.message || err.code));
         if (recaptchaVerifier) {
           try { recaptchaVerifier.clear(); } catch (e) {}
           recaptchaVerifier = null;
@@ -568,8 +619,8 @@
     window.verifyOtp = async () => {
       hideAuthError();
       const code = document.getElementById("loginOtp").value.trim();
-      if (code.length !== 6) return showAuthError("6-digit OTP daalein.");
-      if (!confirmationResult) return showAuthError("Pehle OTP bhejein.");
+      if (code.length !== 6) return showAuthError("Please enter the 6-digit OTP.");
+      if (!confirmationResult) return showAuthError("Please send OTP first.");
       const btn = document.getElementById("verifyOtpBtn");
       btn.disabled = true;
       btn.innerText = "Verifying...";
@@ -579,7 +630,7 @@
         document.getElementById("authScreen").classList.add("hidden");
       } catch (err) {
         console.error(err);
-        showAuthError("Galat OTP! Dubara check karein.");
+        showAuthError("Invalid OTP. Please check and try again.");
       } finally {
         btn.disabled = false;
         btn.innerText = "Verify & Login";
@@ -594,24 +645,146 @@
     };
 
     window.logoutUser = async () => {
-      if (!confirm("Kya aap logout karna chahte hain?")) return;
+      if (!confirm("Are you sure you want to log out?")) return;
       await signOut(auth);
       location.reload();
     };
 
-    // AUTH STATE LISTENER
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        document.getElementById("authScreen").classList.remove("hidden");
-        document.getElementById("dbStatus").innerText = "Login";
+    // FULL TABLE VIEW RENDERER
+    window.openTableView = (bid) => {
+      activeTableBid = bid;
+      hideAllViews();
+      document.getElementById("tableView").classList.remove("hidden");
+      renderActiveTable();
+    };
+
+    window.backToLobby = () => {
+      activeTableBid = null;
+      hideAllViews();
+      document.getElementById("lobbyView").classList.remove("hidden");
+    };
+
+    function renderActiveTable() {
+      const container = document.getElementById("tableRoomContent");
+      if (!activeTableBid || !latestBattles[activeTableBid]) {
+        container.innerHTML = `<div class="bg-gray-50 border border-dashed rounded-2xl p-6 text-center text-xs text-gray-500">This battle is no longer active or has been cancelled.</div>`;
         return;
       }
 
+      const b = latestBattles[activeTableBid];
+      const bid = activeTableBid;
+      const isCreator = b.uid === currentUid;
+      const isOpponent = b.opponentUid === currentUid;
+      const cName = b.name || "Creator";
+      const oName = b.opponentName || "Waiting...";
+      const myResult = isCreator ? b.creatorResult : (isOpponent ? b.opponentResult : null);
+
+      let actionHtml = "";
+
+      if (b.status === "open") {
+        actionHtml = isCreator
+          ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center space-y-3">
+               <p class="text-xs font-bold text-amber-800">Waiting for an opponent to join...</p>
+               <button type="button" onclick="cancelOpenBattle('${bid}', ${b.amount})" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl font-bold text-xs">Cancel Battle &amp; Refund ₹${b.amount}</button>
+             </div>`
+          : `<button type="button" onclick="joinBattle('${bid}', ${b.amount})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-sm shadow">PLAY NOW (Entry ₹${b.amount})</button>`;
+      } else if (b.status === "running") {
+        let roomHtml = "";
+        if (b.roomCode) {
+          roomHtml = `
+            <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 text-center space-y-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Ludo King Room Code</p>
+              <p class="text-3xl font-black font-mono tracking-widest text-emerald-950 select-all">${b.roomCode}</p>
+              <button type="button" onclick="copyText('${b.roomCode}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-lg shadow">Copy Room Code</button>
+            </div>`;
+        } else if (isCreator) {
+          roomHtml = `
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2.5">
+              <p class="text-xs font-bold text-blue-900">Enter 8-Digit Ludo King Room Code</p>
+              <div class="flex gap-2">
+                <input id="rc-${bid}" type="tel" maxlength="8" placeholder="e.g. 48291736" class="flex-1 bg-white border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-mono font-bold outline-none focus:border-blue-500" />
+                <button type="button" onclick="saveRoomCode('${bid}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 rounded-xl">Set Code</button>
+              </div>
+              <p class="text-[10px] text-blue-700">Auto-Bot checks for a valid 8-digit code and blocks fake codes.</p>
+            </div>`;
+        } else {
+          roomHtml = `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center text-xs font-bold text-amber-800">⏳ Waiting for the creator to set the 8-digit room code...</div>`;
+        }
+
+        let resultHtml = "";
+        if (isCreator || isOpponent) {
+          resultHtml = myResult
+            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center text-xs font-bold text-blue-800">Your result (<b>${myResult}</b>) has been submitted! Admin will verify and settle payout.</div>`
+            : `<div class="bg-white border border-gray-200 rounded-2xl p-4 space-y-2.5">
+                 <p class="text-xs font-bold text-center text-gray-700">Submit Match Result</p>
+                 <div class="grid grid-cols-3 gap-2">
+                   <button type="button" onclick="openWinModal('${bid}', '${isCreator ? 'creator' : 'opponent'}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-3 rounded-xl">I Won</button>
+                   <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'LOST')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-3 rounded-xl">I Lost</button>
+                   <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'CANCEL')" class="bg-gray-500 hover:bg-gray-600 text-white text-xs font-extrabold py-3 rounded-xl">Cancel</button>
+                 </div>
+               </div>`;
+        }
+
+        actionHtml = roomHtml + resultHtml;
+      }
+
+      container.innerHTML = `
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-md space-y-4">
+          <div class="text-center">
+            <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${b.status === 'running' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+              ${b.status === 'running' ? 'Live Battle Room' : 'Open Table'}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 py-2">
+            <div class="text-center flex-1">
+              <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 border-2 border-sky-400 flex items-center justify-center text-3xl shadow">🧑</div>
+              <p class="text-xs font-extrabold mt-2 truncate">${cName}</p>
+            </div>
+            <div class="text-center px-2">
+              <span class="text-2xl font-black italic text-orange-500">VS</span>
+            </div>
+            <div class="text-center flex-1">
+              <div class="w-14 h-14 mx-auto rounded-full bg-orange-100 border-2 border-orange-400 flex items-center justify-center text-3xl shadow">👤</div>
+              <p class="text-xs font-extrabold mt-2 truncate">${oName}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-center bg-gray-50 border border-gray-200 rounded-xl p-3">
+            <div>
+              <p class="text-[10px] uppercase text-gray-500 font-bold">Entry Fee</p>
+              <p class="text-lg font-black text-gray-900">₹${b.amount}</p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase text-gray-500 font-bold">Winning Prize</p>
+              <p class="text-lg font-black text-emerald-600">₹${b.win}</p>
+            </div>
+          </div>
+        </div>
+        ${actionHtml}
+      `;
+    }
+
+    // AUTH STATE LISTENER
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.isLoggedIn = false;
+        document.getElementById("landingView").classList.remove("hidden");
+        document.getElementById("homeView").classList.add("hidden");
+        document.getElementById("walletHeaderBtn").classList.add("hidden");
+        document.getElementById("guideHeaderBtn").classList.remove("hidden");
+        return;
+      }
+
+      window.isLoggedIn = true;
       document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("landingView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("walletHeaderBtn").classList.remove("hidden");
+      document.getElementById("guideHeaderBtn").classList.add("hidden");
+
       currentUid = user.uid;
       document.getElementById("profilePhone").value = user.phoneNumber || ("ID: " + currentUid.slice(0, 10));
-      document.getElementById("dbStatus").innerText = "Live ●";
-      document.getElementById("dbStatus").className = "text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
 
       const userRef = doc(db, "users", currentUid);
       const snap = await getDoc(userRef);
@@ -640,12 +813,15 @@
       // REAL 1v1 OPEN & RUNNING BATTLES
       const bQuery = query(collection(db, "battles"), orderBy("createdAt", "desc"));
       onSnapshot(bQuery, (snapshot) => {
+        latestBattles = {};
         let openHtml = "";
         let runHtml = "";
 
         snapshot.forEach((docSnap) => {
           const b = docSnap.data();
           const bid = docSnap.id;
+          latestBattles[bid] = b;
+
           const status = b.status || "open";
           const isCreator = b.uid === currentUid;
           const isOpponent = b.opponentUid === currentUid;
@@ -659,12 +835,10 @@
                     <div class="w-8 h-8 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-base shrink-0">🧑</div>
                     <span class="text-xs font-extrabold truncate">${pName}...</span>
                   </div>
-                  <div class="flex flex-col items-center shrink-0 px-2">
-                    <span class="text-lg font-black italic tracking-tighter bg-gradient-to-b from-amber-400 to-orange-600 bg-clip-text text-transparent">VS</span>
-                  </div>
+                  <span class="text-lg font-black italic text-orange-500 px-2">VS</span>
                   <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
                     ${isCreator
-                      ? `<button type="button" onclick="cancelOpenBattle('${bid}', ${b.amount})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">Cancel</button>`
+                      ? `<button type="button" onclick="openTableView('${bid}')" class="bg-zinc-900 hover:bg-zinc-700 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">View Table</button>`
                       : `<button type="button" onclick="joinBattle('${bid}', ${b.amount})" class="bg-zinc-900 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">PLAY</button>`
                     }
                     <div class="w-8 h-8 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-base shrink-0">👤</div>
@@ -678,35 +852,6 @@
             `;
           } else if (status === "running") {
             const oName = (b.opponentName || "Opponent").slice(0, 8);
-            const myResult = isCreator ? b.creatorResult : (isOpponent ? b.opponentResult : null);
-
-            let roomSection = "";
-            if (isCreator || isOpponent) {
-              if (b.roomCode) {
-                roomSection = `
-                  <div class="mt-2 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-2 flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-emerald-900">Room Code: <b class="font-mono text-sm select-all">${b.roomCode}</b></span>
-                    <button type="button" onclick="copyText('${b.roomCode}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded">Copy</button>
-                  </div>`;
-              } else if (isCreator) {
-                roomSection = `
-                  <div class="mt-2 flex gap-1.5">
-                    <input id="rc-${bid}" type="text" placeholder="Enter Ludo King Room Code" class="flex-1 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-mono outline-none focus:border-emerald-500" />
-                    <button type="button" onclick="saveRoomCode('${bid}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Set Code</button>
-                  </div>`;
-              } else {
-                roomSection = `<p class="mt-2 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-1.5 text-center font-semibold">⏳ Creator room code daal raha hai...</p>`;
-              }
-
-              roomSection += myResult
-                ? `<p class="mt-2 text-[11px] text-center font-bold text-blue-700 bg-blue-50 rounded-lg py-1.5">Aapka result (${myResult}) submit ho gaya! Admin verify karega.</p>`
-                : `<div class="mt-2 grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'WON')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-lg">I Won</button>
-                    <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'LOST')" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold py-1.5 rounded-lg">I Lost</button>
-                    <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'CANCEL')" class="bg-gray-500 hover:bg-gray-600 text-white text-[11px] font-bold py-1.5 rounded-lg">Cancel</button>
-                  </div>`;
-            }
-
             runHtml += `
               <div class="bg-white border border-emerald-300 rounded-xl p-3 shadow-sm text-gray-900">
                 <div class="flex items-center justify-between gap-2">
@@ -720,18 +865,22 @@
                     <div class="w-7 h-7 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-sm shrink-0">👤</div>
                   </div>
                 </div>
-                <div class="mt-1.5 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-[11px] px-1">
-                  <span class="text-gray-500 font-semibold">Entry: <b class="text-gray-900">Rs ${b.amount}</b></span>
-                  <span class="font-extrabold text-emerald-600">Prize: Rs ${b.win}</span>
+                <div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-[11px] px-1">
+                  <span class="text-gray-500 font-semibold">Prize: <b class="text-emerald-600">Rs ${b.win}</b></span>
+                  ${(isCreator || isOpponent)
+                    ? `<button type="button" onclick="openTableView('${bid}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg font-extrabold text-[11px]">Open Table →</button>`
+                    : `<span class="text-gray-400 font-bold">In Progress</span>`
+                  }
                 </div>
-                ${roomSection}
               </div>
             `;
           }
         });
 
-        document.getElementById("openBattleList").innerHTML = openHtml || '<p class="text-xs text-gray-500 text-center py-5 bg-gray-50 rounded-xl border border-dashed">Abhi koi Open Battle nahi hai. Upar Amount daal kar <b>Set</b> dabayein!</p>';
-        document.getElementById("runningBattleList").innerHTML = runHtml || '<p class="text-xs text-gray-400 text-center py-3">Abhi koi battle chal nahi raha hai.</p>';
+        document.getElementById("openBattleList").innerHTML = openHtml || '<p class="text-xs text-gray-500 text-center py-5 bg-gray-50 rounded-xl border border-dashed">No open battles right now. Enter an amount above and click <b>Set</b>!</p>';
+        document.getElementById("runningBattleList").innerHTML = runHtml || '<p class="text-xs text-gray-400 text-center py-3">No running battles right now.</p>';
+
+        if (activeTableBid) renderActiveTable();
       });
 
       const txQuery = query(collection(db, "transactions"), orderBy("createdAt", "desc"));
@@ -745,7 +894,7 @@
           html += '<div><p class="font-bold">' + t.type + '</p><p class="text-[10px] text-gray-500">' + t.status + '</p></div>';
           html += '<span class="font-extrabold ' + (t.color || "text-emerald-600") + '">₹' + t.amount + '</span></div>';
         });
-        list.innerHTML = html || '<p class="text-xs text-gray-500 text-center py-4">Koi transaction nahi hai.</p>';
+        list.innerHTML = html || '<p class="text-xs text-gray-500 text-center py-4">No transactions found.</p>';
       });
     });
 
@@ -769,7 +918,7 @@
     window.createBattleDb = async (amt) => {
       if (!currentUid) return;
       await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
-      await addDoc(collection(db, "battles"), {
+      const ref = await addDoc(collection(db, "battles"), {
         uid: currentUid,
         name: window.username,
         amount: amt,
@@ -780,6 +929,8 @@
         opponentName: "",
         creatorResult: "",
         opponentResult: "",
+        creatorScreenshot: "",
+        opponentScreenshot: "",
         createdAt: serverTimestamp()
       });
       await addDoc(collection(db, "transactions"), {
@@ -790,10 +941,11 @@
         color: "text-orange-600",
         createdAt: serverTimestamp()
       });
+      openTableView(ref.id);
     };
 
     window.cancelOpenBattle = async (bid, amt) => {
-      if (!confirm("Battle cancel karke ₹" + amt + " wapas wallet mein lein?")) return;
+      if (!confirm("Cancel this battle and refund ₹" + amt + " to your wallet?")) return;
       await deleteDoc(doc(db, "battles", bid));
       await updateDoc(doc(db, "users", currentUid), { balance: increment(amt) });
       await addDoc(collection(db, "transactions"), {
@@ -804,11 +956,12 @@
         color: "text-emerald-600",
         createdAt: serverTimestamp()
       });
+      backToLobby();
     };
 
     window.joinBattle = async (bid, amt) => {
-      if (amt > window.balance) return alert("Wallet mein balance kam hai! Pehle Add Cash karein.");
-      if (!confirm("₹" + amt + " ka ye battle join karein?")) return;
+      if (amt > window.balance) return alert("Insufficient balance! Please add cash first.");
+      if (!confirm("Join this ₹" + amt + " battle?")) return;
       await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
       await updateDoc(doc(db, "battles", bid), {
         status: "running",
@@ -823,18 +976,90 @@
         color: "text-orange-600",
         createdAt: serverTimestamp()
       });
+      openTableView(bid);
     };
 
+    // AUTO-BOT: STRICT 8-DIGIT ROOM CODE VALIDATOR
     window.saveRoomCode = async (bid) => {
-      const val = document.getElementById("rc-" + bid).value.trim();
-      if (val.length < 4) return alert("Sahi Ludo King Room Code daalein.");
+      const input = document.getElementById("rc-" + bid);
+      const val = input.value.trim();
+
+      if (!/^\d{8}$/.test(val)) {
+        return alert("Auto-Bot Error:\nPlease enter a valid 8-digit Ludo King room code (numbers only, no spaces).");
+      }
+      if (/^(\d)\1{7}$/.test(val)) {
+        return alert("Auto-Bot Error:\nInvalid room code! Repeated digits are not allowed.");
+      }
+      const fakeCodes = ["12345678", "87654321", "01234567", "11223344", "12341234"];
+      if (fakeCodes.includes(val)) {
+        return alert("Auto-Bot Error:\nThis fake room code is blocked! Please enter the real Ludo King room code.");
+      }
+
       await updateDoc(doc(db, "battles", bid), { roomCode: val });
+      alert("Room code verified and saved!");
     };
 
     window.submitBattleResult = async (bid, role, result) => {
-      if (!confirm("Confirm karein: aapka result '" + result + "' hai?")) return;
+      if (!confirm("Confirm your result is '" + result + "'?")) return;
       const updateData = role === "creator" ? { creatorResult: result } : { opponentResult: result };
       await updateDoc(doc(db, "battles", bid), updateData);
+    };
+
+    // WINNING SCREENSHOT MODAL FUNCTIONS
+    window.openWinModal = (bid, role) => {
+      activeWinBid = bid;
+      activeWinRole = role;
+      winScreenshotData = "";
+      document.getElementById("winFileInput").value = "";
+      document.getElementById("winPreview").classList.add("hidden");
+      document.getElementById("winModal").classList.remove("hidden");
+    };
+
+    window.closeWinModal = () => {
+      document.getElementById("winModal").classList.add("hidden");
+    };
+
+    window.previewWinImage = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 700;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          winScreenshotData = canvas.toDataURL("image/jpeg", 0.65);
+          const preview = document.getElementById("winPreview");
+          preview.src = winScreenshotData;
+          preview.classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.submitWinWithProof = async () => {
+      if (!winScreenshotData) return alert("Please upload your winning screenshot first!");
+      const btn = document.getElementById("submitWinBtn");
+      btn.disabled = true;
+      btn.innerText = "Uploading...";
+      try {
+        const updateData = activeWinRole === "creator"
+          ? { creatorResult: "WON", creatorScreenshot: winScreenshotData }
+          : { opponentResult: "WON", opponentScreenshot: winScreenshotData };
+        await updateDoc(doc(db, "battles", activeWinBid), updateData);
+        closeWinModal();
+        alert("Result and winning screenshot submitted! Admin will verify and settle payout.");
+      } catch (err) {
+        alert("Upload failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Submit Result & Proof";
+      }
     };
 
     window.submitDepositDb = async (amt, utr) => {
@@ -865,7 +1090,7 @@
     };
   </script>
 
-  <!-- UI & ADD TO HOME SCREEN FUNCTIONS -->
+  <!-- UI & HELPER FUNCTIONS -->
   <script>
     var MERCHANT_UPI = "8278471856@ptyes";
     var MERCHANT_NAME = "Shikraya Ludo Players";
@@ -883,19 +1108,20 @@
       deferredPrompt = e;
     });
 
+    function openAuthModal() { document.getElementById("authScreen").classList.remove("hidden"); }
+    function closeAuthModal() { document.getElementById("authScreen").classList.add("hidden"); }
+
     function copyText(txt) {
       navigator.clipboard.writeText(txt);
-      alert("Room Code copy ho gaya: " + txt);
+      alert("Room Code copied: " + txt);
     }
 
     function installApp() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function() {
-          deferredPrompt = null;
-        });
+        deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
       } else {
-        alert("App ko Home Screen par add karne ke liye:\n\n1. Browser ke upar right corner mein 3 dots (⋮) par click karein.\n2. 'Add to Home screen' ya 'Install app' chunein.\n3. 'Add' par click kar dein!");
+        alert("To add this app to your home screen:\n\n1. Tap the 3 dots (⋮) in your browser.\n2. Select 'Add to Home screen' or 'Install app'.\n3. Tap 'Add'.");
       }
     }
 
@@ -908,12 +1134,16 @@
       document.getElementById("sidebarDrawer").classList.add("-translate-x-full");
     }
     function hideAllViews() {
-      ["homeView", "lobbyView", "walletView", "historyView", "profileView", "referView", "supportView"].forEach(function(id) {
+      ["landingView", "homeView", "lobbyView", "tableView", "walletView", "historyView", "profileView", "referView", "supportView"].forEach(function(id) {
         document.getElementById(id).classList.add("hidden");
       });
     }
     function menuGo(page) {
       closeMenu();
+      if (!window.isLoggedIn && page !== "support") {
+        openAuthModal();
+        return;
+      }
       hideAllViews();
       if (page === "home") document.getElementById("homeView").classList.remove("hidden");
       if (page === "wallet") document.getElementById("walletView").classList.remove("hidden");
@@ -925,6 +1155,7 @@
     function showHome() { menuGo("home"); }
     function showWallet() { menuGo("wallet"); }
     function openLobby(title) {
+      if (!window.isLoggedIn) return openAuthModal();
       hideAllViews();
       document.getElementById("lobbyView").classList.remove("hidden");
       document.getElementById("lobbyTitle").innerText = "🏆 Open Battles (" + title + ") 🏆";
@@ -943,7 +1174,7 @@
         input.className = "flex-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none";
         btn.innerText = "Edit";
         if (window.saveUsername) window.saveUsername(input.value.trim());
-        alert("Username Firebase mein save ho gaya!");
+        alert("Username saved successfully!");
       }
     }
 
@@ -952,11 +1183,11 @@
     function submitKyc() {
       var name = document.getElementById("kycName").value.trim();
       var num = document.getElementById("kycAadhaar").value.trim();
-      if (name.length < 3) return alert("Apna poora naam daalein.");
-      if (!/^\d{12}$/.test(num)) return alert("Kripya sahi 12-digit number daalein.");
+      if (name.length < 3) return alert("Please enter your full name.");
+      if (!/^\d{12}$/.test(num)) return alert("Please enter a valid 12-digit Aadhaar number.");
       if (window.submitKycDb) window.submitKycDb(name, num);
       closeKycModal();
-      alert("KYC Firebase mein submit ho gayi hai!");
+      alert("KYC submitted for review!");
     }
 
     function openPolicy(type) {
@@ -965,16 +1196,16 @@
       var contentEl = document.getElementById("policyContent");
       if (type === "terms") {
         titleEl.innerText = "Terms & Conditions";
-        contentEl.innerHTML = "<p>Welcome to <b>Shikraya Ludo Players</b>. Only 18+ users allowed. Residents of AP, Assam, Nagaland, Odisha, Sikkim, TN, Telangana cannot play paid matches. 5% platform fee applies on winnings; 2% referral bonus.</p>";
+        contentEl.innerHTML = "<p>Welcome to <b>Shikraya Ludo Players</b>. Only 18+ users are allowed. Residents of restricted states cannot play paid matches. A 5% platform fee applies on winnings, and referral bonus is 2%.</p>";
       } else if (type === "gst") {
         titleEl.innerText = "GST Policy";
-        contentEl.innerHTML = "<p>Applicable Indian GST guidelines are followed on all deposits with transparent records in your History section.</p>";
+        contentEl.innerHTML = "<p>Applicable Indian GST guidelines are followed on deposits with transparent records in your History section.</p>";
       } else if (type === "privacy") {
         titleEl.innerText = "Privacy Policy";
-        contentEl.innerHTML = "<p>Your data is kept secure and used only for KYC, payments, and match support.</p>";
+        contentEl.innerHTML = "<p>Your personal data is kept secure and used strictly for KYC verification, payments, and match support.</p>";
       } else if (type === "refund") {
         titleEl.innerText = "Refund Policy";
-        contentEl.innerHTML = "<p>Cancelled matches are refunded automatically. Valid duplicate/failed UPI deposits are refunded within 5–7 working days after UTR verification.</p>";
+        contentEl.innerHTML = "<p>Cancelled matches are refunded automatically. Verified duplicate or failed UPI deposits are refunded within 5–7 working days.</p>";
       } else {
         titleEl.innerText = "Game Rules & Format";
         contentEl.innerHTML =
@@ -985,14 +1216,14 @@
           "<p><b>⏰ Timer:</b> 10-minute match duration</p>" +
           "</div>" +
           "<ul class='list-disc pl-4 space-y-1.5 text-gray-700'>" +
-          "<li><b>Objective:</b> Move all 4 tokens to Home before your opponent.</li>" +
+          "<li><b>Objective:</b> Move all 4 tokens home before your opponent.</li>" +
           "<li><b>Movement:</b> Roll the dice to move. Rolling a <b>6</b> gives an extra turn.</li>" +
-          "<li><b>Killing:</b> Cut an opponent's token to send it back and earn extra points 💥.</li>" +
-          "<li><b>Safe Zones:</b> Marked <b>⭐</b> spots protect your tokens from being killed.</li>" +
-          "<li><b>Victory:</b> Reach Home with all 4 tokens or lead in score when the timer ends 🏆.</li>" +
+          "<li><b>Capture:</b> Capture an opponent's token to send it back and earn extra points.</li>" +
+          "<li><b>Safe Zones:</b> Marked star spots protect your tokens.</li>" +
+          "<li><b>Proof:</b> Winners must upload an unedited winning screenshot using the 'I Won' button.</li>" +
           "</ul>" +
           "<div class='bg-amber-50 border border-amber-200 rounded-lg p-2 text-[11px] text-amber-800'>" +
-          "<b>📸 Proof & Payout:</b> Jeetne ke baad turant unedited screenshot upload karein. • Fee: <b>5%</b> | Referral: <b>2%</b> | Min Withdraw: <b>₹300</b> (10 AM – 11 PM)." +
+          "<b>Fee:</b> 5% | <b>Referral:</b> 2% | <b>Min Withdraw:</b> ₹300 (10 AM – 11 PM)." +
           "</div></div>";
       }
       document.getElementById("policyModal").classList.remove("hidden");
@@ -1002,16 +1233,16 @@
 
     function copyRef() {
       navigator.clipboard.writeText("SHIKRAYA26");
-      alert("Referral code SHIKRAYA26 copy ho gaya!");
+      alert("Referral code SHIKRAYA26 copied!");
     }
     function copyRefLink() {
       navigator.clipboard.writeText("https://shikraya.github.io/shikraya-ludo/?ref=SHIKRAYA26");
-      alert("Invite link copy ho gaya!");
+      alert("Invite link copied!");
     }
 
     function openQrModal() {
       var amt = parseInt(document.getElementById("addAmt").value, 10);
-      if (!amt || amt < 10) return alert("Kam se kam ₹10 add karein.");
+      if (!amt || amt < 10) return alert("Minimum deposit amount is ₹10.");
       window.pendingAmount = amt;
       document.getElementById("qrAmountText").innerText = amt;
       var upiLink = "upi://pay?pa=" + encodeURIComponent(MERCHANT_UPI) + "&pn=" + encodeURIComponent(MERCHANT_NAME) + "&am=" + amt + "&cu=INR";
@@ -1024,30 +1255,30 @@
     }
     function confirmPayment() {
       var utr = document.getElementById("utrInput").value.trim();
-      if (utr.length < 8) return alert("Kripya sahi UTR / Reference number daalein.");
+      if (utr.length < 8) return alert("Please enter a valid UTR / Reference number.");
       if (window.submitDepositDb) window.submitDepositDb(window.pendingAmount, utr);
       document.getElementById("addAmt").value = "";
       closeQrModal();
-      alert("₹" + window.pendingAmount + " ki deposit request Firebase mein bhej di gayi hai! Admin verify karke balance add karega.");
+      alert("Deposit request of ₹" + window.pendingAmount + " submitted! Balance will be credited after admin verification.");
     }
 
     function withdrawCash() {
       var amt = parseInt(document.getElementById("withdrawAmt").value, 10);
       var upi = document.getElementById("upiId").value.trim();
-      if (!upi) return alert("Apni UPI ID daalein.");
-      if (!amt || amt < 300) return alert("Minimum withdrawal ₹300 hai.");
-      if (amt > window.balance) return alert("Wallet mein balance kam hai!");
+      if (!upi) return alert("Please enter your UPI ID.");
+      if (!amt || amt < 300) return alert("Minimum withdrawal amount is ₹300.");
+      if (amt > window.balance) return alert("Insufficient wallet balance!");
       if (window.submitWithdrawDb) window.submitWithdrawDb(amt, upi);
       document.getElementById("withdrawAmt").value = "";
       document.getElementById("upiId").value = "";
-      alert("₹" + amt + " ki withdrawal request Firebase mein lag gayi!");
+      alert("Withdrawal request of ₹" + amt + " submitted successfully!");
     }
 
     function addBattle() {
       var input = document.getElementById("betAmount");
       var amt = parseInt(input.value, 10);
-      if (!amt || amt < 50) return alert("Kam se kam ₹50 ka battle lagayein.");
-      if (amt > window.balance) return alert("Wallet mein balance kam hai!");
+      if (!amt || amt < 50) return alert("Minimum battle amount is ₹50.");
+      if (amt > window.balance) return alert("Insufficient wallet balance!");
       if (window.createBattleDb) window.createBattleDb(amt);
       input.value = "";
     }
