@@ -16,25 +16,26 @@
       <div>
         <!-- Top Header -->
         <header id="topHeader" class="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white sticky top-0 z-10">
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2.5">
             <button type="button" onclick="openMenu()" class="text-2xl font-bold leading-none px-1 hover:opacity-70">☰</button>
             <button type="button" onclick="showHome()" class="flex items-center gap-2 text-left">
-              <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-green-500 to-emerald-400 border-2 border-yellow-400 flex items-center justify-center text-white font-black text-sm shadow">
-                SL
+              <!-- SITE LOGO (Apni image lagane ke liye is div ki jagah <img src="logo.png" class="w-9 h-9 rounded-full object-cover border-2 border-yellow-400"> likhein) -->
+              <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-600 via-green-500 to-lime-400 border-2 border-yellow-400 flex items-center justify-center shadow shrink-0">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+                </svg>
               </div>
               <span class="font-extrabold text-sm leading-tight hidden sm:inline">Shikraya<br><span class="text-emerald-600 text-[11px]">Ludo Players</span></span>
             </button>
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" onclick="alert('App download / Add to Home Screen yahan se hoga!')" class="w-9 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-emerald-600 hover:bg-emerald-50" title="Install App">
-              ⬇
-            </button>
             <button type="button" onclick="toggleTheme()" id="themeBtn" class="px-2 py-1 rounded-full bg-gray-200 text-xs font-bold flex items-center gap-1" title="Switch Theme">
               ☀️
             </button>
-            <button type="button" onclick="addMoney()" class="px-2.5 py-1 rounded-lg border border-gray-300 font-bold text-sm flex items-center gap-1.5 hover:bg-gray-100">
-              <span class="text-emerald-600">Wallet</span>
+            <!-- Wallet Button -> Opens Wallet Page -->
+            <button type="button" onclick="showWallet()" class="px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-sm flex items-center gap-1.5 hover:bg-emerald-100">
+              <span>💰</span>
               <span id="balance">100.00</span>
             </button>
           </div>
@@ -103,6 +104,50 @@
           </div>
         </div>
 
+        <!-- WALLET VIEW -->
+        <div id="walletView" class="hidden p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back to Games</button>
+            <span class="text-xs font-bold text-gray-500">My Wallet</span>
+          </div>
+
+          <!-- Balance Card -->
+          <div class="bg-gradient-to-r from-emerald-600 to-green-500 text-white rounded-2xl p-5 shadow-lg text-center">
+            <p class="text-xs uppercase tracking-wider opacity-90">Total Balance</p>
+            <h2 class="text-3xl font-black mt-1">₹<span id="walletBalance">100.00</span></h2>
+          </div>
+
+          <!-- Add Cash Box -->
+          <div class="border border-gray-200 bg-gray-50 text-gray-900 rounded-xl p-3 space-y-2">
+            <h3 class="font-bold text-sm text-emerald-700">➕ Add Cash (Deposit)</h3>
+            <div class="flex gap-2">
+              <input id="addAmt" type="number" placeholder="Amount (₹)" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
+              <button type="button" onclick="depositCash()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold">ADD</button>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="document.getElementById('addAmt').value=100" class="text-xs bg-white border px-2 py-1 rounded">₹100</button>
+              <button type="button" onclick="document.getElementById('addAmt').value=500" class="text-xs bg-white border px-2 py-1 rounded">₹500</button>
+              <button type="button" onclick="document.getElementById('addAmt').value=1000" class="text-xs bg-white border px-2 py-1 rounded">₹1000</button>
+            </div>
+          </div>
+
+          <!-- Withdraw Cash Box -->
+          <div class="border border-gray-200 bg-gray-50 text-gray-900 rounded-xl p-3 space-y-2">
+            <h3 class="font-bold text-sm text-blue-700">🏦 Withdraw Cash (Min ₹300)</h3>
+            <input id="upiId" type="text" placeholder="Enter UPI ID (e.g. name@ybl)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
+            <div class="flex gap-2">
+              <input id="withdrawAmt" type="number" placeholder="Amount (₹)" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
+              <button type="button" onclick="withdrawCash()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold">WITHDRAW</button>
+            </div>
+          </div>
+
+          <!-- History -->
+          <div>
+            <h3 class="font-bold text-sm mb-2">Recent Transactions</h3>
+            <div id="txList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
       </div>
 
       <div class="p-3 text-center text-[10px] text-gray-400 border-t border-gray-100">
@@ -114,9 +159,12 @@
     <div id="desktopPromo" class="hidden md:flex flex-1 flex-col items-center justify-between p-10 text-center">
       <div></div>
       <div class="space-y-5">
-        <div class="w-40 h-40 mx-auto rounded-full bg-gradient-to-tr from-green-500 to-lime-400 border-4 border-yellow-400 shadow-2xl flex flex-col items-center justify-center">
-          <div class="text-5xl">🏆</div>
-          <span class="bg-yellow-300 text-black text-xs font-extrabold px-3 py-0.5 rounded-full mt-2 shadow">ShikrayaLudo</span>
+        <!-- BIG CENTER LOGO (Apni image lagane ke liye is div ki jagah <img src="logo.png" class="w-40 h-40 mx-auto rounded-full object-cover border-4 border-yellow-400 shadow-2xl"> likhein) -->
+        <div class="w-40 h-40 mx-auto rounded-full bg-gradient-to-tr from-emerald-600 via-green-500 to-lime-400 border-4 border-yellow-400 shadow-2xl flex flex-col items-center justify-center">
+          <svg class="w-16 h-16 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+          </svg>
+          <span class="bg-yellow-300 text-black text-xs font-extrabold px-3 py-0.5 rounded-full mt-2 shadow">Shikraya Ludo</span>
         </div>
         <h1 class="text-3xl font-light tracking-wide">
           PLAY LUDO & <b class="font-extrabold">WIN REAL CASH!</b>
@@ -159,21 +207,38 @@
       { name: "Rohit", amount: 50, win: 95 },
       { name: "Amit", amount: 100, win: 190 }
     ];
+    var transactions = [
+      { type: "Signup Bonus", amount: 100, status: "Success", color: "text-emerald-600" }
+    ];
 
     function updateBalance() {
       document.getElementById("balance").innerText = balance.toFixed(2);
+      document.getElementById("walletBalance").innerText = balance.toFixed(2);
+    }
+
+    function hideAllViews() {
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("lobbyView").classList.add("hidden");
+      document.getElementById("walletView").classList.add("hidden");
+    }
+
+    function showHome() {
+      hideAllViews();
+      document.getElementById("homeView").classList.remove("hidden");
     }
 
     function openLobby(title) {
-      document.getElementById("homeView").classList.add("hidden");
+      hideAllViews();
       document.getElementById("lobbyView").classList.remove("hidden");
       document.getElementById("lobbyTitle").innerText = title;
       renderBattles();
     }
 
-    function showHome() {
-      document.getElementById("lobbyView").classList.add("hidden");
-      document.getElementById("homeView").classList.remove("hidden");
+    function showWallet() {
+      hideAllViews();
+      document.getElementById("walletView").classList.remove("hidden");
+      updateBalance();
+      renderTransactions();
     }
 
     function renderBattles() {
@@ -190,6 +255,57 @@
       list.innerHTML = html;
     }
 
+    function renderTransactions() {
+      var list = document.getElementById("txList");
+      var html = "";
+      for (var i = 0; i < transactions.length; i++) {
+        var t = transactions[i];
+        html += '<div class="flex justify-between items-center p-2.5 border border-gray-200 rounded-lg bg-white text-gray-900">';
+        html += '<div><p class="font-bold">' + t.type + '</p><p class="text-[10px] text-gray-500">' + t.status + '</p></div>';
+        html += '<span class="font-extrabold ' + t.color + '">₹' + t.amount + '</span>';
+        html += '</div>';
+      }
+      list.innerHTML = html;
+    }
+
+    function depositCash() {
+      var amt = parseInt(document.getElementById("addAmt").value, 10);
+      if (!amt || amt < 10) {
+        alert("Kam se kam ₹10 add karein.");
+        return;
+      }
+      balance += amt;
+      transactions.unshift({ type: "Deposit (Demo)", amount: "+" + amt, status: "Success", color: "text-emerald-600" });
+      document.getElementById("addAmt").value = "";
+      updateBalance();
+      renderTransactions();
+      alert("₹" + amt + " wallet mein add ho gaya!");
+    }
+
+    function withdrawCash() {
+      var amt = parseInt(document.getElementById("withdrawAmt").value, 10);
+      var upi = document.getElementById("upiId").value.trim();
+      if (!upi) {
+        alert("Apni UPI ID daalein.");
+        return;
+      }
+      if (!amt || amt < 300) {
+        alert("Minimum withdrawal ₹300 hai.");
+        return;
+      }
+      if (amt > balance) {
+        alert("Wallet mein balance kam hai!");
+        return;
+      }
+      balance -= amt;
+      transactions.unshift({ type: "Withdraw (" + upi + ")", amount: "-" + amt, status: "Pending (Demo)", color: "text-red-600" });
+      document.getElementById("withdrawAmt").value = "";
+      document.getElementById("upiId").value = "";
+      updateBalance();
+      renderTransactions();
+      alert("₹" + amt + " ki withdrawal request lag gayi!");
+    }
+
     function addBattle() {
       var input = document.getElementById("betAmount");
       var amt = parseInt(input.value, 10);
@@ -198,10 +314,11 @@
         return;
       }
       if (amt > balance) {
-        alert("Wallet mein balance kam hai! Wallet par click karke ₹100 add karein.");
+        alert("Wallet mein balance kam hai! Wallet par jakar paise add karein.");
         return;
       }
-      balance = balance - amt;
+      balance -= amt;
+      transactions.unshift({ type: "Battle Entry", amount: "-" + amt, status: "Playing", color: "text-orange-600" });
       updateBalance();
       battles.unshift({ name: "You", amount: amt, win: Math.floor(amt * 1.95) });
       input.value = "";
@@ -213,12 +330,6 @@
       alert("Ludo King Room Code: " + roomCode + "\n(Ye demo code hai)");
     }
 
-    function addMoney() {
-      balance = balance + 100;
-      updateBalance();
-      alert("₹100 demo balance add ho gaya!");
-    }
-
     function openRules() {
       document.getElementById("rulesModal").classList.remove("hidden");
     }
@@ -228,7 +339,7 @@
     }
 
     function openMenu() {
-      alert("Menu: Profile | Wallet | Game History | Refer & Earn | Logout");
+      showWallet();
     }
 
     function toggleTheme() {
