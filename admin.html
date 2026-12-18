@@ -1,1 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Shikraya Ludo Players</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
 
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-zinc-900 to-emerald-950">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 text-center">
+      <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 mx-auto rounded-full border-4 border-yellow-400 shadow object-cover" />
+      <div>
+        <h1 class="text-xl font-black text-slate-900">Shikraya Ludo Admin</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Sirf Admin access ke liye PIN daalein</p>
+      </div>
+      <input id="adminPinInput" type="password" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') checkPin()" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center text-lg font-bold tracking-widest outline-none focus:border-emerald-600" />
+      <button type="button" onclick="checkPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm transition">
+        Unlock Admin Panel
+      </button>
+      <p id="pinError" class="text-xs text-red-600 font-semibold hidden">Galat PIN! Dubara try karein.</p>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <div id="adminApp" class="hidden min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="bg-zinc-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-20 shadow">
+      <div class="flex items-center gap-2.5">
+        <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-8 h-8 rounded-full border border-yellow-400 object-cover" />
+        <div>
+          <h1 class="font-extrabold text-sm leading-tight">Shikraya Ludo Admin</h1>
+          <p id="dbStatus" class="text-[10px] text-amber-400 font-semibold">Connecting...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.html" target="_blank" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-semibold">Open Site ↗</a>
+        <button type="button" onclick="logoutAdmin()" class="text-[11px] bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-lg font-bold">Logout</button>
+      </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto p-4 space-y-4 flex-1">
+      <!-- Live Stats Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200">
+          <p class="text-[11px] font-bold text-slate-500">Total Players</p>
+          <p id="statUsers" class="text-2xl font-black text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-emerald-200">
+          <p class="text-[11px] font-bold text-emerald-700">Pending Deposits</p>
+          <p id="statDeposits" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-blue-200">
+          <p class="text-[11px] font-bold text-blue-700">Pending Withdrawals</p>
+          <p id="statWithdraws" class="text-2xl font-black text-blue-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-amber-200">
+          <p class="text-[11px] font-bold text-amber-700">Open Battles</p>
+          <p id="statBattles" class="text-2xl font-black text-amber-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button type="button" onclick="switchTab('deposits')" id="tabBtn-deposits" class="tab-btn bg-zinc-900 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">💰 Deposits</button>
+        <button type="button" onclick="switchTab('withdraws')" id="tabBtn-withdraws" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🏦 Withdrawals</button>
+        <button type="button" onclick="switchTab('kyc')" id="tabBtn-kyc" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🪪 KYC Requests</button>
+        <button type="button" onclick="switchTab('battles')" id="tabBtn-battles" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🎲 Battles</button>
+        <button type="button" onclick="switchTab('users')" id="tabBtn-users" class="tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap">👥 Users</button>
+      </div>
+
+      <!-- Tab Content Panels -->
+      <section id="tab-deposits" class="tab-panel space-y-2.5">
+        <div id="depositsList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tab-withdraws" class="tab-panel hidden space-y-2.5">
+        <div id="withdrawsList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tab-kyc" class="tab-panel hidden space-y-2.5">
+        <div id="kycList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tab-battles" class="tab-panel hidden space-y-2.5">
+        <div id="battlesList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tab-users" class="tab-panel hidden space-y-2.5">
+        <div id="usersList" class="space-y-2.5"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Firebase Admin Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
+      authDomain: "shikraya-ludo-players.firebaseapp.com",
+      projectId: "shikraya-ludo-players",
+      storageBucket: "shikraya-ludo-players.firebasestorage.app",
+      messagingSenderId: "913773465905",
+      appId: "1:913773465905:web:b854cefd2aa99b65d1a010"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let usersMap = {};
+
+    window.startAdminDb = async function() {
+      try {
+        await signInAnonymously(auth);
+        document.getElementById("dbStatus").innerText = "Firebase Live ●";
+        document.getElementById("dbStatus").className = "text-[10px] text-emerald-400 font-semibold";
+      } catch (e) {
+        console.error(e);
+        document.getElementById("dbStatus").innerText = "Auth Error";
+        document.getElementById("dbStatus").className = "text-[10px] text-red-400 font-semibold";
+      }
+
+      // 1. USERS
+      onSnapshot(collection(db, "users"), (snap) => {
+        usersMap = {};
+        document.getElementById("statUsers").innerText = snap.size;
+        let html = "";
+        snap.forEach((docSnap) => {
+          const u = docSnap.data();
+          const uid = docSnap.id;
+          usersMap[uid] = u;
+          html += `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+              <div>
+                <p class="font-extrabold text-sm">${u.username || "Player"} <span class="text-[10px] font-mono text-slate-400">(${uid.slice(0,8)})</span></p>
+                <p class="text-xs text-slate-500">KYC: <b>${u.kycStatus || "Pending"}</b> • Balance: <b class="text-emerald-600">₹${Number(u.balance || 0).toFixed(2)}</b></p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustBalance('${uid}', 1)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">+ Add ₹</button>
+                <button type="button" onclick="adjustBalance('${uid}', -1)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">- Cut ₹</button>
+              </div>
+            </div>`;
+        });
+        document.getElementById("usersList").innerHTML = html || '<p class="text-center text-xs text-slate-500 py-6">Koi player nahi mila.</p>';
+      });
+
+      // 2. TRANSACTIONS (DEPOSITS & WITHDRAWALS)
+      const txQ = query(collection(db, "transactions"), orderBy("createdAt", "desc"));
+      onSnapshot(txQ, (snap) => {
+        let depHtml = "";
+        let wdHtml = "";
+        let pendingDep = 0;
+        let pendingWd = 0;
+
+        snap.forEach((docSnap) => {
+          const t = docSnap.data();
+          const id = docSnap.id;
+          const uName = (usersMap[t.uid] && usersMap[t.uid].username) || t.uid.slice(0,8);
+          const rawAmt = Math.abs(parseFloat(String(t.amount).replace(/[^\d.-]/g, "")) || 0);
+
+          if (String(t.type || "").includes("Deposit")) {
+            const isPending = t.status === "Pending Verify";
+            if (isPending) pendingDep++;
+            depHtml += `
+              <div class="bg-white border ${isPending ? 'border-emerald-300' : 'border-slate-200'} rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+                <div>
+                  <p class="font-extrabold text-sm">${uName} — <span class="text-emerald-600">+₹${rawAmt}</span></p>
+                  <p class="text-xs text-slate-600">UTR: <b class="select-all">${t.utr || "-"}</b> • Status: <b>${t.status}</b></p>
+                </div>
+                ${isPending ? `
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="approveDeposit('${id}','${t.uid}',${rawAmt})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✓ Approve</button>
+                    <button type="button" onclick="rejectDeposit('${id}')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✕ Reject</button>
+                  </div>` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${t.status}</span>`}
+              </div>`;
+          }
+
+          if (String(t.type || "").includes("Withdraw")) {
+            const isPending = t.status === "Pending Admin Approval";
+            if (isPending) pendingWd++;
+            wdHtml += `
+              <div class="bg-white border ${isPending ? 'border-blue-300' : 'border-slate-200'} rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+                <div>
+                  <p class="font-extrabold text-sm">${uName} — <span class="text-red-600">₹${rawAmt}</span></p>
+                  <p class="text-xs text-slate-600">UPI: <b class="select-all text-blue-700">${t.upi || "-"}</b> • Status: <b>${t.status}</b></p>
+                </div>
+                ${isPending ? `
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="markPaid('${id}')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✓ Mark Paid</button>
+                    <button type="button" onclick="rejectWithdraw('${id}','${t.uid}',${rawAmt})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✕ Reject & Refund</button>
+                  </div>` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${t.status}</span>`}
+              </div>`;
+          }
+        });
+
+        document.getElementById("statDeposits").innerText = pendingDep;
+        document.getElementById("statWithdraws").innerText = pendingWd;
+        document.getElementById("depositsList").innerHTML = depHtml || '<p class="text-center text-xs text-slate-500 py-6">Koi deposit request nahi hai.</p>';
+        document.getElementById("withdrawsList").innerHTML = wdHtml || '<p class="text-center text-xs text-slate-500 py-6">Koi withdrawal request nahi hai.</p>';
+      });
+
+      // 3. KYC REQUESTS
+      const kycQ = query(collection(db, "kyc_requests"), orderBy("createdAt", "desc"));
+      onSnapshot(kycQ, (snap) => {
+        let html = "";
+        snap.forEach((docSnap) => {
+          const k = docSnap.data();
+          const id = docSnap.id;
+          const isPending = k.status === "Pending";
+          html += `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+              <div>
+                <p class="font-extrabold text-sm">${k.name}</p>
+                <p class="text-xs text-slate-600">Aadhaar: <b class="select-all">${k.aadhaar}</b> • Status: <b>${k.status}</b></p>
+              </div>
+              ${isPending ? `
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="handleKyc('${id}','${k.uid}','Verified')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✓ Verify</button>
+                  <button type="button" onclick="handleKyc('${id}','${k.uid}','Rejected')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✕ Reject</button>
+                </div>` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${k.status}</span>`}
+            </div>`;
+        });
+        document.getElementById("kycList").innerHTML = html || '<p class="text-center text-xs text-slate-500 py-6">Koi KYC request nahi hai.</p>';
+      });
+
+      // 4. OPEN BATTLES
+      const bQ = query(collection(db, "battles"), orderBy("createdAt", "desc"));
+      onSnapshot(bQ, (snap) => {
+        document.getElementById("statBattles").innerText = snap.size;
+        let html = "";
+        snap.forEach((docSnap) => {
+          const b = docSnap.data();
+          html += `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between shadow-sm">
+              <div>
+                <p class="font-extrabold text-sm">${b.name || "Player"} — ₹${b.amount}</p>
+                <p class="text-xs text-slate-500">Winning Prize: <b class="text-emerald-600">₹${b.win}</b></p>
+              </div>
+              <button type="button" onclick="deleteBattle('${docSnap.id}')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Delete</button>
+            </div>`;
+        });
+        document.getElementById("battlesList").innerHTML = html || '<p class="text-center text-xs text-slate-500 py-6">Koi open battle nahi hai.</p>';
+      });
+    };
+
+    // ADMIN ACTIONS
+    window.approveDeposit = async (txId, uid, amt) => {
+      if (!confirm("₹" + amt + " is player ke wallet mein add karein?")) return;
+      await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
+      await updateDoc(doc(db, "transactions", txId), { status: "Approved" });
+      alert("Balance add ho gaya!");
+    };
+
+    window.rejectDeposit = async (txId) => {
+      if (!confirm("Deposit request reject karein?")) return;
+      await updateDoc(doc(db, "transactions", txId), { status: "Rejected" });
+    };
+
+    window.markPaid = async (txId) => {
+      if (!confirm("Kya aapne UPI se payment kar diya hai?")) return;
+      await updateDoc(doc(db, "transactions", txId), { status: "Paid" });
+    };
+
+    window.rejectWithdraw = async (txId, uid, amt) => {
+      if (!confirm("Withdrawal reject karke ₹" + amt + " refund karein?")) return;
+      await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
+      await updateDoc(doc(db, "transactions", txId), { status: "Rejected (Refunded)" });
+      alert("Amount refund ho gaya!");
+    };
+
+    window.handleKyc = async (reqId, uid, status) => {
+      await updateDoc(doc(db, "kyc_requests", reqId), { status: status });
+      await updateDoc(doc(db, "users", uid), { kycStatus: status });
+    };
+
+    window.deleteBattle = async (battleId) => {
+      if (!confirm("Ye battle delete karein?")) return;
+      await deleteDoc(doc(db, "battles", battleId));
+    };
+
+    window.adjustBalance = async (uid, sign) => {
+      const val = prompt(sign > 0 ? "Kitne ₹ add karne hain?" : "Kitne ₹ cut karne hain?");
+      const amt = parseFloat(val);
+      if (!amt || amt <= 0) return;
+      await updateDoc(doc(db, "users", uid), { balance: increment(sign * amt) });
+      alert("Balance update ho gaya!");
+    };
+  </script>
+
+  <!-- UI & PIN CHECK -->
+  <script>
+    var ADMIN_PIN = "1234"; // Yahan apna secret PIN set karein
+
+    function checkPin() {
+      var entered = document.getElementById("adminPinInput").value.trim();
+      if (entered === ADMIN_PIN) {
+        sessionStorage.setItem("sl_admin", "1");
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("adminApp").classList.remove("hidden");
+        if (window.startAdminDb) window.startAdminDb();
+      } else {
+        document.getElementById("pinError").classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("sl_admin");
+      location.reload();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.add("hidden"); });
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(function(b) {
+        b.className = "tab-btn bg-white text-slate-700 border px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap";
+      });
+      document.getElementById("tabBtn-" + name).className = "tab-btn bg-zinc-900 text-white px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap";
+    }
+
+    if (sessionStorage.getItem("sl_admin") === "1") {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("adminApp").classList.remove("hidden");
+      window.addEventListener("load", function() {
+        if (window.startAdminDb) window.startAdminDb();
+      });
+    }
+  </script>
+</body>
+</html>
