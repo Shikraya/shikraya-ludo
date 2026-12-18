@@ -105,7 +105,6 @@
             <p class="text-[11px] text-emerald-700 font-semibold">विश्वास के साथ खेलें और तुरंत पेमेंट पाएं! 🥰❤️</p>
           </div>
 
-          <!-- Direct Telegram Contact Card -->
           <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link flex items-center justify-between bg-sky-50 border border-sky-200 hover:bg-sky-100 rounded-xl px-3.5 py-2.5 transition shadow-sm">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center text-lg shadow">✈️</div>
@@ -149,7 +148,7 @@
           </div>
         </div>
 
-        <!-- UPGRADED BATTLE LOBBY VIEW (VS CARDS) -->
+        <!-- REAL 1v1 BATTLE LOBBY VIEW -->
         <div id="lobbyView" class="hidden p-4 space-y-4">
           <div class="flex items-center justify-between">
             <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back to Games</button>
@@ -163,13 +162,21 @@
             </button>
           </div>
 
+          <!-- Open Battles Section -->
           <div class="flex items-center gap-2 pt-1">
             <div class="h-[1.5px] bg-gray-300 flex-1"></div>
             <h3 id="lobbyTitle" class="text-sm font-extrabold text-gray-700 whitespace-nowrap">🏆 Open Battles (Classic) 🏆</h3>
             <div class="h-[1.5px] bg-gray-300 flex-1"></div>
           </div>
+          <div id="openBattleList" class="space-y-2.5"></div>
 
-          <div id="battleList" class="space-y-2.5"></div>
+          <!-- Running Battles Section -->
+          <div class="flex items-center gap-2 pt-2">
+            <div class="h-[1.5px] bg-emerald-300 flex-1"></div>
+            <h3 class="text-sm font-extrabold text-emerald-700 whitespace-nowrap">⚔️ Running Battles ⚔️</h3>
+            <div class="h-[1.5px] bg-emerald-300 flex-1"></div>
+          </div>
+          <div id="runningBattleList" class="space-y-2.5"></div>
         </div>
 
         <!-- WALLET VIEW -->
@@ -436,7 +443,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
@@ -497,38 +504,101 @@
         }
       });
 
+      // REAL 1v1 OPEN & RUNNING BATTLES
       const bQuery = query(collection(db, "battles"), orderBy("createdAt", "desc"));
       onSnapshot(bQuery, (snapshot) => {
-        const list = document.getElementById("battleList");
-        let html = "";
+        let openHtml = "";
+        let runHtml = "";
+
         snapshot.forEach((docSnap) => {
           const b = docSnap.data();
+          const bid = docSnap.id;
+          const status = b.status || "open";
+          const isCreator = b.uid === currentUid;
+          const isOpponent = b.opponentUid === currentUid;
           const pName = (b.name || "Player").slice(0, 8);
-          html += `
-            <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm hover:shadow-md transition text-gray-900">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0 flex-1">
-                  <div class="w-8 h-8 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-base shrink-0">🧑</div>
-                  <span class="text-xs font-extrabold truncate">${pName}...</span>
+
+          if (status === "open") {
+            openHtml += `
+              <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm hover:shadow-md transition text-gray-900">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <div class="w-8 h-8 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-base shrink-0">🧑</div>
+                    <span class="text-xs font-extrabold truncate">${pName}...</span>
+                  </div>
+                  <div class="flex flex-col items-center shrink-0 px-2">
+                    <span class="text-lg font-black italic tracking-tighter bg-gradient-to-b from-amber-400 to-orange-600 bg-clip-text text-transparent">VS</span>
+                  </div>
+                  <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
+                    ${isCreator
+                      ? `<button type="button" onclick="cancelOpenBattle('${bid}', ${b.amount})" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">Cancel</button>`
+                      : `<button type="button" onclick="joinBattle('${bid}', ${b.amount})" class="bg-zinc-900 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">PLAY</button>`
+                    }
+                    <div class="w-8 h-8 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-base shrink-0">👤</div>
+                  </div>
                 </div>
-                <div class="flex flex-col items-center shrink-0 px-2">
-                  <span class="text-lg font-black italic tracking-tighter bg-gradient-to-b from-amber-400 to-orange-600 bg-clip-text text-transparent drop-shadow-sm">VS</span>
-                </div>
-                <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
-                  <button type="button" onclick="playBattle()" class="bg-zinc-900 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold transition shadow-sm">
-                    PLAY
-                  </button>
-                  <div class="w-8 h-8 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-base shrink-0">👤</div>
+                <div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-xs px-1">
+                  <span class="text-gray-500 font-semibold">Entry: <b class="text-gray-900">Rs ${b.amount}</b></span>
+                  <span class="font-extrabold text-emerald-600">Win: Rs ${b.win}</span>
                 </div>
               </div>
-              <div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-xs px-1">
-                <span class="text-gray-500 font-semibold">Entry: <b class="text-gray-900">Rs ${b.amount}</b></span>
-                <span class="font-extrabold text-emerald-600">Win: Rs ${b.win}</span>
+            `;
+          } else if (status === "running") {
+            const oName = (b.opponentName || "Opponent").slice(0, 8);
+            const myResult = isCreator ? b.creatorResult : (isOpponent ? b.opponentResult : null);
+
+            let roomSection = "";
+            if (isCreator || isOpponent) {
+              if (b.roomCode) {
+                roomSection = `
+                  <div class="mt-2 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-2 flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-emerald-900">Room Code: <b class="font-mono text-sm select-all">${b.roomCode}</b></span>
+                    <button type="button" onclick="copyText('${b.roomCode}')" class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded">Copy</button>
+                  </div>`;
+              } else if (isCreator) {
+                roomSection = `
+                  <div class="mt-2 flex gap-1.5">
+                    <input id="rc-${bid}" type="text" placeholder="Enter Ludo King Room Code" class="flex-1 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-mono outline-none focus:border-emerald-500" />
+                    <button type="button" onclick="saveRoomCode('${bid}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Set Code</button>
+                  </div>`;
+              } else {
+                roomSection = `<p class="mt-2 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-1.5 text-center font-semibold">⏳ Creator room code daal raha hai...</p>`;
+              }
+
+              roomSection += myResult
+                ? `<p class="mt-2 text-[11px] text-center font-bold text-blue-700 bg-blue-50 rounded-lg py-1.5">Aapka result (${myResult}) submit ho gaya! Admin verify karega.</p>`
+                : `<div class="mt-2 grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'WON')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-lg">I Won</button>
+                    <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'LOST')" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold py-1.5 rounded-lg">I Lost</button>
+                    <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'CANCEL')" class="bg-gray-500 hover:bg-gray-600 text-white text-[11px] font-bold py-1.5 rounded-lg">Cancel</button>
+                  </div>`;
+            }
+
+            runHtml += `
+              <div class="bg-white border border-emerald-300 rounded-xl p-3 shadow-sm text-gray-900">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                    <div class="w-7 h-7 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-sm shrink-0">🧑</div>
+                    <span class="text-xs font-extrabold truncate">${pName}...</span>
+                  </div>
+                  <span class="text-base font-black italic text-orange-500 px-1">VS</span>
+                  <div class="flex items-center justify-end gap-1.5 min-w-0 flex-1">
+                    <span class="text-xs font-extrabold truncate">${oName}...</span>
+                    <div class="w-7 h-7 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-sm shrink-0">👤</div>
+                  </div>
+                </div>
+                <div class="mt-1.5 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-[11px] px-1">
+                  <span class="text-gray-500 font-semibold">Entry: <b class="text-gray-900">Rs ${b.amount}</b></span>
+                  <span class="font-extrabold text-emerald-600">Prize: Rs ${b.win}</span>
+                </div>
+                ${roomSection}
               </div>
-            </div>
-          `;
+            `;
+          }
         });
-        list.innerHTML = html || '<p class="text-xs text-gray-500 text-center py-6 bg-gray-50 rounded-xl border border-dashed">Abhi koi Open Battle nahi hai. Upar Amount daal kar <b>Set</b> dabayein!</p>';
+
+        document.getElementById("openBattleList").innerHTML = openHtml || '<p class="text-xs text-gray-500 text-center py-5 bg-gray-50 rounded-xl border border-dashed">Abhi koi Open Battle nahi hai. Upar Amount daal kar <b>Set</b> dabayein!</p>';
+        document.getElementById("runningBattleList").innerHTML = runHtml || '<p class="text-xs text-gray-400 text-center py-3">Abhi koi battle chal nahi raha hai.</p>';
       });
 
       const txQuery = query(collection(db, "transactions"), orderBy("createdAt", "desc"));
@@ -565,12 +635,18 @@
 
     window.createBattleDb = async (amt) => {
       if (!currentUid) return;
-      await updateDoc(doc(db, "users", currentUid), { balance: window.balance - amt });
+      await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
       await addDoc(collection(db, "battles"), {
         uid: currentUid,
         name: window.username,
         amount: amt,
         win: Math.floor(amt * 1.95),
+        status: "open",
+        roomCode: "",
+        opponentUid: "",
+        opponentName: "",
+        creatorResult: "",
+        opponentResult: "",
         createdAt: serverTimestamp()
       });
       await addDoc(collection(db, "transactions"), {
@@ -581,6 +657,51 @@
         color: "text-orange-600",
         createdAt: serverTimestamp()
       });
+    };
+
+    window.cancelOpenBattle = async (bid, amt) => {
+      if (!confirm("Battle cancel karke ₹" + amt + " wapas wallet mein lein?")) return;
+      await deleteDoc(doc(db, "battles", bid));
+      await updateDoc(doc(db, "users", currentUid), { balance: increment(amt) });
+      await addDoc(collection(db, "transactions"), {
+        uid: currentUid,
+        type: "Battle Cancelled (Refund)",
+        amount: "+" + amt,
+        status: "Refunded",
+        color: "text-emerald-600",
+        createdAt: serverTimestamp()
+      });
+    };
+
+    window.joinBattle = async (bid, amt) => {
+      if (amt > window.balance) return alert("Wallet mein balance kam hai! Pehle Add Cash karein.");
+      if (!confirm("₹" + amt + " ka ye battle join karein?")) return;
+      await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
+      await updateDoc(doc(db, "battles", bid), {
+        status: "running",
+        opponentUid: currentUid,
+        opponentName: window.username
+      });
+      await addDoc(collection(db, "transactions"), {
+        uid: currentUid,
+        type: "Battle Joined",
+        amount: "-" + amt,
+        status: "Running",
+        color: "text-orange-600",
+        createdAt: serverTimestamp()
+      });
+    };
+
+    window.saveRoomCode = async (bid) => {
+      const val = document.getElementById("rc-" + bid).value.trim();
+      if (val.length < 4) return alert("Sahi Ludo King Room Code daalein.");
+      await updateDoc(doc(db, "battles", bid), { roomCode: val });
+    };
+
+    window.submitBattleResult = async (bid, role, result) => {
+      if (!confirm("Confirm karein: aapka result '" + result + "' hai?")) return;
+      const updateData = role === "creator" ? { creatorResult: result } : { opponentResult: result };
+      await updateDoc(doc(db, "battles", bid), updateData);
     };
 
     window.submitDepositDb = async (amt, utr) => {
@@ -598,7 +719,7 @@
 
     window.submitWithdrawDb = async (amt, upi) => {
       if (!currentUid) return;
-      await updateDoc(doc(db, "users", currentUid), { balance: window.balance - amt });
+      await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
       await addDoc(collection(db, "transactions"), {
         uid: currentUid,
         type: "Withdraw (" + upi + ")",
@@ -619,7 +740,6 @@
     var isDark = false;
     var deferredPrompt = null;
 
-    // Ensure all telegram links use the configured URL
     document.querySelectorAll(".telegram-link").forEach(function(el) {
       el.href = TELEGRAM_SUPPORT_URL;
       el.target = "_blank";
@@ -629,6 +749,11 @@
       e.preventDefault();
       deferredPrompt = e;
     });
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      alert("Room Code copy ho gaya: " + txt);
+    }
 
     function installApp() {
       if (deferredPrompt) {
@@ -792,11 +917,6 @@
       if (amt > window.balance) return alert("Wallet mein balance kam hai!");
       if (window.createBattleDb) window.createBattleDb(amt);
       input.value = "";
-    }
-
-    function playBattle() {
-      var roomCode = Math.floor(10000000 + Math.random() * 90000000);
-      alert("Ludo King Room Code: " + roomCode);
     }
 
     function toggleTheme() {
