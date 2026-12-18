@@ -20,7 +20,7 @@
         </div>
 
         <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100">
-          <span class="text-2xl font-extrabold tracking-tight" id="sidebarName">Sahib 👋</span>
+          <span class="text-2xl font-extrabold tracking-tight" id="sidebarName">Player 👋</span>
           <div class="w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center text-xl shadow">🧑</div>
         </div>
 
@@ -68,13 +68,13 @@
           <div class="flex items-center gap-2.5">
             <button type="button" onclick="openMenu()" class="text-2xl font-bold leading-none px-1 hover:opacity-70">☰</button>
             <button type="button" onclick="showHome()" class="flex items-center gap-2 text-left">
-              <!-- HEADER LOGO IMAGE -->
               <img src="Shikraya Ludo Players Emblem.png" alt="Shikraya Ludo Logo" class="w-9 h-9 rounded-full object-cover border-2 border-yellow-400 shadow shrink-0" />
               <span class="font-extrabold text-sm leading-tight hidden sm:inline">Shikraya<br><span class="text-emerald-600 text-[11px]">Ludo Players</span></span>
             </button>
           </div>
 
           <div class="flex items-center gap-2">
+            <span id="dbStatus" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Connecting...</span>
             <button type="button" onclick="toggleTheme()" id="themeBtn" class="px-2 py-1 rounded-full bg-gray-200 text-xs font-bold flex items-center gap-1" title="Switch Theme">☀️</button>
             <button type="button" onclick="showWallet()" class="px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-sm flex items-center gap-1.5 hover:bg-emerald-100">
               <span>💰</span><span id="balance">10.00</span>
@@ -137,7 +137,7 @@
           </div>
 
           <div>
-            <h3 class="font-bold text-sm mb-2">Open Battles</h3>
+            <h3 class="font-bold text-sm mb-2">Live Open Battles</h3>
             <div id="battleList" class="space-y-2"></div>
           </div>
         </div>
@@ -205,8 +205,8 @@
               </div>
 
               <div>
-                <label class="text-xs font-bold text-gray-600 block mb-1">Phone</label>
-                <input type="text" value="8278471856" readonly class="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
+                <label class="text-xs font-bold text-gray-600 block mb-1">Player ID</label>
+                <input id="profileUid" type="text" value="Loading..." readonly class="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-xs font-mono outline-none" />
               </div>
 
               <div id="kycBox" class="border border-amber-400 bg-amber-50 rounded-xl p-3 flex items-center justify-between">
@@ -243,7 +243,7 @@
             </div>
           </div>
 
-          <button type="button" onclick="alert('Logout demo — Firebase login jodne ke baad ye active hoga.')" class="w-full border border-red-400 text-red-600 hover:bg-red-50 py-2.5 rounded-xl font-bold text-sm tracking-wide">
+          <button type="button" onclick="alert('Firebase connected!')" class="w-full border border-red-400 text-red-600 hover:bg-red-50 py-2.5 rounded-xl font-bold text-sm tracking-wide">
             LOG OUT
           </button>
         </div>
@@ -331,7 +331,6 @@
     <div id="desktopPromo" class="hidden md:flex flex-1 flex-col items-center justify-between p-10 text-center">
       <div></div>
       <div class="space-y-5">
-        <!-- BIG CENTER LOGO IMAGE -->
         <img src="Shikraya Ludo Players Emblem.png" alt="Shikraya Ludo Players" class="w-44 h-44 mx-auto rounded-full object-cover border-4 border-yellow-400 shadow-2xl" />
         <h1 class="text-3xl font-light tracking-wide">
           PLAY LUDO & <b class="font-extrabold">WIN REAL CASH!</b>
@@ -339,7 +338,7 @@
       </div>
 
       <p class="text-sm text-gray-600">
-        For the best experience, please open <u class="font-semibold">shikrayaludo.com</u> in Chrome on a mobile device. © Shikraya Ludo Players
+        For the best experience, please open <u class="font-semibold">shikraya.github.io/shikraya-ludo</u> in Chrome on a mobile device. © Shikraya Ludo Players
       </p>
     </div>
   </div>
@@ -365,14 +364,6 @@
           <label class="font-bold text-gray-700 block mb-1">12-Digit Aadhaar Number</label>
           <input id="kycAadhaar" type="text" maxlength="12" placeholder="Enter 12-digit number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500" />
         </div>
-        <div>
-          <label class="font-bold text-gray-700 block mb-1">Upload Aadhaar Front Photo</label>
-          <input id="kycFront" type="file" accept="image/*" class="w-full border border-gray-300 rounded-lg p-1.5 text-xs bg-gray-50" />
-        </div>
-        <div>
-          <label class="font-bold text-gray-700 block mb-1">Upload Aadhaar Back Photo</label>
-          <input id="kycBack" type="file" accept="image/*" class="w-full border border-gray-300 rounded-lg p-1.5 text-xs bg-gray-50" />
-        </div>
       </div>
       <button type="button" onclick="submitKyc()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-bold text-sm">
         Submit KYC for Review
@@ -395,7 +386,7 @@
         PhonePe / GPay / Paytm se QR scan karke payment karein, aur neeche apna <b>12-digit UTR number</b> daalein.
       </p>
       <input id="utrInput" type="text" placeholder="Enter 12-digit UTR / Ref No." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-center outline-none focus:border-emerald-500" />
-      <button type="button" onclick="confirmPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm">Submit Payment</button>
+      <button type="button" onclick="confirmPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm">Submit Payment Request</button>
     </div>
   </div>
 
@@ -411,62 +402,200 @@
     </div>
   </div>
 
+  <!-- FIREBASE LIVE INTEGRATION -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
+      authDomain: "shikraya-ludo-players.firebaseapp.com",
+      projectId: "shikraya-ludo-players",
+      storageBucket: "shikraya-ludo-players.firebasestorage.app",
+      messagingSenderId: "913773465905",
+      appId: "1:913773465905:web:b854cefd2aa99b65d1a010"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUid = null;
+    window.balance = 10;
+    window.pendingAmount = 0;
+    window.username = "Player";
+
+    function updateBalanceUI() {
+      document.getElementById("balance").innerText = window.balance.toFixed(2);
+      document.getElementById("walletBalance").innerText = window.balance.toFixed(2);
+    }
+
+    signInAnonymously(auth).catch((err) => {
+      console.error("Auth error:", err);
+      document.getElementById("dbStatus").innerText = "Offline";
+      document.getElementById("dbStatus").className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700";
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      currentUid = user.uid;
+      document.getElementById("profileUid").value = currentUid.slice(0, 12).toUpperCase();
+      document.getElementById("dbStatus").innerText = "Live ●";
+      document.getElementById("dbStatus").className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+
+      const userRef = doc(db, "users", currentUid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        await setDoc(userRef, {
+          username: "Player_" + currentUid.slice(0, 5),
+          balance: 10,
+          kycStatus: "Pending",
+          createdAt: serverTimestamp()
+        });
+      }
+
+      onSnapshot(userRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          window.balance = Number(data.balance || 0);
+          window.username = data.username || "Player";
+          updateBalanceUI();
+          document.getElementById("profileUsername").value = window.username;
+          document.getElementById("sidebarName").innerText = window.username.split("_")[0] + " 👋";
+          document.getElementById("kycStatusText").innerText = data.kycStatus || "Pending";
+        }
+      });
+
+      const bQuery = query(collection(db, "battles"), orderBy("createdAt", "desc"));
+      onSnapshot(bQuery, (snapshot) => {
+        const list = document.getElementById("battleList");
+        let html = "";
+        snapshot.forEach((docSnap) => {
+          const b = docSnap.data();
+          html += '<div class="border border-gray-200 rounded-xl p-3 flex justify-between items-center bg-gray-50 text-gray-900">';
+          html += '<div><p class="text-[11px] text-gray-500">Challenge from <b>' + b.name + '</b></p>';
+          html += '<p class="text-sm font-extrabold">Entry: ₹' + b.amount + ' • Win: <span class="text-emerald-600">₹' + b.win + '</span></p></div>';
+          html += '<button type="button" onclick="playBattle()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold">PLAY</button></div>';
+        });
+        list.innerHTML = html || '<p class="text-xs text-gray-500 text-center py-4">Abhi koi battle nahi hai. Upar se naya battle banayein!</p>';
+      });
+
+      const txQuery = query(collection(db, "transactions"), orderBy("createdAt", "desc"));
+      onSnapshot(txQuery, (snapshot) => {
+        const list = document.getElementById("txList");
+        let html = "";
+        snapshot.forEach((docSnap) => {
+          const t = docSnap.data();
+          if (t.uid !== currentUid) return;
+          html += '<div class="flex justify-between items-center p-2.5 border border-gray-200 rounded-lg bg-white text-gray-900">';
+          html += '<div><p class="font-bold">' + t.type + '</p><p class="text-[10px] text-gray-500">' + t.status + '</p></div>';
+          html += '<span class="font-extrabold ' + (t.color || "text-emerald-600") + '">₹' + t.amount + '</span></div>';
+        });
+        list.innerHTML = html || '<p class="text-xs text-gray-500 text-center py-4">Koi transaction nahi hai.</p>';
+      });
+    });
+
+    window.saveUsername = async (newName) => {
+      if (!currentUid) return;
+      await updateDoc(doc(db, "users", currentUid), { username: newName });
+    };
+
+    window.submitKycDb = async (name, aadhaar) => {
+      if (!currentUid) return;
+      await updateDoc(doc(db, "users", currentUid), { kycStatus: "Under Review" });
+      await addDoc(collection(db, "kyc_requests"), {
+        uid: currentUid,
+        name: name,
+        aadhaar: aadhaar,
+        status: "Pending",
+        createdAt: serverTimestamp()
+      });
+    };
+
+    window.createBattleDb = async (amt) => {
+      if (!currentUid) return;
+      await updateDoc(doc(db, "users", currentUid), { balance: window.balance - amt });
+      await addDoc(collection(db, "battles"), {
+        uid: currentUid,
+        name: window.username,
+        amount: amt,
+        win: Math.floor(amt * 1.95),
+        createdAt: serverTimestamp()
+      });
+      await addDoc(collection(db, "transactions"), {
+        uid: currentUid,
+        type: "Battle Entry",
+        amount: "-" + amt,
+        status: "Open",
+        color: "text-orange-600",
+        createdAt: serverTimestamp()
+      });
+    };
+
+    window.submitDepositDb = async (amt, utr) => {
+      if (!currentUid) return;
+      await addDoc(collection(db, "transactions"), {
+        uid: currentUid,
+        type: "UPI Deposit (UTR: " + utr + ")",
+        amount: "+" + amt,
+        status: "Pending Verify",
+        color: "text-emerald-600",
+        utr: utr,
+        createdAt: serverTimestamp()
+      });
+    };
+
+    window.submitWithdrawDb = async (amt, upi) => {
+      if (!currentUid) return;
+      await updateDoc(doc(db, "users", currentUid), { balance: window.balance - amt });
+      await addDoc(collection(db, "transactions"), {
+        uid: currentUid,
+        type: "Withdraw (" + upi + ")",
+        amount: "-" + amt,
+        status: "Pending Admin Approval",
+        color: "text-red-600",
+        upi: upi,
+        createdAt: serverTimestamp()
+      });
+    };
+  </script>
+
+  <!-- UI FUNCTIONS -->
   <script>
     var MERCHANT_UPI = "8278471856@ptyes";
     var MERCHANT_NAME = "Shikraya Ludo Players";
-
-    var balance = 10;
-    var pendingAmount = 0;
     var isDark = false;
-    var battles = [
-      { name: "Rohit", amount: 50, win: 95 },
-      { name: "Amit", amount: 100, win: 190 }
-    ];
-    var transactions = [
-      { type: "Signup Bonus", amount: "+10", status: "Success", color: "text-emerald-600" }
-    ];
-
-    function updateBalance() {
-      document.getElementById("balance").innerText = balance.toFixed(2);
-      document.getElementById("walletBalance").innerText = balance.toFixed(2);
-    }
 
     function openMenu() {
       document.getElementById("sidebarOverlay").classList.remove("hidden");
       document.getElementById("sidebarDrawer").classList.remove("-translate-x-full");
     }
-
     function closeMenu() {
       document.getElementById("sidebarOverlay").classList.add("hidden");
       document.getElementById("sidebarDrawer").classList.add("-translate-x-full");
     }
-
     function hideAllViews() {
-      var ids = ["homeView", "lobbyView", "walletView", "historyView", "profileView", "referView", "supportView"];
-      for (var i = 0; i < ids.length; i++) {
-        document.getElementById(ids[i]).classList.add("hidden");
-      }
+      ["homeView", "lobbyView", "walletView", "historyView", "profileView", "referView", "supportView"].forEach(function(id) {
+        document.getElementById(id).classList.add("hidden");
+      });
     }
-
     function menuGo(page) {
       closeMenu();
       hideAllViews();
       if (page === "home") document.getElementById("homeView").classList.remove("hidden");
-      if (page === "wallet") { document.getElementById("walletView").classList.remove("hidden"); updateBalance(); }
-      if (page === "history") { document.getElementById("historyView").classList.remove("hidden"); renderTransactions(); }
+      if (page === "wallet") document.getElementById("walletView").classList.remove("hidden");
+      if (page === "history") document.getElementById("historyView").classList.remove("hidden");
       if (page === "profile") document.getElementById("profileView").classList.remove("hidden");
       if (page === "refer") document.getElementById("referView").classList.remove("hidden");
       if (page === "support") document.getElementById("supportView").classList.remove("hidden");
     }
-
     function showHome() { menuGo("home"); }
     function showWallet() { menuGo("wallet"); }
-
     function openLobby(title) {
       hideAllViews();
       document.getElementById("lobbyView").classList.remove("hidden");
       document.getElementById("lobbyTitle").innerText = title;
-      renderBattles();
     }
 
     function toggleEditUsername() {
@@ -481,83 +610,45 @@
         input.readOnly = true;
         input.className = "flex-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none";
         btn.innerText = "Edit";
-        document.getElementById("sidebarName").innerText = input.value.split("_")[0] + " 👋";
-        alert("Username save ho gaya!");
+        if (window.saveUsername) window.saveUsername(input.value.trim());
+        alert("Username Firebase mein save ho gaya!");
       }
     }
 
     function openKycModal() { document.getElementById("kycModal").classList.remove("hidden"); }
     function closeKycModal() { document.getElementById("kycModal").classList.add("hidden"); }
-
     function submitKyc() {
       var name = document.getElementById("kycName").value.trim();
       var num = document.getElementById("kycAadhaar").value.trim();
-      var front = document.getElementById("kycFront").files.length;
-      var back = document.getElementById("kycBack").files.length;
-
       if (name.length < 3) return alert("Apna poora naam daalein.");
       if (!/^\d{12}$/.test(num)) return alert("Kripya sahi 12-digit number daalein.");
-      if (!front || !back) return alert("Aadhaar card ki front aur back dono photo upload karein.");
-
-      document.getElementById("kycBox").className = "border border-emerald-500 bg-emerald-50 rounded-xl p-3 flex items-center justify-between";
-      document.getElementById("kycStatusText").innerText = "Under Review ✓";
-      document.getElementById("kycStatusText").className = "text-sm font-extrabold text-emerald-600";
-      document.getElementById("kycActionBtn").innerText = "View KYC";
-      document.getElementById("kycActionBtn").className = "border border-emerald-600 text-emerald-700 bg-white px-3 py-1.5 rounded-lg text-xs font-bold";
-
+      if (window.submitKycDb) window.submitKycDb(name, num);
       closeKycModal();
-      alert("Aapki KYC details review ke liye submit ho gayi hain! (Demo)");
+      alert("KYC Firebase mein submit ho gayi hai!");
     }
 
     function openPolicy(type) {
       closeMenu();
       var titleEl = document.getElementById("policyTitle");
       var contentEl = document.getElementById("policyContent");
-
       if (type === "terms") {
         titleEl.innerText = "Terms & Conditions";
-        contentEl.innerHTML =
-          "<p>Welcome to <b>Shikraya Ludo Players</b>. By accessing or using this platform, you agree to abide by the following terms:</p>" +
-          "<p class='font-bold text-gray-900 pt-1'>1. Age & State Eligibility</p>" +
-          "<ul class='list-disc pl-4 space-y-1'><li>Only users aged <b>18 years or older</b> may register and play paid matches.</li><li>Residents of <b>Andhra Pradesh, Assam, Nagaland, Odisha, Sikkim, Tamil Nadu, and Telangana</b> (and outside India) are not permitted to join paid contests.</li></ul>" +
-          "<p class='font-bold text-gray-900 pt-1'>2. Skill-Based Format</p>" +
-          "<ul class='list-disc pl-4 space-y-1'><li>All room-code Ludo battles on our platform are <b>games of skill</b> where focus, planning, and decisions decide the outcome.</li></ul>" +
-          "<p class='font-bold text-gray-900 pt-1'>3. Fees & Rewards</p>" +
-          "<ul class='list-disc pl-4 space-y-1'><li>A <b>5% platform fee</b> applies to every winning pool, and a <b>2% referral bonus</b> is awarded on eligible invited friends' wins.</li></ul>" +
-          "<p class='font-bold text-gray-900 pt-1'>4. Fair Play & Actions</p>" +
-          "<ul class='list-disc pl-4 space-y-1'><li>Unedited winning screenshots are mandatory. Fake proofs, cheating, or abuse will lead to penalties, forfeited winnings, or permanent account ban.</li></ul>" +
-          "<p class='font-bold text-gray-900 pt-1'>5. Updates & Support</p>" +
-          "<ul class='list-disc pl-4 space-y-1'><li>Terms may be revised anytime. For queries or match disputes, contact our official <b>Telegram Support</b>.</li></ul>";
+        contentEl.innerHTML = "<p>Welcome to <b>Shikraya Ludo Players</b>. Only 18+ users allowed. Residents of AP, Assam, Nagaland, Odisha, Sikkim, TN, Telangana cannot play paid matches. 5% platform fee applies on winnings; 2% referral bonus.</p>";
       } else if (type === "gst") {
         titleEl.innerText = "GST Policy";
-        contentEl.innerHTML =
-          "<p>At <b>Shikraya Ludo Players</b>, we are committed to transparent taxation in compliance with Indian Goods and Services Tax (GST) laws applicable to online skill gaming.</p>" +
-          "<p class='font-bold text-gray-900 pt-1'>Tax on Deposits</p>" +
-          "<p>As per government guidelines, deposits include applicable GST. For example, on a <b>₹100 deposit</b>, the tax component is calculated inclusively so your transaction breakdown stays clear inside your wallet history.</p>" +
-          "<p class='font-bold text-gray-900 pt-1'>Records & Invoices</p>" +
-          "<ul class='list-disc pl-4 space-y-1'><li>All completed deposit transactions and applicable tax details are recorded in your account's <b>History</b> section.</li><li>Any tax overpayment or adjustment is handled strictly as per prevailing government rules.</li></ul>";
+        contentEl.innerHTML = "<p>Applicable Indian GST guidelines are followed on all deposits with transparent records in your History section.</p>";
       } else if (type === "privacy") {
         titleEl.innerText = "Privacy Policy";
-        contentEl.innerHTML =
-          "<p><b>Shikraya Ludo Players</b> respects your privacy and keeps your account information secure.</p>" +
-          "<p class='font-bold text-gray-900 pt-1'>1. Data We Collect</p>" +
-          "<ul class='list-disc pl-4 space-y-1'><li>Username, mobile number, UPI details (for withdrawals), match screenshots, and basic device logs to prevent fraud.</li></ul>" +
-          "<p class='font-bold text-gray-900 pt-1'>2. How We Use It</p>" +
-          "<ul class='list-disc pl-4 space-y-1'><li>To verify KYC, process deposits/withdrawals, resolve match disputes, and send important Telegram/in-app updates.</li></ul>" +
-          "<p class='font-bold text-gray-900 pt-1'>3. Data Sharing & Security</p>" +
-          "<ul class='list-disc pl-4 space-y-1'><li>We do not sell your personal details. Data is shared only with necessary payment/verification partners or when required by law.</li><li>Reasonable safeguards are maintained to protect your records. Policy updates will be posted here.</li></ul>";
+        contentEl.innerHTML = "<p>Your data is kept secure and used only for KYC, payments, and match support.</p>";
       } else if (type === "refund") {
         titleEl.innerText = "Refund Policy";
-        contentEl.innerHTML =
-          "<p>We aim to handle every payment and match dispute fairly at <b>Shikraya Ludo Players</b>.</p>" +
-          "<ul class='list-disc pl-4 space-y-1.5 pt-1'><li><b>Cancelled Matches:</b> If a battle is cancelled before gameplay begins or fails due to a technical issue, the full entry amount is credited back to your wallet.</li><li><b>Duplicate / Failed Deposits:</b> If money is deducted via UPI without reflecting in your wallet, share the <b>12-digit UTR number</b> with Telegram Support. After verification, valid refunds are initiated within <b>5–7 working days</b> to the original payment method.</li><li><b>Final Review:</b> All refund requests are reviewed by our team, and the final decision rests with Shikraya Ludo Players.</li></ul>";
+        contentEl.innerHTML = "<p>Cancelled matches are refunded automatically. Valid duplicate/failed UPI deposits are refunded within 5–7 working days after UTR verification.</p>";
       } else {
         titleEl.innerText = "Game Rules";
         contentEl.innerHTML = "<p>• Sirf <b>Ludo King</b> app par classic mode mein khelein.<br>• Jeetne ke baad turant screenshot upload karein.<br>• Min withdrawal: <b>₹300</b> (10 AM - 11 PM).<br>• Commission: <b>5%</b> | Referral: <b>2%</b>.</p>";
       }
       document.getElementById("policyModal").classList.remove("hidden");
     }
-
     function openRules() { openPolicy("rules"); }
     function closePolicy() { document.getElementById("policyModal").classList.add("hidden"); }
 
@@ -565,7 +656,6 @@
       navigator.clipboard.writeText("SHIKRAYA26");
       alert("Referral code SHIKRAYA26 copy ho gaya!");
     }
-
     function copyRefLink() {
       navigator.clipboard.writeText("https://shikraya.github.io/shikraya-ludo/?ref=SHIKRAYA26");
       alert("Invite link copy ho gaya!");
@@ -574,54 +664,23 @@
     function openQrModal() {
       var amt = parseInt(document.getElementById("addAmt").value, 10);
       if (!amt || amt < 10) return alert("Kam se kam ₹10 add karein.");
-      pendingAmount = amt;
+      window.pendingAmount = amt;
       document.getElementById("qrAmountText").innerText = amt;
-      document.getElementById("merchantUpiText").innerText = MERCHANT_UPI;
       var upiLink = "upi://pay?pa=" + encodeURIComponent(MERCHANT_UPI) + "&pn=" + encodeURIComponent(MERCHANT_NAME) + "&am=" + amt + "&cu=INR";
       document.getElementById("qrImage").src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(upiLink);
       document.getElementById("qrModal").classList.remove("hidden");
     }
-
     function closeQrModal() {
       document.getElementById("qrModal").classList.add("hidden");
       document.getElementById("utrInput").value = "";
     }
-
     function confirmPayment() {
       var utr = document.getElementById("utrInput").value.trim();
       if (utr.length < 8) return alert("Kripya sahi UTR / Reference number daalein.");
-      balance += pendingAmount;
-      transactions.unshift({ type: "UPI Deposit (UTR: " + utr + ")", amount: "+" + pendingAmount, status: "Pending Verify (Demo)", color: "text-emerald-600" });
+      if (window.submitDepositDb) window.submitDepositDb(window.pendingAmount, utr);
       document.getElementById("addAmt").value = "";
       closeQrModal();
-      updateBalance();
-      renderTransactions();
-      alert("₹" + pendingAmount + " ki payment request submit ho gayi! (UTR: " + utr + ")");
-    }
-
-    function renderBattles() {
-      var list = document.getElementById("battleList");
-      var html = "";
-      for (var i = 0; i < battles.length; i++) {
-        var b = battles[i];
-        html += '<div class="border border-gray-200 rounded-xl p-3 flex justify-between items-center bg-gray-50 text-gray-900">';
-        html += '<div><p class="text-[11px] text-gray-500">Challenge from <b>' + b.name + '</b></p>';
-        html += '<p class="text-sm font-extrabold">Entry: ₹' + b.amount + ' • Win: <span class="text-emerald-600">₹' + b.win + '</span></p></div>';
-        html += '<button type="button" onclick="playBattle()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold">PLAY</button></div>';
-      }
-      list.innerHTML = html;
-    }
-
-    function renderTransactions() {
-      var list = document.getElementById("txList");
-      var html = "";
-      for (var i = 0; i < transactions.length; i++) {
-        var t = transactions[i];
-        html += '<div class="flex justify-between items-center p-2.5 border border-gray-200 rounded-lg bg-white text-gray-900">';
-        html += '<div><p class="font-bold">' + t.type + '</p><p class="text-[10px] text-gray-500">' + t.status + '</p></div>';
-        html += '<span class="font-extrabold ' + t.color + '">₹' + t.amount + '</span></div>';
-      }
-      list.innerHTML = html;
+      alert("₹" + window.pendingAmount + " ki deposit request Firebase mein bhej di gayi hai! Admin verify karke balance add karega.");
     }
 
     function withdrawCash() {
@@ -629,32 +688,25 @@
       var upi = document.getElementById("upiId").value.trim();
       if (!upi) return alert("Apni UPI ID daalein.");
       if (!amt || amt < 300) return alert("Minimum withdrawal ₹300 hai.");
-      if (amt > balance) return alert("Wallet mein balance kam hai!");
-      balance -= amt;
-      transactions.unshift({ type: "Withdraw (" + upi + ")", amount: "-" + amt, status: "Pending (Demo)", color: "text-red-600" });
+      if (amt > window.balance) return alert("Wallet mein balance kam hai!");
+      if (window.submitWithdrawDb) window.submitWithdrawDb(amt, upi);
       document.getElementById("withdrawAmt").value = "";
       document.getElementById("upiId").value = "";
-      updateBalance();
-      renderTransactions();
-      alert("₹" + amt + " ki withdrawal request lag gayi!");
+      alert("₹" + amt + " ki withdrawal request Firebase mein lag gayi!");
     }
 
     function addBattle() {
       var input = document.getElementById("betAmount");
       var amt = parseInt(input.value, 10);
       if (!amt || amt < 50) return alert("Kam se kam ₹50 ka battle lagayein.");
-      if (amt > balance) return alert("Wallet mein balance kam hai!");
-      balance -= amt;
-      transactions.unshift({ type: "Battle Entry", amount: "-" + amt, status: "Playing", color: "text-orange-600" });
-      updateBalance();
-      battles.unshift({ name: "You", amount: amt, win: Math.floor(amt * 1.95) });
+      if (amt > window.balance) return alert("Wallet mein balance kam hai!");
+      if (window.createBattleDb) window.createBattleDb(amt);
       input.value = "";
-      renderBattles();
     }
 
     function playBattle() {
       var roomCode = Math.floor(10000000 + Math.random() * 90000000);
-      alert("Ludo King Room Code: " + roomCode + "\n(Ye demo code hai)");
+      alert("Ludo King Room Code: " + roomCode);
     }
 
     function toggleTheme() {
@@ -663,7 +715,6 @@
       var panel = document.getElementById("mobilePanel");
       var header = document.getElementById("topHeader");
       var btn = document.getElementById("themeBtn");
-
       if (isDark) {
         body.className = "bg-slate-900 text-white min-h-screen transition-colors duration-200";
         panel.className = "w-full md:w-[420px] min-h-screen bg-slate-800 shadow-xl border-r border-slate-700 flex flex-col justify-between transition-colors duration-200";
