@@ -10,65 +10,50 @@
 
   <div class="flex min-h-screen w-full relative">
     
-    <!-- SIDEBAR DRAWER MENU (Screenshot jaisa exact menu) -->
+    <!-- SIDEBAR DRAWER MENU -->
     <div id="sidebarOverlay" onclick="closeMenu()" class="hidden fixed inset-0 bg-black/50 z-40"></div>
     <aside id="sidebarDrawer" class="fixed top-0 left-0 h-full w-72 bg-white text-gray-900 shadow-2xl z-50 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between overflow-y-auto">
       <div>
-        <!-- Dark Top Bar -->
         <div class="bg-zinc-900 text-white px-4 py-2.5 flex items-center justify-between">
           <span class="font-bold text-sm tracking-wide">shikrayaludo</span>
           <button type="button" onclick="closeMenu()" class="text-xl leading-none hover:text-gray-300">✕</button>
         </div>
 
-        <!-- User Greeting Header -->
         <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100">
-          <span class="text-2xl font-extrabold tracking-tight">Sahib 👋</span>
-          <div class="w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center text-xl shadow">
-            🧑
-          </div>
+          <span class="text-2xl font-extrabold tracking-tight" id="sidebarName">Sahib 👋</span>
+          <div class="w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center text-xl shadow">🧑</div>
         </div>
 
-        <!-- Menu Links -->
         <nav class="py-2 text-[15px] font-medium text-gray-800 divide-y divide-gray-100">
           <button type="button" onclick="menuGo('home')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🎲</span> Play</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>🎲</span> Play</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="menuGo('wallet')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>👛</span> Wallet</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>👛</span> Wallet</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="menuGo('history')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🕒</span> History</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>🕒</span> History</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="menuGo('profile')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>👥</span> Profile</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>👤</span> Profile & KYC</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="menuGo('refer')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🎁</span> Refer & Earn</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>🎁</span> Refer & Earn</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="openPolicy('terms')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50 text-left">
-            <span class="flex items-center gap-3.5"><span>🛡️</span> Term & Conditions</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>🛡️</span> Terms & Conditions</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="openPolicy('gst')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🧾</span> GST Policy</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>🧾</span> GST Policy</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="openPolicy('privacy')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🔒</span> Privacy Policy</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>🔒</span> Privacy Policy</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="openPolicy('refund')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>↩️</span> Refund Policy</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>↩️</span> Refund Policy</span><span class="text-gray-400">›</span>
           </button>
           <button type="button" onclick="menuGo('support')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🎧</span> Support</span>
-            <span class="text-gray-400">›</span>
+            <span class="flex items-center gap-3.5"><span>🎧</span> Support</span><span class="text-gray-400">›</span>
           </button>
         </nav>
       </div>
@@ -93,12 +78,9 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" onclick="toggleTheme()" id="themeBtn" class="px-2 py-1 rounded-full bg-gray-200 text-xs font-bold flex items-center gap-1" title="Switch Theme">
-              ☀️
-            </button>
+            <button type="button" onclick="toggleTheme()" id="themeBtn" class="px-2 py-1 rounded-full bg-gray-200 text-xs font-bold flex items-center gap-1" title="Switch Theme">☀️</button>
             <button type="button" onclick="showWallet()" class="px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-sm flex items-center gap-1.5 hover:bg-emerald-100">
-              <span>💰</span>
-              <span id="balance">100.00</span>
+              <span>💰</span><span id="balance">10.00</span>
             </button>
           </div>
         </header>
@@ -112,9 +94,7 @@
 
           <div class="flex items-center justify-between pt-1">
             <h2 class="text-2xl font-extrabold tracking-tight">Games</h2>
-            <button type="button" onclick="openRules()" class="border border-gray-400 rounded-lg px-3 py-1 text-sm font-semibold flex items-center gap-1 hover:bg-gray-100">
-              ⓘ Rules
-            </button>
+            <button type="button" onclick="openRules()" class="border border-gray-400 rounded-lg px-3 py-1 text-sm font-semibold flex items-center gap-1 hover:bg-gray-100">ⓘ Rules</button>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -174,7 +154,7 @@
 
           <div class="bg-gradient-to-r from-emerald-600 to-green-500 text-white rounded-2xl p-5 shadow-lg text-center">
             <p class="text-xs uppercase tracking-wider opacity-90">Total Balance</p>
-            <h2 class="text-3xl font-black mt-1">₹<span id="walletBalance">100.00</span></h2>
+            <h2 class="text-3xl font-black mt-1">₹<span id="walletBalance">10.00</span></h2>
           </div>
 
           <div class="border border-gray-200 bg-gray-50 text-gray-900 rounded-xl p-3 space-y-2">
@@ -209,42 +189,129 @@
           <div id="txList" class="space-y-2 text-xs"></div>
         </div>
 
-        <!-- PROFILE VIEW -->
+        <!-- PROFILE & METRICS VIEW (Screenshot se upgraded) -->
         <div id="profileView" class="hidden p-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back</button>
-            <span class="text-xs font-bold text-gray-500">My Profile</span>
-          </div>
-          <div class="bg-white border border-gray-200 rounded-2xl p-5 text-center space-y-2 text-gray-900">
-            <div class="w-16 h-16 mx-auto rounded-full bg-orange-500 text-white flex items-center justify-center text-3xl shadow">🧑</div>
-            <h3 class="text-xl font-extrabold">Sahib</h3>
-            <p class="text-xs text-gray-500">Player ID: #SL1001</p>
-            <div class="grid grid-cols-2 gap-2 pt-3 text-xs">
-              <div class="bg-gray-50 border rounded-xl p-2.5">
-                <p class="text-gray-500">KYC Status</p>
-                <p class="font-bold text-amber-600">Pending</p>
+          <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
+            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Profile</div>
+            <div class="p-4 space-y-3">
+              <!-- Avatar -->
+              <div class="relative w-16 h-16 mx-auto">
+                <div class="w-16 h-16 rounded-full bg-orange-500 text-white flex items-center justify-center text-3xl shadow">🧑</div>
+                <span class="absolute bottom-0 right-0 bg-zinc-800 text-white text-[10px] w-6 h-6 rounded-full flex items-center justify-center border-2 border-white">✎</span>
               </div>
-              <div class="bg-gray-50 border rounded-xl p-2.5">
-                <p class="text-gray-500">Wallet</p>
-                <p class="font-bold text-emerald-600">₹<span id="profileBalance">100.00</span></p>
+
+              <!-- Username -->
+              <div>
+                <label class="text-xs font-bold text-gray-600 block mb-1">Username</label>
+                <div class="flex gap-2">
+                  <input id="profileUsername" type="text" value="Sahib_SL1001" readonly class="flex-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
+                  <button type="button" id="editNameBtn" onclick="toggleEditUsername()" class="bg-zinc-900 hover:bg-zinc-700 text-white px-4 py-2 rounded-lg text-xs font-bold">Edit</button>
+                </div>
+              </div>
+
+              <!-- Phone -->
+              <div>
+                <label class="text-xs font-bold text-gray-600 block mb-1">Phone</label>
+                <input type="text" value="8278471856" readonly class="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none" />
+              </div>
+
+              <!-- KYC Status Card -->
+              <div id="kycBox" class="border border-amber-400 bg-amber-50 rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-gray-600">KYC Status</p>
+                  <p id="kycStatusText" class="text-sm font-extrabold text-amber-600">Pending</p>
+                </div>
+                <button type="button" id="kycActionBtn" onclick="openKycModal()" class="border border-amber-600 text-amber-700 bg-white hover:bg-amber-100 px-3 py-1.5 rounded-lg text-xs font-bold">
+                  Complete KYC
+                </button>
               </div>
             </div>
           </div>
+
+          <!-- Metrics Card -->
+          <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
+            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Metrics</div>
+            <div class="p-3 grid grid-cols-2 gap-2.5 text-xs">
+              <div class="border border-gray-200 rounded-xl p-3">
+                <p class="text-gray-500 font-medium">⚔️ Games Played</p>
+                <p class="text-lg font-extrabold mt-1">0</p>
+              </div>
+              <div class="border border-gray-200 rounded-xl p-3">
+                <p class="text-gray-500 font-medium">🪙 Chips Won</p>
+                <p class="text-lg font-extrabold mt-1 text-emerald-600">0.00</p>
+              </div>
+              <div class="border border-gray-200 rounded-xl p-3">
+                <p class="text-gray-500 font-medium">👥 Referral Earning</p>
+                <p class="text-lg font-extrabold mt-1">0</p>
+              </div>
+              <div class="border border-gray-200 rounded-xl p-3">
+                <p class="text-gray-500 font-medium">⚠️ Penalty</p>
+                <p class="text-lg font-extrabold mt-1 text-red-500">0</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Log Out Button -->
+          <button type="button" onclick="alert('Logout demo — Firebase login jodne ke baad ye active hoga.')" class="w-full border border-red-400 text-red-600 hover:bg-red-50 py-2.5 rounded-xl font-bold text-sm tracking-wide">
+            LOG OUT
+          </button>
         </div>
 
-        <!-- REFER & EARN VIEW -->
+        <!-- REFER & EARN VIEW (Screenshot se upgraded) -->
         <div id="referView" class="hidden p-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back</button>
-            <span class="text-xs font-bold text-gray-500">Refer & Earn</span>
+          <!-- Earnings Box -->
+          <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
+            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Your Referral Earnings</div>
+            <div class="grid grid-cols-2 divide-x divide-gray-200 py-4 text-center">
+              <div>
+                <p class="text-xs font-semibold text-gray-500">Referred Players</p>
+                <p class="text-xl font-extrabold mt-1">0</p>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-gray-500">Referral Earning</p>
+                <p class="text-xl font-extrabold mt-1 text-emerald-600">₹0</p>
+              </div>
+            </div>
           </div>
-          <div class="bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-2xl p-5 text-center space-y-3 shadow-lg">
-            <div class="text-4xl">🎁</div>
-            <h3 class="text-xl font-extrabold">Earn 2% Lifetime Bonus!</h3>
-            <p class="text-xs opacity-90">Apne doston ko invite karein aur unke har winning match par 2% referral commission kamayein.</p>
-            <div class="bg-white/20 rounded-xl p-2.5 flex items-center justify-between text-sm font-mono">
-              <span id="refCode">SHIKRAYA2026</span>
-              <button type="button" onclick="copyRef()" class="bg-yellow-400 text-black text-xs font-bold px-3 py-1 rounded-lg">COPY</button>
+
+          <!-- Referral Code Box -->
+          <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
+            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Invite Friends & Earn</div>
+            <div class="p-4 space-y-3 text-center">
+              <div class="w-28 h-28 mx-auto rounded-full bg-emerald-50 flex flex-col items-center justify-center border-2 border-emerald-200">
+                <span class="text-4xl">🎁</span>
+                <span class="text-[10px] font-extrabold text-emerald-700 mt-1">REFER & WIN</span>
+              </div>
+
+              <div class="flex border border-gray-300 rounded-lg overflow-hidden">
+                <input id="refCodeInput" type="text" value="SHIKRAYA26" readonly class="flex-1 bg-gray-100 px-3 py-2 text-sm font-mono font-bold text-center outline-none" />
+                <button type="button" onclick="copyRef()" class="bg-zinc-900 hover:bg-zinc-700 text-white px-5 py-2 text-xs font-bold">COPY</button>
+              </div>
+
+              <p class="text-xs font-extrabold text-gray-400">OR</p>
+
+              <a href="https://wa.me/?text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players%20and%20get%20%E2%82%B910%20bonus!%20Use%20code%20SHIKRAYA26:%20https://shikraya.github.io/shikraya-ludo/" target="_blank" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-bold">
+                💬 Share on WhatsApp
+              </a>
+              <a href="https://t.me/share/url?url=https://shikraya.github.io/shikraya-ludo/&text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players!%20Use%20code%20SHIKRAYA26" target="_blank" class="block w-full bg-zinc-900 hover:bg-zinc-800 text-white py-2.5 rounded-lg text-sm font-bold">
+                ✈️ Share on Telegram
+              </a>
+              <button type="button" onclick="copyRefLink()" class="w-full bg-gray-500 hover:bg-gray-600 text-white py-2.5 rounded-lg text-sm font-bold">
+                📋 Copy Invite Link
+              </button>
+            </div>
+          </div>
+
+          <!-- How It Works -->
+          <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
+            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">How It Works</div>
+            <div class="p-4 text-center text-xs space-y-2">
+              <div class="border border-gray-200 rounded-lg p-2.5">
+                Invite your friends and earn <b>2% bonus</b> on their match winnings, every single time.
+              </div>
+              <div class="border border-gray-200 rounded-lg p-2.5">
+                Example: If your invited friend plays a match of <b>₹10,000</b> and wins, you earn <b class="text-emerald-600">₹200</b> as referral reward.
+              </div>
             </div>
           </div>
         </div>
@@ -298,6 +365,37 @@
     ✈️
   </a>
 
+  <!-- AADHAAR KYC MODAL -->
+  <div id="kycModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold text-base text-indigo-700">🪪 Aadhaar KYC Verification</h3>
+        <button type="button" onclick="closeKycModal()" class="text-xl font-bold text-gray-500">✕</button>
+      </div>
+      <div class="space-y-2.5 text-left text-xs">
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">Full Name (As on Aadhaar)</label>
+          <input id="kycName" type="text" placeholder="Enter your full name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">12-Digit Aadhaar Number</label>
+          <input id="kycAadhaar" type="text" maxlength="12" placeholder="Enter 12-digit number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">Upload Aadhaar Front Photo</label>
+          <input id="kycFront" type="file" accept="image/*" class="w-full border border-gray-300 rounded-lg p-1.5 text-xs bg-gray-50" />
+        </div>
+        <div>
+          <label class="font-bold text-gray-700 block mb-1">Upload Aadhaar Back Photo</label>
+          <input id="kycBack" type="file" accept="image/*" class="w-full border border-gray-300 rounded-lg p-1.5 text-xs bg-gray-50" />
+        </div>
+      </div>
+      <button type="button" onclick="submitKyc()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-bold text-sm">
+        Submit KYC for Review
+      </button>
+    </div>
+  </div>
+
   <!-- UPI QR PAYMENT MODAL -->
   <div id="qrModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl text-center">
@@ -317,15 +415,15 @@
     </div>
   </div>
 
-  <!-- POLICY / RULES MODAL -->
+  <!-- POLICY / RULES MODAL (Scrollable) -->
   <div id="policyModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
-      <div class="flex justify-between items-center border-b pb-2">
+    <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl max-h-[82vh] flex flex-col">
+      <div class="flex justify-between items-center border-b pb-2 shrink-0">
         <h3 id="policyTitle" class="font-extrabold text-lg">Policy</h3>
         <button type="button" onclick="closePolicy()" class="text-xl font-bold text-gray-500">✕</button>
       </div>
-      <div id="policyContent" class="text-xs space-y-2 text-gray-700 leading-relaxed"></div>
-      <button type="button" onclick="closePolicy()" class="w-full bg-emerald-600 text-white py-2 rounded-xl font-bold text-sm mt-2">Close</button>
+      <div id="policyContent" class="text-xs space-y-2 text-gray-700 leading-relaxed overflow-y-auto pr-1 flex-1"></div>
+      <button type="button" onclick="closePolicy()" class="w-full bg-emerald-600 text-white py-2 rounded-xl font-bold text-sm mt-2 shrink-0">Close</button>
     </div>
   </div>
 
@@ -333,7 +431,7 @@
     var MERCHANT_UPI = "8278471856@ptyes";
     var MERCHANT_NAME = "Shikraya Ludo Players";
 
-    var balance = 100;
+    var balance = 10;
     var pendingAmount = 0;
     var isDark = false;
     var battles = [
@@ -341,13 +439,12 @@
       { name: "Amit", amount: 100, win: 190 }
     ];
     var transactions = [
-      { type: "Signup Bonus", amount: "+100", status: "Success", color: "text-emerald-600" }
+      { type: "Signup Bonus", amount: "+10", status: "Success", color: "text-emerald-600" }
     ];
 
     function updateBalance() {
       document.getElementById("balance").innerText = balance.toFixed(2);
       document.getElementById("walletBalance").innerText = balance.toFixed(2);
-      document.getElementById("profileBalance").innerText = balance.toFixed(2);
     }
 
     function openMenu() {
@@ -373,7 +470,7 @@
       if (page === "home") document.getElementById("homeView").classList.remove("hidden");
       if (page === "wallet") { document.getElementById("walletView").classList.remove("hidden"); updateBalance(); }
       if (page === "history") { document.getElementById("historyView").classList.remove("hidden"); renderTransactions(); }
-      if (page === "profile") { document.getElementById("profileView").classList.remove("hidden"); updateBalance(); }
+      if (page === "profile") document.getElementById("profileView").classList.remove("hidden");
       if (page === "refer") document.getElementById("referView").classList.remove("hidden");
       if (page === "support") document.getElementById("supportView").classList.remove("hidden");
     }
@@ -388,23 +485,88 @@
       renderBattles();
     }
 
+    function toggleEditUsername() {
+      var input = document.getElementById("profileUsername");
+      var btn = document.getElementById("editNameBtn");
+      if (input.readOnly) {
+        input.readOnly = false;
+        input.className = "flex-1 bg-white border border-emerald-500 rounded-lg px-3 py-2 text-sm font-medium outline-none";
+        input.focus();
+        btn.innerText = "Save";
+      } else {
+        input.readOnly = true;
+        input.className = "flex-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none";
+        btn.innerText = "Edit";
+        document.getElementById("sidebarName").innerText = input.value.split("_")[0] + " 👋";
+        alert("Username save ho gaya!");
+      }
+    }
+
+    function openKycModal() { document.getElementById("kycModal").classList.remove("hidden"); }
+    function closeKycModal() { document.getElementById("kycModal").classList.add("hidden"); }
+
+    function submitKyc() {
+      var name = document.getElementById("kycName").value.trim();
+      var num = document.getElementById("kycAadhaar").value.trim();
+      var front = document.getElementById("kycFront").files.length;
+      var back = document.getElementById("kycBack").files.length;
+
+      if (name.length < 3) return alert("Apna poora naam daalein.");
+      if (!/^\d{12}$/.test(num)) return alert("Kripya sahi 12-digit number daalein.");
+      if (!front || !back) return alert("Aadhaar card ki front aur back dono photo upload karein.");
+
+      document.getElementById("kycBox").className = "border border-emerald-500 bg-emerald-50 rounded-xl p-3 flex items-center justify-between";
+      document.getElementById("kycStatusText").innerText = "Under Review ✓";
+      document.getElementById("kycStatusText").className = "text-sm font-extrabold text-emerald-600";
+      document.getElementById("kycActionBtn").innerText = "View KYC";
+      document.getElementById("kycActionBtn").className = "border border-emerald-600 text-emerald-700 bg-white px-3 py-1.5 rounded-lg text-xs font-bold";
+
+      closeKycModal();
+      alert("Aapki KYC details review ke liye submit ho gayi hain! (Demo)");
+    }
+
     function openPolicy(type) {
       closeMenu();
       var titleEl = document.getElementById("policyTitle");
       var contentEl = document.getElementById("policyContent");
 
       if (type === "terms") {
-        titleEl.innerText = "Term & Conditions";
-        contentEl.innerHTML = "<p>1. Ye platform sirf <b>18+ users</b> ke liye hai.</p><p>2. Har match par <b>5% platform commission</b> lagu hota hai.</p><p>3. Fake screenshot ya cheating karne par account turant block kar diya jayega.</p>";
+        titleEl.innerText = "Terms & Conditions";
+        contentEl.innerHTML =
+          "<p>Welcome to <b>Shikraya Ludo Players</b>. By accessing or using this platform, you agree to abide by the following terms:</p>" +
+          "<p class='font-bold text-gray-900 pt-1'>1. Age & State Eligibility</p>" +
+          "<ul class='list-disc pl-4 space-y-1'><li>Only users aged <b>18 years or older</b> may register and play paid matches.</li><li>Residents of <b>Andhra Pradesh, Assam, Nagaland, Odisha, Sikkim, Tamil Nadu, and Telangana</b> (and outside India) are not permitted to join paid contests.</li></ul>" +
+          "<p class='font-bold text-gray-900 pt-1'>2. Skill-Based Format</p>" +
+          "<ul class='list-disc pl-4 space-y-1'><li>All room-code Ludo battles on our platform are <b>games of skill</b> where focus, planning, and decisions decide the outcome.</li></ul>" +
+          "<p class='font-bold text-gray-900 pt-1'>3. Fees & Rewards</p>" +
+          "<ul class='list-disc pl-4 space-y-1'><li>A <b>5% platform fee</b> applies to every winning pool, and a <b>2% referral bonus</b> is awarded on eligible invited friends' wins.</li></ul>" +
+          "<p class='font-bold text-gray-900 pt-1'>4. Fair Play & Actions</p>" +
+          "<ul class='list-disc pl-4 space-y-1'><li>Unedited winning screenshots are mandatory. Fake proofs, cheating, or abuse will lead to penalties, forfeited winnings, or permanent account ban.</li></ul>" +
+          "<p class='font-bold text-gray-900 pt-1'>5. Updates & Support</p>" +
+          "<ul class='list-disc pl-4 space-y-1'><li>Terms may be revised anytime. For queries or match disputes, contact our official <b>Telegram Support</b>.</li></ul>";
       } else if (type === "gst") {
         titleEl.innerText = "GST Policy";
-        contentEl.innerHTML = "<p>Indian gaming regulations ke tahat real-money deposits aur winnings par lagu taxes (GST / TDS) rules follow kiye jate hain.</p>";
+        contentEl.innerHTML =
+          "<p>At <b>Shikraya Ludo Players</b>, we are committed to transparent taxation in compliance with Indian Goods and Services Tax (GST) laws applicable to online skill gaming.</p>" +
+          "<p class='font-bold text-gray-900 pt-1'>Tax on Deposits</p>" +
+          "<p>As per government guidelines, deposits include applicable GST. For example, on a <b>₹100 deposit</b>, the tax component is calculated inclusively so your transaction breakdown stays clear inside your wallet history.</p>" +
+          "<p class='font-bold text-gray-900 pt-1'>Records & Invoices</p>" +
+          "<ul class='list-disc pl-4 space-y-1'><li>All completed deposit transactions and applicable tax details are recorded in your account's <b>History</b> section.</li><li>Any tax overpayment or adjustment is handled strictly as per prevailing government rules.</li></ul>";
       } else if (type === "privacy") {
         titleEl.innerText = "Privacy Policy";
-        contentEl.innerHTML = "<p>Aapka mobile number, UPI details aur game history secure rakhe jate hain aur kisi third-party ke saath share nahi kiye jate.</p>";
+        contentEl.innerHTML =
+          "<p><b>Shikraya Ludo Players</b> respects your privacy and keeps your account information secure.</p>" +
+          "<p class='font-bold text-gray-900 pt-1'>1. Data We Collect</p>" +
+          "<ul class='list-disc pl-4 space-y-1'><li>Username, mobile number, UPI details (for withdrawals), match screenshots, and basic device logs to prevent fraud.</li></ul>" +
+          "<p class='font-bold text-gray-900 pt-1'>2. How We Use It</p>" +
+          "<ul class='list-disc pl-4 space-y-1'><li>To verify KYC, process deposits/withdrawals, resolve match disputes, and send important Telegram/in-app updates.</li></ul>" +
+          "<p class='font-bold text-gray-900 pt-1'>3. Data Sharing & Security</p>" +
+          "<ul class='list-disc pl-4 space-y-1'><li>We do not sell your personal details. Data is shared only with necessary payment/verification partners or when required by law.</li><li>Reasonable safeguards are maintained to protect your records. Policy updates will be posted here.</li></ul>";
       } else if (type === "refund") {
         titleEl.innerText = "Refund Policy";
-        contentEl.innerHTML = "<p>Agar koi match cancel hota hai ya game shuru nahi hota, to entry amount wapas wallet mein refund kar diya jayega.</p>";
+        contentEl.innerHTML =
+          "<p>We aim to handle every payment and match dispute fairly at <b>Shikraya Ludo Players</b>.</p>" +
+          "<ul class='list-disc pl-4 space-y-1.5 pt-1'><li><b>Cancelled Matches:</b> If a battle is cancelled before gameplay begins or fails due to a technical issue, the full entry amount is credited back to your wallet.</li><li><b>Duplicate / Failed Deposits:</b> If money is deducted via UPI without reflecting in your wallet, share the <b>12-digit UTR number</b> with Telegram Support. After verification, valid refunds are initiated within <b>5–7 working days</b> to the original payment method.</li><li><b>Final Review:</b> All refund requests are reviewed by our team, and the final decision rests with Shikraya Ludo Players.</li></ul>";
       } else {
         titleEl.innerText = "Game Rules";
         contentEl.innerHTML = "<p>• Sirf <b>Ludo King</b> app par classic mode mein khelein.<br>• Jeetne ke baad turant screenshot upload karein.<br>• Min withdrawal: <b>₹300</b> (10 AM - 11 PM).<br>• Commission: <b>5%</b> | Referral: <b>2%</b>.</p>";
@@ -416,8 +578,13 @@
     function closePolicy() { document.getElementById("policyModal").classList.add("hidden"); }
 
     function copyRef() {
-      navigator.clipboard.writeText("SHIKRAYA2026");
-      alert("Referral code SHIKRAYA2026 copy ho gaya!");
+      navigator.clipboard.writeText("SHIKRAYA26");
+      alert("Referral code SHIKRAYA26 copy ho gaya!");
+    }
+
+    function copyRefLink() {
+      navigator.clipboard.writeText("https://shikraya.github.io/shikraya-ludo/?ref=SHIKRAYA26");
+      alert("Invite link copy ho gaya!");
     }
 
     function openQrModal() {
