@@ -44,9 +44,7 @@
       <!-- Open Battles -->
       <div class="space-y-2">
         <h3 class="font-bold text-sm text-slate-300">Open Battles</h3>
-        <div id="battleList" class="space-y-2">
-          <!-- Battles JS se yahan aayenge -->
-        </div>
+        <div id="battleList" class="space-y-2"></div>
       </div>
 
       <!-- Disclaimer -->
@@ -64,37 +62,56 @@
   </div>
 
   <script>
-    let balance = 100;
-    let battles = [
+    var balance = 100;
+    var battles = [
       { name: "Rohit", amount: 50, win: 95 },
       { name: "Amit", amount: 100, win: 190 }
     ];
 
     function renderBattles() {
-      const list = document.getElementById("battleList");
-      list.innerHTML = battles.map((b, i) => `
-        <div class="bg-slate-700 rounded-xl p-3 flex justify-between items-center border border-slate-600">
-          <div>
-            <p class="text-xs text-slate-300">Challenge by <b class="text-white">${b.name}</b></p>
-            <p class="text-sm font-bold text-amber-400">Entry: ₹${b.amount} • Win: ₹${b.win}</p>
-          </div>
-          <button onclick="playBattle(${i})" class="bg-indigo-500 hover:bg-indigo-600 px-4 py-1.5 rounded-lg text-xs font-bold">
-            PLAY
-          </button>
-        </div>
-      `).join("");
+      var list = document.getElementById("battleList");
+      var html = "";
+      for (var i = 0; i < battles.length; i++) {
+        var b = battles[i];
+        html += '<div class="bg-slate-700 rounded-xl p-3 flex justify-between items-center border border-slate-600">';
+        html += '<div><p class="text-xs text-slate-300">Challenge by <b class="text-white">' + b.name + '</b></p>';
+        html += '<p class="text-sm font-bold text-amber-400">Entry: ₹' + b.amount + ' • Win: ₹' + b.win + '</p></div>';
+        html += '<button onclick="playBattle()" class="bg-indigo-500 hover:bg-indigo-600 px-4 py-1.5 rounded-lg text-xs font-bold">PLAY</button>';
+        html += '</div>';
+      }
+      list.innerHTML = html;
     }
 
     function addBattle() {
-      const amt = parseInt(document.getElementById("betAmount").value);
-      if (!amt || amt < 10) return alert("Kam se kam ₹10 daalein.");
-      if (amt > balance) return alert("Wallet mein kam paise hain!");
-      balance -= amt;
+      var input = document.getElementById("betAmount");
+      var amt = parseInt(input.value, 10);
+      if (!amt || amt < 10) {
+        alert("Kam se kam ₹10 daalein.");
+        return;
+      }
+      if (amt > balance) {
+        alert("Wallet mein kam paise hain!");
+        return;
+      }
+      balance = balance - amt;
       document.getElementById("balance").innerText = balance;
       battles.unshift({ name: "You", amount: amt, win: Math.floor(amt * 1.9) });
-      document.getElementById("betAmount").value = "";
+      input.value = "";
       renderBattles();
     }
 
-    function playBattle(index) {
+    function playBattle() {
+      var roomCode = Math.floor(10000000 + Math.random() * 90000000);
+      alert("Ludo King Room Code: " + roomCode + "\n(Ye demo code hai)");
+    }
 
+    function addMoney() {
+      balance = balance + 100;
+      document.getElementById("balance").innerText = balance;
+      alert("₹100 dummy balance add ho gaya!");
+    }
+
+    renderBattles();
+  </script>
+</body>
+</html>
