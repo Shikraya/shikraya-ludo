@@ -17,29 +17,23 @@
         <!-- Top Header -->
         <header id="topHeader" class="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white sticky top-0 z-10">
           <div class="flex items-center gap-3">
-            <!-- Hamburger Menu -->
-            <button onclick="openMenu()" class="text-2xl font-bold leading-none px-1 hover:opacity-70">☰</button>
-            <!-- Logo -->
-            <div onclick="showHome()" class="flex items-center gap-2 cursor-pointer">
+            <button type="button" onclick="openMenu()" class="text-2xl font-bold leading-none px-1 hover:opacity-70">☰</button>
+            <button type="button" onclick="showHome()" class="flex items-center gap-2 text-left">
               <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-green-500 to-emerald-400 border-2 border-yellow-400 flex items-center justify-center text-white font-black text-sm shadow">
                 SL
               </div>
               <span class="font-extrabold text-sm leading-tight hidden sm:inline">Shikraya<br><span class="text-emerald-600 text-[11px]">Ludo Players</span></span>
-            </div>
+            </button>
           </div>
 
-          <!-- Right Controls -->
           <div class="flex items-center gap-2">
-            <!-- Install / Download Icon -->
-            <button onclick="alert('App download / Add to Home Screen yahan se hoga!')" class="w-9 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-emerald-600 hover:bg-emerald-50" title="Install App">
+            <button type="button" onclick="alert('App download / Add to Home Screen yahan se hoga!')" class="w-9 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-emerald-600 hover:bg-emerald-50" title="Install App">
               ⬇
             </button>
-            <!-- Light / Dark Toggle -->
-            <button onclick="toggleTheme()" id="themeBtn" class="px-2 py-1 rounded-full bg-gray-200 text-xs font-bold flex items-center gap-1" title="Switch Theme">
+            <button type="button" onclick="toggleTheme()" id="themeBtn" class="px-2 py-1 rounded-full bg-gray-200 text-xs font-bold flex items-center gap-1" title="Switch Theme">
               ☀️
             </button>
-            <!-- Wallet Balance -->
-            <button onclick="addMoney()" class="px-2.5 py-1 rounded-lg border border-gray-300 font-bold text-sm flex items-center gap-1.5 hover:bg-gray-100">
+            <button type="button" onclick="addMoney()" class="px-2.5 py-1 rounded-lg border border-gray-300 font-bold text-sm flex items-center gap-1.5 hover:bg-gray-100">
               <span class="text-emerald-600">Wallet</span>
               <span id="balance">100.00</span>
             </button>
@@ -48,24 +42,21 @@
 
         <!-- HOME VIEW -->
         <div id="homeView" class="p-4 space-y-4">
-          <!-- Yellow Notice Banner -->
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs leading-relaxed text-gray-800 shadow-sm">
             <span class="font-bold text-red-600">⚠️ Notice:-</span> 👉 Only Telegram support. All games <b>5% commission</b>, referral <b>2%</b> 🥰<br>
             <b>महत्वपूर्ण सूचना:</b> 👉 ₹300 se withdrawal time <b>10:00 AM Open - 11:00 PM Off</b> 🥰❤️
           </div>
 
-          <!-- Games Header -->
           <div class="flex items-center justify-between pt-1">
             <h2 class="text-2xl font-extrabold tracking-tight">Games</h2>
-            <button onclick="openRules()" class="border border-gray-400 rounded-lg px-3 py-1 text-sm font-semibold flex items-center gap-1 hover:bg-gray-100">
+            <button type="button" onclick="openRules()" class="border border-gray-400 rounded-lg px-3 py-1 text-sm font-semibold flex items-center gap-1 hover:bg-gray-100">
               ⓘ Rules
             </button>
           </div>
 
-          <!-- Games Grid (2 Cards) -->
+          <!-- Games Grid -->
           <div class="grid grid-cols-2 gap-3">
-            <!-- Card 1 -->
-            <div onclick="openLobby('Ludo Classic (₹50-₹25000)')" class="cursor-pointer rounded-2xl overflow-hidden bg-gradient-to-b from-blue-600 via-blue-700 to-indigo-900 p-2 text-white shadow-md hover:scale-[1.02] transition relative">
+            <button type="button" onclick="openLobby('Ludo Classic (₹50-₹25000)')" class="select-none text-left w-full rounded-2xl overflow-hidden bg-gradient-to-b from-blue-600 via-blue-700 to-indigo-900 p-2 text-white shadow-md hover:scale-[1.02] active:scale-95 transition relative">
               <span class="absolute top-2 left-2 bg-yellow-400 text-black text-[9px] font-black px-2 py-0.5 rounded-full">APP MODE</span>
               <div class="h-28 flex flex-col items-center justify-center text-center pt-3">
                 <div class="text-4xl mb-1">🎲</div>
@@ -75,10 +66,9 @@
                 <p class="text-[11px] font-bold">₹50-₹25000</p>
                 <p class="text-[9px] opacity-80">Shikraya Ludo</p>
               </div>
-            </div>
+            </button>
 
-            <!-- Card 2 -->
-            <div onclick="openLobby('Ludo Classic Quick (₹50-₹25000)')" class="cursor-pointer rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-600 via-blue-700 to-sky-900 p-2 text-white shadow-md hover:scale-[1.02] transition relative">
+            <button type="button" onclick="openLobby('Ludo Classic Quick (₹50-₹25000)')" class="select-none text-left w-full rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-600 via-blue-700 to-sky-900 p-2 text-white shadow-md hover:scale-[1.02] active:scale-95 transition relative">
               <span class="absolute top-2 left-2 bg-yellow-400 text-black text-[9px] font-black px-2 py-0.5 rounded-full">APP MODE</span>
               <div class="h-28 flex flex-col items-center justify-center text-center pt-3">
                 <div class="text-4xl mb-1">🏆</div>
@@ -88,14 +78,14 @@
                 <p class="text-[11px] font-bold">₹50-₹25000</p>
                 <p class="text-[9px] opacity-80">Shikraya Ludo</p>
               </div>
-            </div>
+            </button>
           </div>
         </div>
 
-        <!-- BATTLE LOBBY VIEW (Click karne par khulega) -->
+        <!-- BATTLE LOBBY VIEW -->
         <div id="lobbyView" class="hidden p-4 space-y-4">
           <div class="flex items-center justify-between">
-            <button onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back to Games</button>
+            <button type="button" onclick="showHome()" class="text-sm font-bold text-emerald-600 hover:underline">← Back to Games</button>
             <span id="lobbyTitle" class="text-xs font-bold text-gray-500">Ludo Classic</span>
           </div>
 
@@ -103,7 +93,7 @@
             <p class="text-xs font-bold text-emerald-800">Create a Battle (Min ₹50)</p>
             <div class="flex gap-2">
               <input id="betAmount" type="number" placeholder="Enter amount" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm text-black outline-none focus:border-emerald-500" />
-              <button onclick="addBattle()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold">SET</button>
+              <button type="button" onclick="addBattle()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold">SET</button>
             </div>
           </div>
 
@@ -115,17 +105,15 @@
 
       </div>
 
-      <!-- Bottom Disclaimer -->
       <div class="p-3 text-center text-[10px] text-gray-400 border-t border-gray-100">
         This game involves financial risk & may be addictive. Play responsibly. (18+ only)
       </div>
     </div>
 
-    <!-- RIGHT SIDE: Desktop Promo Area (Sirf Laptop/PC par dikhega) -->
+    <!-- RIGHT SIDE: Desktop Promo Area -->
     <div id="desktopPromo" class="hidden md:flex flex-1 flex-col items-center justify-between p-10 text-center">
       <div></div>
       <div class="space-y-5">
-        <!-- Big Center Logo -->
         <div class="w-40 h-40 mx-auto rounded-full bg-gradient-to-tr from-green-500 to-lime-400 border-4 border-yellow-400 shadow-2xl flex flex-col items-center justify-center">
           <div class="text-5xl">🏆</div>
           <span class="bg-yellow-300 text-black text-xs font-extrabold px-3 py-0.5 rounded-full mt-2 shadow">ShikrayaLudo</span>
@@ -141,7 +129,7 @@
     </div>
   </div>
 
-  <!-- Floating Telegram Button (Bottom Right) -->
+  <!-- Floating Telegram Button -->
   <a href="https://t.me/" target="_blank" title="Telegram Support" class="fixed bottom-5 right-5 w-14 h-14 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white shadow-xl flex items-center justify-center text-2xl transition">
     ✈️
   </a>
@@ -151,7 +139,7 @@
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center border-b pb-2">
         <h3 class="font-extrabold text-lg">Game Rules</h3>
-        <button onclick="closeRules()" class="text-xl font-bold text-gray-500">✕</button>
+        <button type="button" onclick="closeRules()" class="text-xl font-bold text-gray-500">✕</button>
       </div>
       <ul class="text-xs space-y-2 list-disc pl-4 text-gray-700">
         <li>Sirf <b>Ludo King</b> app par classic mode mein khelein.</li>
@@ -160,7 +148,7 @@
         <li>Platform commission <b>5%</b> aur Referral bonus <b>2%</b> hai.</li>
         <li>Fake screenshot daalne par account block aur penalty lag sakti hai.</li>
       </ul>
-      <button onclick="closeRules()" class="w-full bg-emerald-600 text-white py-2 rounded-xl font-bold text-sm mt-2">OK, Samajh Gaya</button>
+      <button type="button" onclick="closeRules()" class="w-full bg-emerald-600 text-white py-2 rounded-xl font-bold text-sm mt-2">OK, Samajh Gaya</button>
     </div>
   </div>
 
@@ -173,4 +161,95 @@
     ];
 
     function updateBalance() {
-      document.getElementById("balance").innerText = balance
+      document.getElementById("balance").innerText = balance.toFixed(2);
+    }
+
+    function openLobby(title) {
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("lobbyView").classList.remove("hidden");
+      document.getElementById("lobbyTitle").innerText = title;
+      renderBattles();
+    }
+
+    function showHome() {
+      document.getElementById("lobbyView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+    }
+
+    function renderBattles() {
+      var list = document.getElementById("battleList");
+      var html = "";
+      for (var i = 0; i < battles.length; i++) {
+        var b = battles[i];
+        html += '<div class="border border-gray-200 rounded-xl p-3 flex justify-between items-center bg-gray-50 text-gray-900">';
+        html += '<div><p class="text-[11px] text-gray-500">Challenge from <b>' + b.name + '</b></p>';
+        html += '<p class="text-sm font-extrabold">Entry: ₹' + b.amount + ' • Win: <span class="text-emerald-600">₹' + b.win + '</span></p></div>';
+        html += '<button type="button" onclick="playBattle()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold">PLAY</button>';
+        html += '</div>';
+      }
+      list.innerHTML = html;
+    }
+
+    function addBattle() {
+      var input = document.getElementById("betAmount");
+      var amt = parseInt(input.value, 10);
+      if (!amt || amt < 50) {
+        alert("Kam se kam ₹50 ka battle lagayein.");
+        return;
+      }
+      if (amt > balance) {
+        alert("Wallet mein balance kam hai! Wallet par click karke ₹100 add karein.");
+        return;
+      }
+      balance = balance - amt;
+      updateBalance();
+      battles.unshift({ name: "You", amount: amt, win: Math.floor(amt * 1.95) });
+      input.value = "";
+      renderBattles();
+    }
+
+    function playBattle() {
+      var roomCode = Math.floor(10000000 + Math.random() * 90000000);
+      alert("Ludo King Room Code: " + roomCode + "\n(Ye demo code hai)");
+    }
+
+    function addMoney() {
+      balance = balance + 100;
+      updateBalance();
+      alert("₹100 demo balance add ho gaya!");
+    }
+
+    function openRules() {
+      document.getElementById("rulesModal").classList.remove("hidden");
+    }
+
+    function closeRules() {
+      document.getElementById("rulesModal").classList.add("hidden");
+    }
+
+    function openMenu() {
+      alert("Menu: Profile | Wallet | Game History | Refer & Earn | Logout");
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      var body = document.getElementById("appBody");
+      var panel = document.getElementById("mobilePanel");
+      var header = document.getElementById("topHeader");
+      var btn = document.getElementById("themeBtn");
+
+      if (isDark) {
+        body.className = "bg-slate-900 text-white min-h-screen transition-colors duration-200";
+        panel.className = "w-full md:w-[420px] min-h-screen bg-slate-800 shadow-xl border-r border-slate-700 flex flex-col justify-between transition-colors duration-200";
+        header.className = "flex items-center justify-between px-4 py-3 border-b border-slate-700 bg-slate-800 sticky top-0 z-10";
+        btn.innerText = "🌙";
+      } else {
+        body.className = "bg-gray-50 text-gray-900 min-h-screen transition-colors duration-200";
+        panel.className = "w-full md:w-[420px] min-h-screen bg-white shadow-xl border-r border-gray-200 flex flex-col justify-between transition-colors duration-200";
+        header.className = "flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white sticky top-0 z-10";
+        btn.innerText = "☀️";
+      }
+    }
+  </script>
+</body>
+</html>
