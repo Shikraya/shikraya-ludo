@@ -41,7 +41,6 @@
             <input id="loginPhone" type="tel" maxlength="10" placeholder="Enter 10-digit mobile number" onkeydown="if(event.key==='Enter') sendOtp()" class="flex-1 px-3 py-2.5 text-sm font-semibold outline-none" />
           </div>
         </div>
-        <div id="recaptcha-container" class="flex justify-center"></div>
         <button type="button" id="sendOtpBtn" onclick="sendOtp()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
           Send OTP
         </button>
@@ -592,7 +591,7 @@
   <!-- FIREBASE LIVE INTEGRATION -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -608,9 +607,11 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4EHXBFn7y1YhYxyycwTI9a-GPoW8Ec9hVxmU5YpjEqQJYyOLypfBh5LsLxTf2F2TS/exec";
+    let generatedOtp = null;
+    let pendingPhone = "";
+
     let currentUid = null;
-    let confirmationResult = null;
-    let recaptchaVerifier = null;
     let latestBattles = {};
     let activeTableBid = null;
     let activeWinBid = null;
@@ -637,30 +638,31 @@
       document.getElementById("walletBalance").innerText = window.balance.toFixed(2);
     }
 
-    // PHONE OTP: SEND
+    // PHONE OTP: SEND (via Fast2SMS + Google Apps Script)
     window.sendOtp = async () => {
       hideAuthError();
       const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
       if (rawPhone.length !== 10) return showAuthError("Please enter a valid 10-digit mobile number.");
-      const fullPhone = "+91" + rawPhone;
+
+      pendingPhone = "+91" + rawPhone;
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+
       const btn = document.getElementById("sendOtpBtn");
       btn.disabled = true;
       btn.innerText = "Sending OTP...";
 
       try {
-        if (!recaptchaVerifier) {
-          recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
-        }
-        confirmationResult = await signInWithPhoneNumber(auth, fullPhone, recaptchaVerifier);
-        document.getElementById("otpPhoneDisplay").innerText = fullPhone;
+        await fetch(OTP_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ phone: rawPhone, otp: generatedOtp })
+        });
+        document.getElementById("otpPhoneDisplay").innerText = pendingPhone;
         document.getElementById("phoneStep").classList.add("hidden");
         document.getElementById("otpStep").classList.remove("hidden");
       } catch (err) {
-        showAuthError("Failed to send OTP: " + (err.message || err.code));
-        if (recaptchaVerifier) {
-          try { recaptchaVerifier.clear(); } catch (e) {}
-          recaptchaVerifier = null;
-        }
+        showAuthError("Failed to send OTP. Please try again.");
       } finally {
         btn.disabled = false;
         btn.innerText = "Send OTP";
@@ -672,16 +674,18 @@
       hideAuthError();
       const code = document.getElementById("loginOtp").value.trim();
       if (code.length !== 6) return showAuthError("Please enter the 6-digit OTP.");
-      if (!confirmationResult) return showAuthError("Please send OTP first.");
+      if (code !== generatedOtp) return showAuthError("Invalid OTP. Please check and try again.");
+
       const btn = document.getElementById("verifyOtpBtn");
       btn.disabled = true;
       btn.innerText = "Verifying...";
 
       try {
-        await confirmationResult.confirm(code);
+        localStorage.setItem("shikraya_phone", pendingPhone);
+        await signInAnonymously(auth);
         document.getElementById("authScreen").classList.add("hidden");
       } catch (err) {
-        showAuthError("Invalid OTP. Please check and try again.");
+        showAuthError("Login error: " + (err.message || err.code));
       } finally {
         btn.disabled = false;
         btn.innerText = "Verify & Login";
@@ -697,6 +701,7 @@
 
     window.logoutUser = async () => {
       if (!confirm("Are you sure you want to log out?")) return;
+      localStorage.removeItem("shikraya_phone");
       await signOut(auth);
       location.reload();
     };
@@ -837,14 +842,15 @@
       document.getElementById("guideHeaderBtn").classList.add("hidden");
 
       currentUid = user.uid;
-      document.getElementById("profilePhone").value = user.phoneNumber || ("ID: " + currentUid.slice(0, 10));
+      const userPhone = user.phoneNumber || localStorage.getItem("shikraya_phone") || "";
+      document.getElementById("profilePhone").value = userPhone || ("ID: " + currentUid.slice(0, 10));
 
       const userRef = doc(db, "users", currentUid);
       const snap = await getDoc(userRef);
       if (!snap.exists()) {
         await setDoc(userRef, {
-          username: "Player_" + (user.phoneNumber ? user.phoneNumber.slice(-4) : currentUid.slice(0, 5)),
-          phone: user.phoneNumber || "",
+          username: "Player_" + (userPhone ? userPhone.slice(-4) : currentUid.slice(0, 5)),
+          phone: userPhone,
           balance: 10,
           kycStatus: "Pending",
           createdAt: serverTimestamp()
