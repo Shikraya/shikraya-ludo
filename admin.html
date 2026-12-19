@@ -14,11 +14,14 @@
         <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-9 h-9 rounded-full border-2 border-amber-400 object-cover" />
         <div>
           <h1 class="font-black text-base sm:text-lg leading-tight">Shikraya Ludo Admin</h1>
-          <p class="text-[11px] text-slate-400">Users, Duplicates, Wallet, KYC, Disputes &amp; Settings</p>
+          <p class="text-[11px] text-slate-400">Users, Duplicates, Wallet, KYC, Resets, Disputes &amp; Settings</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
         <span id="connStatus" class="px-2.5 py-1 rounded-full bg-amber-900/60 text-amber-300 border border-amber-700 font-bold">Connecting...</span>
+        <button type="button" id="notifBtn" onclick="enableAdminNotifications()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">
+          🔔 Alerts (<span id="notifCount">0</span>)
+        </button>
         <button type="button" onclick="exportUsersCsv()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold border border-slate-700">Export CSV</button>
         <button type="button" onclick="refreshAll()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Refresh</button>
       </div>
@@ -27,7 +30,7 @@
 
   <main class="max-w-7xl mx-auto p-4 space-y-5">
     <!-- KPI Summary Cards -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 text-xs">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
         <p class="text-slate-400 font-semibold">Total Users</p>
         <p id="kpiUsers" class="text-2xl font-black mt-1">0</p>
@@ -49,6 +52,10 @@
         <p id="kpiKyc" class="text-2xl font-black mt-1 text-sky-400">0</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-slate-400 font-semibold">Reset Requests</p>
+        <p id="kpiResets" class="text-2xl font-black mt-1 text-cyan-400">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
         <p class="text-slate-400 font-semibold">Live Battles</p>
         <p id="kpiBattles" class="text-2xl font-black mt-1 text-purple-400">0</p>
       </div>
@@ -61,6 +68,7 @@
       <button type="button" data-tab="deposits" onclick="switchTab('deposits')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Deposits</button>
       <button type="button" data-tab="withdraws" onclick="switchTab('withdraws')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Withdrawals</button>
       <button type="button" data-tab="kyc" onclick="switchTab('kyc')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">KYC Review</button>
+      <button type="button" data-tab="resets" onclick="switchTab('resets')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Password Resets</button>
       <button type="button" data-tab="battles" onclick="switchTab('battles')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Battles &amp; Disputes</button>
       <button type="button" data-tab="settings" onclick="switchTab('settings')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">App Settings</button>
       <button type="button" data-tab="logs" onclick="switchTab('logs')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Audit Logs</button>
@@ -120,16 +128,27 @@
     <!-- 5. KYC -->
     <section id="tab-kyc" class="hidden space-y-3"></section>
 
-    <!-- 6. BATTLES & DISPUTES -->
+    <!-- 6. PASSWORD RESETS -->
+    <section id="tab-resets" class="hidden space-y-2"></section>
+
+    <!-- 7. BATTLES & DISPUTES -->
     <section id="tab-battles" class="hidden space-y-3"></section>
 
-    <!-- 7. APP SETTINGS -->
+    <!-- 8. APP SETTINGS -->
     <section id="tab-settings" class="hidden">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 max-w-xl space-y-3 text-xs">
         <h2 class="font-black text-base text-emerald-400">Live App Configuration</h2>
         <div>
           <label class="block text-slate-400 font-bold mb-1">Merchant UPI ID</label>
           <input id="cfgUpi" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono outline-none" />
+        </div>
+        <div>
+          <label class="block text-slate-400 font-bold mb-1">Custom QR / Barcode Image (Optional)</label>
+          <input id="cfgQrFile" type="file" accept="image/*" onchange="previewAdminQr(event)" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white file:font-bold" />
+          <div class="mt-2 flex items-center gap-3">
+            <img id="cfgQrPreview" src="" alt="QR Preview" class="hidden w-24 h-24 object-contain bg-slate-950 border border-slate-700 rounded-xl p-1" />
+            <button type="button" onclick="clearAdminQr()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Use Auto UPI QR</button>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -149,7 +168,7 @@
       </div>
     </section>
 
-    <!-- 8. AUDIT LOGS -->
+    <!-- 9. AUDIT LOGS -->
     <section id="tab-logs" class="hidden space-y-2"></section>
   </main>
 
@@ -169,7 +188,7 @@
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc,
-      updateDoc, increment, query, orderBy, serverTimestamp
+      updateDoc, increment, query, orderBy, serverTimestamp, onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -189,9 +208,17 @@
     let allLocks = [];
     let allTx = [];
     let allKyc = [];
+    let allResets = [];
     let allBattles = [];
     let allLogs = [];
     let dupeGroups = new Map();
+    let adminQrDataUrl = "";
+
+    let watchersStarted = false;
+    let knownKycIds = null;
+    let knownTxIds = null;
+    let knownResetIds = null;
+    let unreadAlerts = 0;
 
     const norm10 = (v) => String(v || "").replace(/\D/g, "").slice(-10);
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -221,7 +248,7 @@
     }
 
     window.switchTab = (name) => {
-      ["users", "locks", "deposits", "withdraws", "kyc", "battles", "settings", "logs"].forEach((t) => {
+      ["users", "locks", "deposits", "withdraws", "kyc", "resets", "battles", "settings", "logs"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
       });
       document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -440,7 +467,6 @@
       await refreshAll();
     };
 
-    // KYC REVIEW (FIXED: proof modal + safe fallback + approve/reject with optional reason)
     function renderKyc() {
       const sec = document.getElementById("tab-kyc");
       const pendingCount = allKyc.filter((k) => {
@@ -531,6 +557,41 @@
       await refreshAll();
     };
 
+    function renderResets() {
+      const sec = document.getElementById("tab-resets");
+      const pending = allResets.filter((r) => String(r.status || "Pending").toLowerCase().includes("pending")).length;
+      document.getElementById("kpiResets").innerText = pending;
+
+      sec.innerHTML = allResets.length ? allResets.map((r) => {
+        const uid = norm10(r.uid || r.phone);
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <p class="font-bold font-mono">${esc(r.phone || ("+91" + uid))} • <span class="text-cyan-400">${esc(r.status || "Pending")}</span></p>
+              <p class="text-slate-400">${esc(r.note || "No note")}</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="setResetAndPassword('${esc(r.id)}', '${esc(uid)}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 font-bold">Reset Password</button>
+              <button type="button" onclick="markResetStatus('${esc(r.id)}', 'Dismissed')" class="px-3 py-1.5 rounded-lg bg-slate-700 font-bold">Dismiss</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<p class="text-xs text-slate-400 p-4">No password reset requests.</p>`;
+    }
+
+    window.setResetAndPassword = async (resetId, uid) => {
+      if (!uid) return alert("UID missing.");
+      await window.resetPasswordHash(uid);
+      await updateDoc(doc(db, "password_reset_requests", resetId), { status: "Completed", resolvedAt: serverTimestamp() });
+      await refreshAll();
+    };
+
+    window.markResetStatus = async (resetId, status) => {
+      await updateDoc(doc(db, "password_reset_requests", resetId), { status, resolvedAt: serverTimestamp() });
+      await writeAudit("RESET_REQ_" + status.toUpperCase(), resetId);
+      await refreshAll();
+    };
+
     function renderBattles() {
       const sec = document.getElementById("tab-battles");
       document.getElementById("kpiBattles").innerText = allBattles.filter((b) => b.status === "running" || b.status === "open").length;
@@ -587,6 +648,36 @@
       await refreshAll();
     };
 
+    window.previewAdminQr = (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 600 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          adminQrDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          const p = document.getElementById("cfgQrPreview");
+          p.src = adminQrDataUrl;
+          p.classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearAdminQr = () => {
+      adminQrDataUrl = "";
+      const f = document.getElementById("cfgQrFile");
+      const p = document.getElementById("cfgQrPreview");
+      if (f) f.value = "";
+      if (p) { p.src = ""; p.classList.add("hidden"); }
+    };
+
     async function loadAppSettings() {
       const snap = await getDoc(doc(db, "config", "app"));
       const d = snap.exists() ? snap.data() : {};
@@ -594,11 +685,16 @@
       document.getElementById("cfgBonus").value = d.signupBonus ?? 10;
       document.getElementById("cfgMinWithdraw").value = d.minWithdraw ?? 300;
       document.getElementById("cfgNotice").value = d.notice || "";
+      adminQrDataUrl = d.qrImageUrl || "";
+      const p = document.getElementById("cfgQrPreview");
+      if (adminQrDataUrl) { p.src = adminQrDataUrl; p.classList.remove("hidden"); }
+      else { p.src = ""; p.classList.add("hidden"); }
     }
 
     window.saveAppSettings = async () => {
       await setDoc(doc(db, "config", "app"), {
         merchantUpi: document.getElementById("cfgUpi").value.trim(),
+        qrImageUrl: adminQrDataUrl,
         signupBonus: Number(document.getElementById("cfgBonus").value || 10),
         minWithdraw: Number(document.getElementById("cfgMinWithdraw").value || 300),
         notice: document.getElementById("cfgNotice").value.trim(),
@@ -628,12 +724,72 @@
       a.click();
     };
 
+    function playAlertTone() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch (_) {}
+    }
+
+    function triggerAdminAlert(title, body) {
+      unreadAlerts += 1;
+      document.getElementById("notifCount").innerText = unreadAlerts;
+      playAlertTone();
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body, icon: "Shikraya Ludo Players Emblem.png" });
+      }
+    }
+
+    window.enableAdminNotifications = async () => {
+      unreadAlerts = 0;
+      document.getElementById("notifCount").innerText = "0";
+      if (!("Notification" in window)) return alert("Browser notifications supported nahi hain.");
+      if (Notification.permission === "default") await Notification.requestPermission();
+      alert(Notification.permission === "granted" ? "Admin alerts ON ho gaye!" : "Notification permission allow karo.");
+    };
+
+    function watchCol(colName, label, getKnown, setKnown) {
+      onSnapshot(collection(db, colName), (snap) => {
+        const ids = new Set(snap.docs.map((d) => d.id));
+        const prev = getKnown();
+        if (prev !== null) {
+          snap.docChanges().forEach((chg) => {
+            if (chg.type === "added" && !prev.has(chg.doc.id)) {
+              const data = chg.doc.data() || {};
+              const status = String(data.status || "").toLowerCase();
+              if (!status || status.includes("pending") || status.includes("review")) {
+                triggerAdminAlert(`Shikraya Admin: New ${label}`, `ID: ${data.uid || data.phone || chg.doc.id}`);
+              }
+            }
+          });
+        }
+        setKnown(ids);
+      });
+    }
+
+    function startLiveWatchers() {
+      if (watchersStarted) return;
+      watchersStarted = true;
+      watchCol("kyc_requests", "KYC Request", () => knownKycIds, (v) => { knownKycIds = v; });
+      watchCol("transactions", "Payment Request", () => knownTxIds, (v) => { knownTxIds = v; });
+      watchCol("password_reset_requests", "Password Reset", () => knownResetIds, (v) => { knownResetIds = v; });
+    }
+
     window.refreshAll = async () => {
-      const [uSnap, lSnap, tSnap, kList, bList, logList] = await Promise.all([
+      const [uSnap, lSnap, tSnap, kList, rList, bList, logList] = await Promise.all([
         getDocs(collection(db, "users")),
         getDocs(collection(db, "phone_locks")),
         safeLoadOrdered("transactions"),
         safeLoadOrdered("kyc_requests"),
+        safeLoadOrdered("password_reset_requests"),
         safeLoadOrdered("battles"),
         safeLoadOrdered("admin_logs")
       ]);
@@ -641,6 +797,7 @@
       allLocks = lSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       allTx = tSnap;
       allKyc = kList;
+      allResets = rList;
       allBattles = bList;
       allLogs = logList;
 
@@ -650,6 +807,7 @@
       renderLocks();
       renderTx();
       renderKyc();
+      renderResets();
       renderBattles();
       renderLogs();
       await loadAppSettings();
@@ -659,6 +817,7 @@
       try {
         if (!auth.currentUser) await signInAnonymously(auth);
         await refreshAll();
+        startLiveWatchers();
         document.getElementById("connStatus").innerText = "Connected";
         document.getElementById("connStatus").className = "px-2.5 py-1 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700 font-bold";
       } catch (e) {
