@@ -51,6 +51,7 @@
         <button type="button" onclick="switchTab('withdrawals')" id="tabWithdrawalsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Withdrawals</button>
         <button type="button" onclick="switchTab('kyc')" id="tabKycBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">KYC Requests</button>
         <button type="button" onclick="switchTab('battles')" id="tabBattlesBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Battles &amp; Proofs</button>
+        <button type="button" onclick="switchTab('referral')" id="tabReferralBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Refer &amp; Earn</button>
         <button type="button" onclick="switchTab('users')" id="tabUsersBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Users</button>
         <button type="button" onclick="switchTab('admins')" id="tabAdminsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Add Admin</button>
         <button type="button" onclick="adminLogout()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Logout</button>
@@ -82,6 +83,50 @@
     <section id="sectionBattles" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
       <h3 class="font-extrabold text-sm text-emerald-300">Battles &amp; "I Won" Screenshots</h3>
       <div id="battlesAdminList" class="space-y-2 text-xs">Loading...</div>
+    </section>
+
+    <!-- REFER & EARN SECTION -->
+    <section id="sectionReferral" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-extrabold text-sm text-fuchsia-300">Refer &amp; Earn Settings &amp; Logs</h3>
+        <span id="refStatusBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300">Loading...</span>
+      </div>
+
+      <form onsubmit="saveReferralSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs">
+        <div>
+          <label class="block text-slate-400 font-bold mb-1">Referrer Bonus (₹)</label>
+          <input id="refReferrerBonus" type="number" min="0" value="20" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 font-bold mb-1">Referee Bonus (₹)</label>
+          <input id="refRefereeBonus" type="number" min="0" value="10" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 font-bold mb-1">Min Deposit (₹)</label>
+          <input id="refMinDeposit" type="number" min="0" value="100" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-400 font-bold mb-1">System Status</label>
+          <select id="refEnabled" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white">
+            <option value="true">Active (ON)</option>
+            <option value="false">Disabled (OFF)</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white px-3 py-2 rounded-lg font-extrabold">Save Rules</button>
+        </div>
+      </form>
+      <p id="refSaveMsg" class="text-xs text-emerald-400 font-bold"></p>
+
+      <div class="space-y-2 text-xs">
+        <h4 class="font-bold text-slate-300">Referral Logs</h4>
+        <div id="referralsAdminList" class="space-y-2">Loading...</div>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <h4 class="font-bold text-slate-300">Top Referrers (Users)</h4>
+        <div id="refUsersList" class="space-y-2">Loading...</div>
+      </div>
     </section>
 
     <!-- USERS SECTION -->
@@ -135,7 +180,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection,
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc,
       onSnapshot, query, orderBy, increment, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
@@ -155,6 +200,7 @@
     let adminListenersAttached = false;
     let cachedTx = [];
     let cachedUsers = [];
+    let referralConfig = { referrerBonus: 20, refereeBonus: 10, minDeposit: 100, enabled: true };
 
     function esc(v) {
       return String(v ?? "")
@@ -336,6 +382,34 @@
       }).join("");
     }
 
+    function renderRefUsers() {
+      const el = document.getElementById("refUsersList");
+      const refUsers = cachedUsers
+        .filter((u) => Number(u.referralCount || 0) > 0 || u.referralCode || u.referredBy)
+        .slice(0, 25);
+
+      if (!refUsers.length) {
+        el.innerHTML = '<p class="text-slate-400">No referral user stats yet.</p>';
+        return;
+      }
+
+      el.innerHTML = refUsers.map((u) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <div>
+            <p class="font-bold text-white">${esc(u.name || "Player")} <span class="text-slate-400 font-normal">(${esc(u.phone || u.id)})</span></p>
+            <p class="text-[11px] text-slate-400">
+              Code: <span class="font-mono text-fuchsia-300">${esc(u.referralCode || "-")}</span> |
+              Referred By: <span class="font-mono text-slate-300">${esc(u.referredBy || "-")}</span> |
+              Referrals: <span class="text-emerald-400 font-bold">${Number(u.referralCount || 0)}</span>
+            </p>
+          </div>
+          <button type="button" onclick="adjustUserBalance('${u.id}', ${Number(referralConfig.referrerBonus || 20)})" class="bg-fuchsia-600 hover:bg-fuchsia-500 text-white px-3 py-1.5 rounded-lg font-bold">
+            +₹${Number(referralConfig.referrerBonus || 20)} Bonus
+          </button>
+        </div>
+      `).join("");
+    }
+
     function openDashboard(phone) {
       document.getElementById("adminAuthScreen").classList.add("hidden");
       document.getElementById("adminDashboard").classList.remove("hidden");
@@ -343,6 +417,52 @@
 
       if (adminListenersAttached) return;
       adminListenersAttached = true;
+
+      onSnapshot(doc(db, "settings", "referral"), (snap) => {
+        if (!snap.exists()) {
+          document.getElementById("refStatusBadge").innerText = "Default Rules";
+          return;
+        }
+        const cfg = snap.data() || {};
+        referralConfig = {
+          referrerBonus: Number(cfg.referrerBonus ?? 20),
+          refereeBonus: Number(cfg.refereeBonus ?? 10),
+          minDeposit: Number(cfg.minDeposit ?? 100),
+          enabled: cfg.enabled !== false
+        };
+        document.getElementById("refReferrerBonus").value = referralConfig.referrerBonus;
+        document.getElementById("refRefereeBonus").value = referralConfig.refereeBonus;
+        document.getElementById("refMinDeposit").value = referralConfig.minDeposit;
+        document.getElementById("refEnabled").value = String(referralConfig.enabled);
+        const badge = document.getElementById("refStatusBadge");
+        badge.innerText = referralConfig.enabled ? "Refer & Earn: ON" : "Refer & Earn: OFF";
+        badge.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold " + (referralConfig.enabled ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-rose-950 text-rose-300 border border-rose-700");
+        renderRefUsers();
+      });
+
+      onSnapshot(query(collection(db, "referrals"), orderBy("createdAt", "desc")), (snap) => {
+        const el = document.getElementById("referralsAdminList");
+        if (snap.empty) return (el.innerHTML = '<p class="text-slate-400">No referral logs yet.</p>');
+        let html = "";
+        snap.forEach((d) => {
+          const r = d.data() || {};
+          const status = r.status || "Pending";
+          const refAmt = Number(r.referrerBonus ?? referralConfig.referrerBonus ?? 20);
+          const newAmt = Number(r.refereeBonus ?? referralConfig.refereeBonus ?? 10);
+          html += `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div>
+                <p class="font-bold text-white">Referrer: <span class="text-fuchsia-300">${esc(r.referrerUid || "-")}</span> → Referred: <span class="text-sky-300">${esc(r.refereeUid || "-")}</span></p>
+                <p class="text-[11px] text-slate-400">Code: ${esc(r.code || "-")} | Bonus: ₹${refAmt} / ₹${newAmt} | Status: ${esc(status)}</p>
+              </div>
+              <div class="flex gap-2">
+                ${status !== "Credited" ? `<button type="button" onclick="creditReferralBonus('${d.id}', '${esc(r.referrerUid || "")}', '${esc(r.refereeUid || "")}', ${refAmt}, ${newAmt})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Credit Bonus</button>` : ""}
+                <button type="button" onclick="markReferralStatus('${d.id}', 'Rejected')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">Reject</button>
+              </div>
+            </div>`;
+        });
+        el.innerHTML = html;
+      });
 
       onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => {
         cachedTx = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
@@ -419,8 +539,55 @@
       onSnapshot(collection(db, "users"), (snap) => {
         cachedUsers = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
         renderUsersAdmin();
+        renderRefUsers();
       });
     }
+
+    window.saveReferralSettings = async (e) => {
+      e.preventDefault();
+      const referrerBonus = Number(document.getElementById("refReferrerBonus").value || 0);
+      const refereeBonus = Number(document.getElementById("refRefereeBonus").value || 0);
+      const minDeposit = Number(document.getElementById("refMinDeposit").value || 0);
+      const enabled = document.getElementById("refEnabled").value === "true";
+
+      await setDoc(doc(db, "settings", "referral"), {
+        referrerBonus,
+        refereeBonus,
+        minDeposit,
+        enabled,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      document.getElementById("refSaveMsg").innerText = "Refer & Earn rules save ho gaye.";
+    };
+
+    window.creditReferralBonus = async (refId, referrerUid, refereeUid, refAmt, newAmt) => {
+      if (referrerUid && refAmt > 0) {
+        await updateDoc(doc(db, "users", referrerUid), { balance: increment(refAmt), referralCount: increment(1) });
+        await addDoc(collection(db, "transactions"), {
+          uid: referrerUid,
+          type: "Referral Bonus",
+          amount: `+${refAmt}`,
+          status: "Approved",
+          createdAt: serverTimestamp()
+        });
+      }
+      if (refereeUid && newAmt > 0) {
+        await updateDoc(doc(db, "users", refereeUid), { balance: increment(newAmt) });
+        await addDoc(collection(db, "transactions"), {
+          uid: refereeUid,
+          type: "Signup Referral Bonus",
+          amount: `+${newAmt}`,
+          status: "Approved",
+          createdAt: serverTimestamp()
+        });
+      }
+      await updateDoc(doc(db, "referrals", refId), { status: "Credited", creditedAt: serverTimestamp() });
+    };
+
+    window.markReferralStatus = async (refId, status) => {
+      await updateDoc(doc(db, "referrals", refId), { status, updatedAt: serverTimestamp() });
+    };
 
     window.renderUsersAdmin = () => {
       const el = document.getElementById("usersAdminList");
@@ -439,7 +606,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
             <div>
               <p class="font-bold text-white">${esc(u.name || "Player")} <span class="text-slate-400 font-normal">(${esc(u.phone || u.id)})</span></p>
-              <p class="text-[11px] text-slate-400">Balance: ₹${bal} | KYC: ${esc(u.kycStatus || "Pending")} | Status: ${esc(u.status || "active")}</p>
+              <p class="text-[11px] text-slate-400">Balance: ₹${bal} | KYC: ${esc(u.kycStatus || "Pending")} | Ref Code: ${esc(u.referralCode || "-")} | Status: ${esc(u.status || "active")}</p>
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="adjustUserBalance('${u.id}', 50)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">+₹50</button>
@@ -528,6 +695,7 @@
         withdrawals: ["sectionWithdrawals", "tabWithdrawalsBtn"],
         kyc: ["sectionKyc", "tabKycBtn"],
         battles: ["sectionBattles", "tabBattlesBtn"],
+        referral: ["sectionReferral", "tabReferralBtn"],
         users: ["sectionUsers", "tabUsersBtn"],
         admins: ["sectionAdmins", "tabAdminsBtn"]
       };
