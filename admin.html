@@ -47,30 +47,40 @@
         <p id="adminSessionInfo" class="text-xs text-slate-400">Logged in</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="switchTab('transactions')" id="tabTxBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Transactions</button>
+        <button type="button" onclick="switchTab('deposits')" id="tabDepositsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Deposits (UTR)</button>
+        <button type="button" onclick="switchTab('withdrawals')" id="tabWithdrawalsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Withdrawals</button>
         <button type="button" onclick="switchTab('kyc')" id="tabKycBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">KYC Requests</button>
-        <button type="button" onclick="switchTab('battles')" id="tabBattlesBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Battles</button>
+        <button type="button" onclick="switchTab('battles')" id="tabBattlesBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Battles &amp; Proofs</button>
         <button type="button" onclick="switchTab('users')" id="tabUsersBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Users</button>
         <button type="button" onclick="switchTab('admins')" id="tabAdminsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Add Admin</button>
         <button type="button" onclick="adminLogout()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Logout</button>
       </div>
     </header>
 
-    <!-- TRANSACTIONS SECTION -->
-    <section id="sectionTransactions" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <h3 class="font-extrabold text-sm text-amber-300">Deposit &amp; Withdraw Requests</h3>
-      <div id="txAdminList" class="space-y-2 text-xs">Loading...</div>
+    <!-- DEPOSITS (UTR) SECTION -->
+    <section id="sectionDeposits" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-extrabold text-sm text-amber-300">Deposit Requests (UTR Verification)</h3>
+        <input id="depositSearchInput" type="search" oninput="renderDeposits()" placeholder="Search UTR, UID, ya status..." class="w-full sm:w-64 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500" />
+      </div>
+      <div id="depositsAdminList" class="space-y-2 text-xs">Loading...</div>
+    </section>
+
+    <!-- WITHDRAWALS SECTION -->
+    <section id="sectionWithdrawals" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <h3 class="font-extrabold text-sm text-orange-300">Withdrawal Requests</h3>
+      <div id="withdrawalsAdminList" class="space-y-2 text-xs">Loading...</div>
     </section>
 
     <!-- KYC SECTION -->
     <section id="sectionKyc" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <h3 class="font-extrabold text-sm text-sky-300">KYC Requests</h3>
+      <h3 class="font-extrabold text-sm text-sky-300">KYC Requests (ID / Front &amp; Back Proof)</h3>
       <div id="kycAdminList" class="space-y-2 text-xs">Loading...</div>
     </section>
 
-    <!-- BATTLES SECTION -->
+    <!-- BATTLES & SCREENSHOTS SECTION -->
     <section id="sectionBattles" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <h3 class="font-extrabold text-sm text-emerald-300">Battles</h3>
+      <h3 class="font-extrabold text-sm text-emerald-300">Battles &amp; "I Won" Screenshots</h3>
       <div id="battlesAdminList" class="space-y-2 text-xs">Loading...</div>
     </section>
 
@@ -108,10 +118,26 @@
     </section>
   </div>
 
+  <!-- IMAGE PREVIEW MODAL -->
+  <div id="imgModal" onclick="closeImgModal()" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <p id="imgModalTitle" class="text-sm font-bold text-emerald-300">Proof Preview</p>
+        <button type="button" onclick="closeImgModal()" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1 rounded-lg text-xs font-bold">Close</button>
+      </div>
+      <div class="max-h-[75vh] overflow-auto flex justify-center bg-slate-950 rounded-xl p-2">
+        <img id="imgModalSrc" src="" alt="Proof" class="max-w-full rounded-lg object-contain" />
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection,
+      onSnapshot, query, orderBy, increment, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
@@ -127,7 +153,42 @@
     const db = getFirestore(app);
 
     let adminListenersAttached = false;
+    let cachedTx = [];
     let cachedUsers = [];
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function pickImg(obj, keys) {
+      for (const k of keys) {
+        if (obj && typeof obj[k] === "string" && obj[k].trim()) return obj[k].trim();
+      }
+      return "";
+    }
+
+    function maskDocNum(val) {
+      const s = String(val || "").trim();
+      if (!s) return "-";
+      if (s.length <= 4) return "••••";
+      return "••••••" + s.slice(-4);
+    }
+
+    window.openImgModal = (title, url) => {
+      if (!url) return;
+      document.getElementById("imgModalTitle").innerText = title || "Proof Preview";
+      document.getElementById("imgModalSrc").src = url;
+      document.getElementById("imgModal").classList.remove("hidden");
+    };
+
+    window.closeImgModal = () => {
+      document.getElementById("imgModal").classList.add("hidden");
+      document.getElementById("imgModalSrc").src = "";
+    };
 
     function showErr(msg) {
       const el = document.getElementById("adminAuthError");
@@ -195,6 +256,86 @@
       document.getElementById("adminAuthScreen").classList.remove("hidden");
     };
 
+    function isWithdrawTx(t) {
+      const type = String(t.type || "").toLowerCase();
+      const amtStr = String(t.amount || "");
+      return type.includes("withdraw") || amtStr.startsWith("-");
+    }
+
+    window.renderDeposits = () => {
+      const el = document.getElementById("depositsAdminList");
+      const q = (document.getElementById("depositSearchInput")?.value || "").trim().toLowerCase();
+
+      const deposits = cachedTx
+        .filter((t) => !isWithdrawTx(t))
+        .filter((t) => {
+          const utr = t.utr || t.utrNumber || t.txnId || t.reference || "";
+          return `${t.type || ""} ${t.uid || ""} ${utr} ${t.status || ""}`.toLowerCase().includes(q);
+        });
+
+      if (!deposits.length) {
+        el.innerHTML = '<p class="text-slate-400">No deposit requests.</p>';
+        return;
+      }
+
+      el.innerHTML = deposits.map((t) => {
+        const utr = t.utr || t.utrNumber || t.txnId || t.reference || "-";
+        const proofUrl = pickImg(t, ["screenshotUrl", "proofUrl", "imageUrl", "slipUrl"]);
+        const isPending = String(t.status || "").toLowerCase().includes("pending");
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <div class="space-y-1">
+              <p class="font-bold text-white">${esc(t.type || "Deposit")} <span class="text-slate-400 font-normal">(${esc(t.uid || t.id)})</span></p>
+              <p class="text-[11px] text-slate-300">
+                Amount: <span class="text-emerald-400 font-bold">${esc(t.amount ?? 0)}</span> |
+                UTR: <span class="text-amber-300 font-mono font-bold">${esc(utr)}</span> |
+                Status: <span class="font-semibold">${esc(t.status || "Pending")}</span>
+              </p>
+              ${proofUrl ? `<button type="button" onclick="openImgModal('Deposit Proof - ${esc(utr)}', '${esc(proofUrl)}')" class="text-[11px] text-sky-400 underline">View Payment Screenshot</button>` : ""}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${isPending ? `<button type="button" onclick="approveDeposit('${t.id}', '${esc(t.uid || "")}', '${esc(t.amount ?? 0)}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Approve &amp; Credit</button>` : ""}
+              <button type="button" onclick="markTxStatus('${t.id}', 'Approved')" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">Mark Approved</button>
+              <button type="button" onclick="markTxStatus('${t.id}', 'Rejected')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">Reject</button>
+            </div>
+          </div>`;
+      }).join("");
+    };
+
+    function renderWithdrawals() {
+      const el = document.getElementById("withdrawalsAdminList");
+      const withdrawals = cachedTx.filter((t) => isWithdrawTx(t));
+
+      if (!withdrawals.length) {
+        el.innerHTML = '<p class="text-slate-400">No withdrawal requests.</p>';
+        return;
+      }
+
+      el.innerHTML = withdrawals.map((t) => {
+        const dest = t.upiId || t.upi || t.bankAccount || t.accountNumber || "-";
+        const isPending = String(t.status || "").toLowerCase().includes("pending");
+        const amtNum = Math.abs(Number(String(t.amount || 0).replace(/[^\d.]/g, "")) || 0);
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <div class="space-y-1">
+              <p class="font-bold text-white">${esc(t.type || "Withdraw")} <span class="text-slate-400 font-normal">(${esc(t.uid || t.id)})</span></p>
+              <p class="text-[11px] text-slate-300">
+                Amount: <span class="text-orange-300 font-bold">₹${amtNum}</span> |
+                UPI / Bank: <span class="font-mono text-sky-300">${esc(dest)}</span> |
+                Status: <span class="font-semibold">${esc(t.status || "Pending")}</span>
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="markTxStatus('${t.id}', 'Paid')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Mark Paid</button>
+              ${isPending && t.uid && amtNum ? `<button type="button" onclick="rejectAndRefundWithdraw('${t.id}', '${esc(t.uid)}', ${amtNum})" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg font-bold">Reject &amp; Refund</button>` : ""}
+              <button type="button" onclick="markTxStatus('${t.id}', 'Rejected')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">Reject</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
     function openDashboard(phone) {
       document.getElementById("adminAuthScreen").classList.add("hidden");
       document.getElementById("adminDashboard").classList.remove("hidden");
@@ -204,25 +345,9 @@
       adminListenersAttached = true;
 
       onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => {
-        const el = document.getElementById("txAdminList");
-        if (snap.empty) return (el.innerHTML = '<p class="text-slate-400">No transactions.</p>');
-        let html = "";
-        snap.forEach((d) => {
-          const t = d.data();
-          const isDeposit = String(t.amount || "").startsWith("+") && String(t.status || "").includes("Pending");
-          html += `
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div>
-                <p class="font-bold text-white">${t.type || "Transaction"} <span class="text-slate-400 font-normal">(${t.uid || ""})</span></p>
-                <p class="text-[11px] text-slate-400">Amount: ${t.amount} | Status: ${t.status}</p>
-              </div>
-              <div class="flex gap-2">
-                ${isDeposit ? `<button type="button" onclick="approveDeposit('${d.id}', '${t.uid}', '${t.amount}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Approve &amp; Credit</button>` : ""}
-                <button type="button" onclick="markTxStatus('${d.id}', 'Approved')" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">Mark Approved</button>
-              </div>
-            </div>`;
-        });
-        el.innerHTML = html;
+        cachedTx = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
+        renderDeposits();
+        renderWithdrawals();
       });
 
       onSnapshot(query(collection(db, "kyc_requests"), orderBy("createdAt", "desc")), (snap) => {
@@ -230,17 +355,27 @@
         if (snap.empty) return (el.innerHTML = '<p class="text-slate-400">No KYC requests.</p>');
         let html = "";
         snap.forEach((d) => {
-          const k = d.data();
+          const k = d.data() || {};
+          const frontUrl = pickImg(k, ["aadhaarFrontUrl", "frontUrl", "docFrontUrl", "idFrontUrl", "imageUrl", "photoUrl"]);
+          const backUrl = pickImg(k, ["aadhaarBackUrl", "backUrl", "docBackUrl", "idBackUrl"]);
+          const docNum = k.aadhaarNumber || k.docNumber || k.idNumber || "";
+
           html += `
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p class="font-bold text-white">${k.name || "User"} (${k.uid || ""})</p>
-                  <p class="text-[11px] text-slate-400">DOB: ${k.dob || "-"} | Status: ${k.status || "Pending"}</p>
+                <div class="space-y-1">
+                  <p class="font-bold text-white">${esc(k.name || "User")} <span class="text-slate-400 font-normal">(${esc(k.uid || d.id)})</span></p>
+                  <p class="text-[11px] text-slate-400">
+                    DOB: ${esc(k.dob || "-")} | Doc: ${esc(k.docType || "ID")} (${esc(maskDocNum(docNum))}) | Status: ${esc(k.status || "Pending")}
+                  </p>
+                  <div class="flex flex-wrap gap-3 pt-1">
+                    ${frontUrl ? `<button type="button" onclick="openImgModal('KYC Front - ${esc(k.name || d.id)}', '${esc(frontUrl)}')" class="text-[11px] text-sky-400 underline">View Front Photo</button>` : `<span class="text-[11px] text-slate-500">No front photo</span>`}
+                    ${backUrl ? `<button type="button" onclick="openImgModal('KYC Back - ${esc(k.name || d.id)}', '${esc(backUrl)}')" class="text-[11px] text-sky-400 underline">View Back Photo</button>` : ""}
+                  </div>
                 </div>
                 <div class="flex gap-2">
-                  <button type="button" onclick="reviewKyc('${d.id}', '${k.uid}', '${k.name || ""}', 'Verified')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Verify</button>
-                  <button type="button" onclick="reviewKyc('${d.id}', '${k.uid}', '${k.name || ""}', 'Rejected')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">Reject</button>
+                  <button type="button" onclick="reviewKyc('${d.id}', '${esc(k.uid || "")}', '${esc(k.name || "")}', 'Verified')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Verify</button>
+                  <button type="button" onclick="reviewKyc('${d.id}', '${esc(k.uid || "")}', '${esc(k.name || "")}', 'Rejected')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">Reject</button>
                 </div>
               </div>
             </div>`;
@@ -253,17 +388,28 @@
         if (snap.empty) return (el.innerHTML = '<p class="text-slate-400">No battles.</p>');
         let html = "";
         snap.forEach((d) => {
-          const b = d.data();
+          const b = d.data() || {};
+          const creatorProof = pickImg(b, ["creatorWinScreenshot", "creatorProofUrl", "winnerScreenshot", "screenshotUrl", "proofUrl"]);
+          const oppProof = pickImg(b, ["opponentWinScreenshot", "opponentProofUrl"]);
+
           html += `
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div>
-                <p class="font-bold text-white">${b.name || "Creator"} vs ${b.opponentName || "Waiting"} — ₹${b.amount} (Win ₹${b.win})</p>
-                <p class="text-[11px] text-slate-400">Status: ${b.status} | Room: ${b.roomCode || "-"} | Results: ${b.creatorResult || "-"} / ${b.opponentResult || "-"}</p>
-              </div>
-              <div class="flex gap-2">
-                ${b.uid ? `<button type="button" onclick="payBattleWinner('${d.id}', '${b.uid}', ${Number(b.win || 0)})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Pay Creator</button>` : ""}
-                ${b.opponentUid ? `<button type="button" onclick="payBattleWinner('${d.id}', '${b.opponentUid}', ${Number(b.win || 0)})" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">Pay Opponent</button>` : ""}
-                <button type="button" onclick="deleteBattleAdmin('${d.id}')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">Delete</button>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="space-y-1">
+                  <p class="font-bold text-white">${esc(b.name || "Creator")} vs ${esc(b.opponentName || "Waiting")} — ₹${esc(b.amount ?? 0)} (Win ₹${esc(b.win ?? 0)})</p>
+                  <p class="text-[11px] text-slate-400">
+                    Status: ${esc(b.status || "Open")} | Room: ${esc(b.roomCode || "-")} | Results: ${esc(b.creatorResult || "-")} / ${esc(b.opponentResult || "-")}
+                  </p>
+                  <div class="flex flex-wrap gap-3 pt-1">
+                    ${creatorProof ? `<button type="button" onclick="openImgModal('Creator I Won Proof - ${esc(d.id)}', '${esc(creatorProof)}')" class="text-[11px] text-emerald-400 underline">View Creator "I Won" Screenshot</button>` : `<span class="text-[11px] text-slate-500">No creator proof</span>`}
+                    ${oppProof ? `<button type="button" onclick="openImgModal('Opponent I Won Proof - ${esc(d.id)}', '${esc(oppProof)}')" class="text-[11px] text-sky-400 underline">View Opponent "I Won" Screenshot</button>` : ""}
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${b.uid ? `<button type="button" onclick="payBattleWinner('${d.id}', '${esc(b.uid)}', ${Number(b.win || 0)})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Pay Creator</button>` : ""}
+                  ${b.opponentUid ? `<button type="button" onclick="payBattleWinner('${d.id}', '${esc(b.opponentUid)}', ${Number(b.win || 0)})" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">Pay Opponent</button>` : ""}
+                  <button type="button" onclick="deleteBattleAdmin('${d.id}')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">Delete</button>
+                </div>
               </div>
             </div>`;
         });
@@ -292,13 +438,13 @@
         return `
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
             <div>
-              <p class="font-bold text-white">${u.name || "Player"} <span class="text-slate-400 font-normal">(${u.phone || u.id})</span></p>
-              <p class="text-[11px] text-slate-400">Balance: ₹${bal} | Status: ${u.status || "active"}</p>
+              <p class="font-bold text-white">${esc(u.name || "Player")} <span class="text-slate-400 font-normal">(${esc(u.phone || u.id)})</span></p>
+              <p class="text-[11px] text-slate-400">Balance: ₹${bal} | KYC: ${esc(u.kycStatus || "Pending")} | Status: ${esc(u.status || "active")}</p>
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="adjustUserBalance('${u.id}', 50)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">+₹50</button>
               <button type="button" onclick="adjustUserBalance('${u.id}', -50)" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">-₹50</button>
-              <button type="button" onclick="toggleUserBlock('${u.id}', '${u.status || "active"}')" class="${isBlocked ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"} text-white px-3 py-1.5 rounded-lg font-bold">${isBlocked ? "Unblock" : "Block"}</button>
+              <button type="button" onclick="toggleUserBlock('${u.id}', '${esc(u.status || "active")}')" class="${isBlocked ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"} text-white px-3 py-1.5 rounded-lg font-bold">${isBlocked ? "Unblock" : "Block"}</button>
             </div>
           </div>`;
       }).join("");
@@ -342,15 +488,21 @@
       const amt = Number(String(rawAmt).replace(/[^\d.]/g, ""));
       if (!uid || !amt) return;
       await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
-      await updateDoc(doc(db, "transactions", txId), { status: "Approved", color: "text-emerald-600" });
+      await updateDoc(doc(db, "transactions", txId), { status: "Approved", color: "text-emerald-600", updatedAt: serverTimestamp() });
+    };
+
+    window.rejectAndRefundWithdraw = async (txId, uid, amt) => {
+      if (!uid || !amt) return;
+      await updateDoc(doc(db, "users", uid), { balance: increment(Number(amt)) });
+      await updateDoc(doc(db, "transactions", txId), { status: "Rejected & Refunded", updatedAt: serverTimestamp() });
     };
 
     window.markTxStatus = async (txId, status) => {
-      await updateDoc(doc(db, "transactions", txId), { status });
+      await updateDoc(doc(db, "transactions", txId), { status, updatedAt: serverTimestamp() });
     };
 
     window.reviewKyc = async (reqId, uid, name, status) => {
-      await updateDoc(doc(db, "kyc_requests", reqId), { status });
+      await updateDoc(doc(db, "kyc_requests", reqId), { status, updatedAt: serverTimestamp() });
       if (uid) {
         const patch = { kycStatus: status };
         if (name) patch.kycName = name;
@@ -361,7 +513,7 @@
     window.payBattleWinner = async (bid, winnerUid, winAmt) => {
       if (!winnerUid || !winAmt) return;
       await updateDoc(doc(db, "users", winnerUid), { balance: increment(winAmt) });
-      await updateDoc(doc(db, "battles", bid), { status: "completed", winnerUid });
+      await updateDoc(doc(db, "battles", bid), { status: "completed", winnerUid, updatedAt: serverTimestamp() });
       alert("Winner credited ₹" + winAmt);
     };
 
@@ -372,7 +524,8 @@
 
     window.switchTab = (tab) => {
       const map = {
-        transactions: ["sectionTransactions", "tabTxBtn"],
+        deposits: ["sectionDeposits", "tabDepositsBtn"],
+        withdrawals: ["sectionWithdrawals", "tabWithdrawalsBtn"],
         kyc: ["sectionKyc", "tabKycBtn"],
         battles: ["sectionBattles", "tabBattlesBtn"],
         users: ["sectionUsers", "tabUsersBtn"],
