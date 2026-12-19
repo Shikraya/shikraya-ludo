@@ -20,7 +20,7 @@
 </head>
 <body id="appBody" class="bg-gray-50 text-gray-900 min-h-screen transition-colors duration-200">
 
-  <!-- MOBILE OTP LOGIN MODAL -->
+  <!-- MOBILE + PASSWORD AUTH MODAL -->
   <div id="authScreen" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white text-gray-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 relative">
       <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-xl font-bold">✕</button>
@@ -28,43 +28,37 @@
       <div class="text-center space-y-2">
         <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 mx-auto rounded-full border-4 border-yellow-400 shadow object-cover" />
         <h1 class="text-xl font-black tracking-tight">Shikraya Ludo Players</h1>
-        <p class="text-xs text-gray-500">Login with your mobile number &amp; get ₹10 bonus!</p>
+        <p class="text-xs text-gray-500">Login or create account with mobile &amp; password (₹10 bonus!)</p>
       </div>
 
-      <!-- Step 1: Phone Number -->
-      <div id="phoneStep" class="space-y-3 text-xs">
+      <!-- Mode Switch -->
+      <div class="grid grid-cols-2 bg-gray-100 p-1 rounded-xl text-xs font-extrabold">
+        <button type="button" id="tabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-lg bg-white text-gray-900 shadow">Login</button>
+        <button type="button" id="tabSignup" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-gray-500">Create Account</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
         <div>
           <label class="font-bold text-gray-700 block mb-1">Mobile Number</label>
           <div class="flex border border-gray-300 rounded-xl overflow-hidden focus-within:border-blue-500">
             <span class="bg-gray-100 px-3 py-2.5 text-sm font-bold text-gray-700 border-r border-gray-300">+91</span>
-            <input id="loginPhone" type="tel" maxlength="10" placeholder="Enter 10-digit mobile number" onkeydown="if(event.key==='Enter') sendOtp()" class="flex-1 px-3 py-2.5 text-sm font-semibold outline-none" />
+            <input id="loginPhone" type="tel" maxlength="10" placeholder="Enter 10-digit mobile number" onkeydown="if(event.key==='Enter') submitAuth()" class="flex-1 px-3 py-2.5 text-sm font-semibold outline-none" />
           </div>
         </div>
-        <button type="button" id="sendOtpBtn" onclick="sendOtp()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
-          Send OTP
-        </button>
-      </div>
 
-      <!-- Step 2: Verify OTP -->
-      <div id="otpStep" class="hidden space-y-3 text-xs">
-        <p class="text-center text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 font-semibold">
-          OTP sent to: <b id="otpPhoneDisplay">+91</b>
-        </p>
         <div>
-          <label class="font-bold text-gray-700 block mb-1">Enter 6-Digit OTP</label>
-          <input id="loginOtp" type="tel" maxlength="6" placeholder="------" onkeydown="if(event.key==='Enter') verifyOtp()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-center text-lg font-black tracking-[0.4em] outline-none focus:border-blue-500" />
+          <label class="font-bold text-gray-700 block mb-1">Password</label>
+          <input id="loginPassword" type="password" placeholder="Min 6 characters" onkeydown="if(event.key==='Enter') submitAuth()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-blue-500" />
         </div>
-        <button type="button" id="verifyOtpBtn" onclick="verifyOtp()" class="w-full bg-zinc-900 hover:bg-emerald-600 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
-          Verify &amp; Login
+
+        <div id="confirmPassWrap" class="hidden">
+          <label class="font-bold text-gray-700 block mb-1">Confirm Password</label>
+          <input id="loginConfirmPassword" type="password" placeholder="Re-enter password" onkeydown="if(event.key==='Enter') submitAuth()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-blue-500" />
+        </div>
+
+        <button type="button" id="authSubmitBtn" onclick="submitAuth()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
+          Login
         </button>
-        <div class="flex items-center justify-between text-xs">
-          <button type="button" onclick="resetPhoneStep()" class="text-gray-500 hover:text-gray-800 font-semibold underline">
-            ← Change Number
-          </button>
-          <button type="button" id="resendOtpBtn" onclick="sendOtp()" class="text-blue-600 hover:text-blue-800 font-bold underline">
-            Resend OTP
-          </button>
-        </div>
       </div>
 
       <p id="authError" class="hidden text-xs text-red-600 font-semibold text-center bg-red-50 border border-red-200 rounded-lg p-2"></p>
@@ -465,7 +459,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE + OTP APPS SCRIPT PROXY INTEGRATION -->
+  <!-- FIREBASE + MOBILE/PASSWORD AUTH INTEGRATION -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -484,13 +478,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const OTP_PROXY_URL = "https://script.google.com/macros/s/AKfycbxdQFXaIkdUrpF33o5JC9xzCLqibWoN1lVbs2w0VDqJ2tnF-bk0IUEK0Eyf-RqdFp4n/exec";
-    const EMAIL_OTP_URL = "https://script.google.com/macros/s/AKfycbx8Ui2FMK9NNaXm0nIH0lPOuScIwheoUavSzbxpTgk1rW3FY1S5dMprB6yqSbMmcLRr/exec";
-
-    let pendingPhone = "";
-    let pendingRawPhone = "";
-    let otpChallengeId = "";
-
+    let authMode = "login";
     let currentUid = null;
     let latestBattles = {};
     let activeTableBid = null;
@@ -518,100 +506,95 @@
       document.getElementById("walletBalance").innerText = window.balance.toFixed(2);
     }
 
-    // SEND OTP VIA APPS SCRIPT
-    window.sendOtp = async () => {
+    async function hashPassword(password) {
+      const enc = new TextEncoder().encode(password);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    window.switchAuthMode = (mode) => {
+      authMode = mode;
       hideAuthError();
-      const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
-      if (!/^[6-9]\d{9}$/.test(rawPhone)) {
-        return showAuthError("सही 10 अंकों का मोबाइल नंबर डालें।");
-      }
+      const tabLogin = document.getElementById("tabLogin");
+      const tabSignup = document.getElementById("tabSignup");
+      const confirmWrap = document.getElementById("confirmPassWrap");
+      const submitBtn = document.getElementById("authSubmitBtn");
 
-      pendingRawPhone = rawPhone;
-      pendingPhone = "+91" + rawPhone;
-
-      const btn = document.getElementById("sendOtpBtn");
-      const resendBtn = document.getElementById("resendOtpBtn");
-      btn.disabled = true;
-      if (resendBtn) resendBtn.disabled = true;
-      btn.innerText = "Sending OTP...";
-
-      try {
-        const res = await fetch(OTP_PROXY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "send_otp", phone: rawPhone })
-        });
-
-        const rawText = await res.text();
-        let data = {};
-        try { data = JSON.parse(rawText); } catch (_) {}
-
-        if (!res.ok || data.ok === false || data.status === false) {
-          throw new Error(data.error || data.message || `OTP proxy error (${res.status})`);
-        }
-
-        otpChallengeId = data.requestId || data.txId || data.request_id || data.sessionId || "";
-        const reqInfo = otpChallengeId ? ` (Ref: ${otpChallengeId})` : "";
-        document.getElementById("otpPhoneDisplay").innerText = pendingPhone + reqInfo;
-        document.getElementById("phoneStep").classList.add("hidden");
-        document.getElementById("otpStep").classList.remove("hidden");
-        document.getElementById("loginOtp").focus();
-      } catch (err) {
-        showAuthError("OTP failed: " + (err.message || "Network error"));
-      } finally {
-        btn.disabled = false;
-        if (resendBtn) resendBtn.disabled = false;
-        btn.innerText = "Send OTP";
+      if (mode === "signup") {
+        tabSignup.className = "py-2 rounded-lg bg-white text-gray-900 shadow";
+        tabLogin.className = "py-2 rounded-lg text-gray-500";
+        confirmWrap.classList.remove("hidden");
+        submitBtn.innerText = "Create Account";
+      } else {
+        tabLogin.className = "py-2 rounded-lg bg-white text-gray-900 shadow";
+        tabSignup.className = "py-2 rounded-lg text-gray-500";
+        confirmWrap.classList.add("hidden");
+        submitBtn.innerText = "Login";
       }
     };
 
-    // VERIFY OTP VIA APPS SCRIPT
-    window.verifyOtp = async () => {
+    window.submitAuth = async () => {
       hideAuthError();
-      const code = document.getElementById("loginOtp").value.trim().replace(/\D/g, "");
-      if (!/^\d{4,6}$/.test(code)) return showAuthError("सही OTP डालें।");
-      if (!pendingRawPhone) return showAuthError("पहले Send OTP दबाएं।");
+      const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
+      const password = document.getElementById("loginPassword").value;
+      const confirmPass = document.getElementById("loginConfirmPassword").value;
 
-      const btn = document.getElementById("verifyOtpBtn");
+      if (!/^[6-9]\d{9}$/.test(rawPhone)) {
+        return showAuthError("सही 10 अंकों का मोबाइल नंबर डालें।");
+      }
+      if (!password || password.length < 6) {
+        return showAuthError("Password कम से कम 6 characters का होना चाहिए।");
+      }
+      if (authMode === "signup" && password !== confirmPass) {
+        return showAuthError("Password और Confirm Password match नहीं कर रहे।");
+      }
+
+      const btn = document.getElementById("authSubmitBtn");
       btn.disabled = true;
-      btn.innerText = "Verifying...";
+      btn.innerText = authMode === "signup" ? "Creating..." : "Logging in...";
 
       try {
-        const res = await fetch(OTP_PROXY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "verify_otp", phone: pendingRawPhone, otp: code, txId: otpChallengeId })
-        });
-
-        const rawText = await res.text();
-        let data = {};
-        try { data = JSON.parse(rawText); } catch (_) {}
-
-        if (!res.ok || data.ok === false || data.verified === false) {
-          throw new Error(data.error || data.message || "Invalid or expired OTP.");
-        }
-
-        localStorage.setItem("shikraya_phone", pendingPhone);
         if (!auth.currentUser) {
           await signInAnonymously(auth);
         }
 
+        const userPhone = "+91" + rawPhone;
+        const userRef = doc(db, "users", rawPhone);
+        const snap = await getDoc(userRef);
+        const passHash = await hashPassword(password);
+
+        if (authMode === "signup") {
+          if (snap.exists() && snap.data().passwordHash) {
+            throw new Error("Yeh mobile number already registered hai. Login karein.");
+          }
+          await setDoc(userRef, {
+            username: "Player_" + rawPhone.slice(-4),
+            phone: userPhone,
+            passwordHash: passHash,
+            balance: snap.exists() ? Number(snap.data().balance ?? 10) : 10,
+            kycStatus: snap.exists() ? (snap.data().kycStatus || "Pending") : "Pending",
+            createdAt: serverTimestamp()
+          }, { merge: true });
+        } else {
+          if (!snap.exists() || !snap.data().passwordHash) {
+            throw new Error("Account nahi mila. Pehle Create Account par click karke password banayein.");
+          }
+          if (snap.data().passwordHash !== passHash) {
+            throw new Error("Galat password hai.");
+          }
+        }
+
+        localStorage.setItem("shikraya_phone", userPhone);
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("loginConfirmPassword").value = "";
         document.getElementById("authScreen").classList.add("hidden");
-        await bootUserSession(pendingPhone);
+        await bootUserSession(userPhone);
       } catch (err) {
-        showAuthError("Verify failed: " + (err.message || err.code));
+        showAuthError(err.message || "Auth failed.");
       } finally {
         btn.disabled = false;
-        btn.innerText = "Verify & Login";
+        btn.innerText = authMode === "signup" ? "Create Account" : "Login";
       }
-    };
-
-    window.resetPhoneStep = () => {
-      hideAuthError();
-      otpChallengeId = "";
-      document.getElementById("otpStep").classList.add("hidden");
-      document.getElementById("phoneStep").classList.remove("hidden");
-      document.getElementById("loginOtp").value = "";
     };
 
     window.logoutUser = async () => {
