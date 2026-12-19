@@ -157,7 +157,7 @@
   <div id="proofModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-        <h3 id="proofTitle" class="font-bold text-sm">Match Proof</h3>
+        <h3 id="proofTitle" class="font-bold text-sm">Proof</h3>
         <button type="button" onclick="closeProofModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
       </div>
       <div id="proofBody" class="grid sm:grid-cols-2 gap-3 text-xs"></div>
@@ -195,6 +195,19 @@
 
     const norm10 = (v) => String(v || "").replace(/\D/g, "").slice(-10);
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const tsMs = (v) => (v && typeof v.toMillis === "function" ? v.toMillis() : (v?.seconds ? v.seconds * 1000 : 0));
+
+    async function safeLoadOrdered(colName) {
+      try {
+        const snap = await getDocs(query(collection(db, colName), orderBy("createdAt", "desc")));
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (_) {
+        const snap = await getDocs(collection(db, colName));
+        return snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+      }
+    }
 
     async function writeAudit(action, target, detail = "") {
       try {
@@ -427,33 +440,94 @@
       await refreshAll();
     };
 
+    // KYC REVIEW (FIXED: proof modal + safe fallback + approve/reject with optional reason)
     function renderKyc() {
       const sec = document.getElementById("tab-kyc");
-      document.getElementById("kpiKyc").innerText = allKyc.filter((k) => String(k.status || "").toLowerCase() === "pending").length;
-      sec.innerHTML = allKyc.length ? allKyc.map((k) => `
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="font-bold">${esc(k.name)} (${esc(k.uid)}) • <span class="text-amber-300">${esc(k.status)}</span></p>
-              <p class="text-slate-400">DOB: ${esc(k.dob)} • Doc: ${esc(k.docNumber || k.aadhaar || "-")}</p>
+      const pendingCount = allKyc.filter((k) => {
+        const s = String(k.status || "pending").toLowerCase();
+        return s === "pending" || s === "under review";
+      }).length;
+      document.getElementById("kpiKyc").innerText = pendingCount;
+
+      sec.innerHTML = allKyc.length ? allKyc.map((k) => {
+        const frontImg = k.aadhaarFrontUrl || k.frontImage || k.frontUrl || "";
+        const backImg = k.aadhaarBackUrl || k.backImage || k.backUrl || "";
+        const uid = norm10(k.uid || k.phone || k.id);
+        const statusLower = String(k.status || "Pending").toLowerCase();
+        const badgeClass = statusLower === "verified" || statusLower === "approved"
+          ? "bg-emerald-900 text-emerald-200"
+          : statusLower === "rejected"
+            ? "bg-rose-900 text-rose-200"
+            : "bg-amber-900 text-amber-200";
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-bold text-sm">${esc(k.name || "Player")} <span class="font-mono text-slate-400">(${esc(uid || "-")})</span></p>
+                <p class="text-slate-400">DOB: ${esc(k.dob || "-")} • Doc: ${esc(k.docType || "ID")} • Status: <span class="px-2 py-0.5 rounded font-bold ${badgeClass}">${esc(k.status || "Pending")}</span></p>
+                ${k.rejectReason ? `<p class="text-rose-400 mt-1">Reason: ${esc(k.rejectReason)}</p>` : ""}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="openKycProof('${esc(k.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold">View Proof</button>
+                <button type="button" onclick="setKyc('${esc(k.id)}', '${esc(uid)}', 'Verified')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold">Approve</button>
+                <button type="button" onclick="rejectKycWithReason('${esc(k.id)}', '${esc(uid)}')" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 font-bold">Reject</button>
+              </div>
             </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="setKyc('${esc(k.id)}', '${esc(k.uid)}', 'Verified')" class="px-3 py-1.5 rounded-lg bg-emerald-600 font-bold">Verify</button>
-              <button type="button" onclick="setKyc('${esc(k.id)}', '${esc(k.uid)}', 'Rejected')" class="px-3 py-1.5 rounded-lg bg-rose-700 font-bold">Reject</button>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-950 rounded-lg border border-slate-800 p-2">
+                <p class="text-[11px] text-slate-400 mb-1 font-bold">Front Proof</p>
+                ${frontImg ? `<img src="${esc(frontImg)}" alt="Front Proof" class="h-36 w-full object-contain rounded cursor-pointer" onclick="openKycProof('${esc(k.id)}')" />` : `<p class="text-slate-500 py-10 text-center">No front image</p>`}
+              </div>
+              <div class="bg-slate-950 rounded-lg border border-slate-800 p-2">
+                <p class="text-[11px] text-slate-400 mb-1 font-bold">Back Proof</p>
+                ${backImg ? `<img src="${esc(backImg)}" alt="Back Proof" class="h-36 w-full object-contain rounded cursor-pointer" onclick="openKycProof('${esc(k.id)}')" />` : `<p class="text-slate-500 py-10 text-center">No back image</p>`}
+              </div>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            ${(k.aadhaarFrontUrl || k.frontImage) ? `<img src="${esc(k.aadhaarFrontUrl || k.frontImage)}" class="h-36 w-full object-contain bg-slate-950 rounded border border-slate-800" />` : ""}
-            ${(k.aadhaarBackUrl || k.backImage) ? `<img src="${esc(k.aadhaarBackUrl || k.backImage)}" class="h-36 w-full object-contain bg-slate-950 rounded border border-slate-800" />` : ""}
-          </div>
-        </div>
-      `).join("") : `<p class="text-xs text-slate-400 p-4">No KYC requests.</p>`;
+        `;
+      }).join("") : `<p class="text-xs text-slate-400 p-4">No KYC requests.</p>`;
     }
 
-    window.setKyc = async (kycId, uid, status) => {
-      await updateDoc(doc(db, "kyc_requests", kycId), { status });
-      await updateDoc(doc(db, "users", uid), { kycStatus: status });
-      await writeAudit("KYC_" + status.toUpperCase(), uid);
+    window.openKycProof = (kycId) => {
+      const k = allKyc.find((x) => x.id === kycId);
+      if (!k) return;
+      const frontImg = k.aadhaarFrontUrl || k.frontImage || k.frontUrl || "";
+      const backImg = k.aadhaarBackUrl || k.backImage || k.backUrl || "";
+      document.getElementById("proofTitle").innerText = `KYC Proof — ${k.name || k.uid || kycId}`;
+      document.getElementById("proofBody").innerHTML = `
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+          <p class="font-bold">Front Side</p>
+          ${frontImg ? `<img src="${esc(frontImg)}" class="w-full max-h-80 object-contain rounded" />` : `<p class="text-slate-500">No front proof uploaded</p>`}
+        </div>
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+          <p class="font-bold">Back Side</p>
+          ${backImg ? `<img src="${esc(backImg)}" class="w-full max-h-80 object-contain rounded" />` : `<p class="text-slate-500">No back proof uploaded</p>`}
+        </div>
+      `;
+      document.getElementById("proofModal").classList.remove("hidden");
+    };
+
+    window.rejectKycWithReason = async (kycId, uid) => {
+      const reason = prompt("Rejection reason (optional, e.g. Blur photo / Name mismatch):") ?? "";
+      await window.setKyc(kycId, uid, "Rejected", reason.trim());
+    };
+
+    window.setKyc = async (kycId, uid, status, rejectReason = "") => {
+      await updateDoc(doc(db, "kyc_requests", kycId), {
+        status,
+        rejectReason,
+        reviewedAt: serverTimestamp()
+      });
+      if (uid) {
+        const userPatch = { kycStatus: status };
+        if (status === "Verified") {
+          const reqDoc = allKyc.find((x) => x.id === kycId);
+          if (reqDoc?.name) userPatch.kycName = reqDoc.name;
+        }
+        try { await updateDoc(doc(db, "users", uid), userPatch); } catch (_) {}
+      }
+      await writeAudit("KYC_" + status.toUpperCase(), uid || kycId, rejectReason);
       await refreshAll();
     };
 
@@ -555,20 +629,20 @@
     };
 
     window.refreshAll = async () => {
-      const [uSnap, lSnap, tSnap, kSnap, bSnap, logSnap] = await Promise.all([
+      const [uSnap, lSnap, tSnap, kList, bList, logList] = await Promise.all([
         getDocs(collection(db, "users")),
         getDocs(collection(db, "phone_locks")),
-        getDocs(query(collection(db, "transactions"), orderBy("createdAt", "desc"))),
-        getDocs(query(collection(db, "kyc_requests"), orderBy("createdAt", "desc"))),
-        getDocs(query(collection(db, "battles"), orderBy("createdAt", "desc"))),
-        getDocs(query(collection(db, "admin_logs"), orderBy("createdAt", "desc")))
+        safeLoadOrdered("transactions"),
+        safeLoadOrdered("kyc_requests"),
+        safeLoadOrdered("battles"),
+        safeLoadOrdered("admin_logs")
       ]);
       allUsers = uSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       allLocks = lSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      allTx = tSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      allKyc = kSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      allBattles = bSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      allLogs = logSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      allTx = tSnap;
+      allKyc = kList;
+      allBattles = bList;
+      allLogs = logList;
 
       document.getElementById("kpiUsers").innerText = allUsers.length;
       computeDupes(allUsers);
