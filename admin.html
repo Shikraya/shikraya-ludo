@@ -52,7 +52,7 @@
         <button type="button" onclick="switchTab('kyc')" id="tabKycBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">KYC Requests</button>
         <button type="button" onclick="switchTab('battles')" id="tabBattlesBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Battles &amp; Proofs</button>
         <button type="button" onclick="switchTab('referral')" id="tabReferralBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Refer &amp; Earn</button>
-        <button type="button" onclick="switchTab('users')" id="tabUsersBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Users</button>
+        <button type="button" onclick="switchTab('users')" id="tabUsersBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Users &amp; 1-ID Lock</button>
         <button type="button" onclick="switchTab('admins')" id="tabAdminsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Add Admin</button>
         <button type="button" onclick="adminLogout()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Logout</button>
       </div>
@@ -62,20 +62,26 @@
     <section id="sectionDeposits" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="font-extrabold text-sm text-amber-300">Deposit Requests (UTR Verification)</h3>
-        <input id="depositSearchInput" type="search" oninput="renderDeposits()" placeholder="Search UTR, UID, ya status..." class="w-full sm:w-64 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500" />
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs text-slate-300 flex items-center gap-1.5">
+            <input id="showAllTxToggle" type="checkbox" onchange="renderDeposits()" class="accent-emerald-500" />
+            Include Battle Wins
+          </label>
+          <input id="depositSearchInput" type="search" oninput="renderDeposits()" placeholder="Search UTR, UID, ya status..." class="w-full sm:w-64 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500" />
+        </div>
       </div>
       <div id="depositsAdminList" class="space-y-2 text-xs">Loading...</div>
     </section>
 
     <!-- WITHDRAWALS SECTION -->
     <section id="sectionWithdrawals" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <h3 class="font-extrabold text-sm text-orange-300">Withdrawal Requests</h3>
+      <h3 class="font-extrabold text-sm text-orange-300">Withdrawal Requests (Amount &amp; UPI ID)</h3>
       <div id="withdrawalsAdminList" class="space-y-2 text-xs">Loading...</div>
     </section>
 
     <!-- KYC SECTION -->
     <section id="sectionKyc" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <h3 class="font-extrabold text-sm text-sky-300">KYC Requests (ID / Front &amp; Back Proof)</h3>
+      <h3 class="font-extrabold text-sm text-sky-300">KYC Requests (Aadhaar / ID Proof)</h3>
       <div id="kycAdminList" class="space-y-2 text-xs">Loading...</div>
     </section>
 
@@ -129,12 +135,23 @@
       </div>
     </section>
 
-    <!-- USERS SECTION -->
-    <section id="sectionUsers" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <!-- USERS & 1-NUMBER-1-ID LOCK SECTION -->
+    <section id="sectionUsers" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="font-extrabold text-sm text-violet-300">Users Management</h3>
+        <div>
+          <h3 class="font-extrabold text-sm text-violet-300">Users Management &amp; 1-Mobile-1-ID Lock</h3>
+          <p class="text-[11px] text-slate-400">Har mobile number sirf 1 account se lock rahega (duplicate account detect/block option).</p>
+        </div>
         <input id="userSearchInput" type="search" oninput="renderUsersAdmin()" placeholder="Search name, phone, ya UID..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500" />
       </div>
+
+      <form onsubmit="lockPhoneToUser(event)" class="flex flex-wrap gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs">
+        <input id="lockPhoneInput" type="tel" maxlength="10" placeholder="10-digit mobile" required class="w-44 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+        <input id="lockUidInput" type="text" placeholder="Owner User UID" required class="flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+        <button type="submit" class="bg-violet-600 hover:bg-violet-500 text-white px-4 py-2 rounded-lg font-extrabold">Lock 1-ID</button>
+      </form>
+      <p id="lockPhoneMsg" class="text-xs text-emerald-400 font-bold"></p>
+
       <div id="usersAdminList" class="space-y-2 text-xs">Loading...</div>
     </section>
 
@@ -200,6 +217,7 @@
     let adminListenersAttached = false;
     let cachedTx = [];
     let cachedUsers = [];
+    let phoneLockMap = {};
     let referralConfig = { referrerBonus: 20, refereeBonus: 10, minDeposit: 100, enabled: true };
 
     function esc(v) {
@@ -208,6 +226,10 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function normalizePhone(raw) {
+      return String(raw || "").replace(/\D/g, "").slice(-10);
     }
 
     function pickImg(obj, keys) {
@@ -254,7 +276,7 @@
 
     window.adminLogin = async () => {
       hideErr();
-      const rawPhone = document.getElementById("adminPhone").value.trim().replace(/\D/g, "");
+      const rawPhone = normalizePhone(document.getElementById("adminPhone").value);
       const password = document.getElementById("adminPassword").value;
 
       if (!/^[6-9]\d{9}$/.test(rawPhone)) return showErr("Sahi 10-digit mobile number daalein.");
@@ -308,19 +330,26 @@
       return type.includes("withdraw") || amtStr.startsWith("-");
     }
 
+    function isBattleRewardTx(t) {
+      const type = String(t.type || "").toLowerCase();
+      return type.includes("battle") || type.includes("win") || type.includes("prize");
+    }
+
     window.renderDeposits = () => {
       const el = document.getElementById("depositsAdminList");
       const q = (document.getElementById("depositSearchInput")?.value || "").trim().toLowerCase();
+      const includeBattles = Boolean(document.getElementById("showAllTxToggle")?.checked);
 
       const deposits = cachedTx
         .filter((t) => !isWithdrawTx(t))
+        .filter((t) => includeBattles || !isBattleRewardTx(t))
         .filter((t) => {
           const utr = t.utr || t.utrNumber || t.txnId || t.reference || "";
           return `${t.type || ""} ${t.uid || ""} ${utr} ${t.status || ""}`.toLowerCase().includes(q);
         });
 
       if (!deposits.length) {
-        el.innerHTML = '<p class="text-slate-400">No deposit requests.</p>';
+        el.innerHTML = '<p class="text-slate-400">No deposit UTR requests. (Battle wins hide hain; upar checkbox se dekh sakte hain.)</p>';
         return;
       }
 
@@ -369,7 +398,7 @@
               <p class="font-bold text-white">${esc(t.type || "Withdraw")} <span class="text-slate-400 font-normal">(${esc(t.uid || t.id)})</span></p>
               <p class="text-[11px] text-slate-300">
                 Amount: <span class="text-orange-300 font-bold">₹${amtNum}</span> |
-                UPI / Bank: <span class="font-mono text-sky-300">${esc(dest)}</span> |
+                UPI ID: <span class="font-mono text-sky-300 font-bold">${esc(dest)}</span> |
                 Status: <span class="font-semibold">${esc(t.status || "Pending")}</span>
               </p>
             </div>
@@ -417,6 +446,14 @@
 
       if (adminListenersAttached) return;
       adminListenersAttached = true;
+
+      onSnapshot(collection(db, "phone_locks"), (snap) => {
+        phoneLockMap = {};
+        snap.forEach((d) => {
+          phoneLockMap[normalizePhone(d.id)] = d.data() || {};
+        });
+        renderUsersAdmin();
+      });
 
       onSnapshot(doc(db, "settings", "referral"), (snap) => {
         if (!snap.exists()) {
@@ -486,11 +523,11 @@
                 <div class="space-y-1">
                   <p class="font-bold text-white">${esc(k.name || "User")} <span class="text-slate-400 font-normal">(${esc(k.uid || d.id)})</span></p>
                   <p class="text-[11px] text-slate-400">
-                    DOB: ${esc(k.dob || "-")} | Doc: ${esc(k.docType || "ID")} (${esc(maskDocNum(docNum))}) | Status: ${esc(k.status || "Pending")}
+                    DOB: ${esc(k.dob || "-")} | Doc: ${esc(k.docType || "Aadhaar")} (${esc(maskDocNum(docNum))}) | Status: ${esc(k.status || "Pending")}
                   </p>
                   <div class="flex flex-wrap gap-3 pt-1">
-                    ${frontUrl ? `<button type="button" onclick="openImgModal('KYC Front - ${esc(k.name || d.id)}', '${esc(frontUrl)}')" class="text-[11px] text-sky-400 underline">View Front Photo</button>` : `<span class="text-[11px] text-slate-500">No front photo</span>`}
-                    ${backUrl ? `<button type="button" onclick="openImgModal('KYC Back - ${esc(k.name || d.id)}', '${esc(backUrl)}')" class="text-[11px] text-sky-400 underline">View Back Photo</button>` : ""}
+                    ${frontUrl ? `<button type="button" onclick="openImgModal('KYC Front - ${esc(k.name || d.id)}', '${esc(frontUrl)}')" class="text-[11px] text-sky-400 underline">View Aadhaar Front</button>` : `<span class="text-[11px] text-slate-500">No front photo</span>`}
+                    ${backUrl ? `<button type="button" onclick="openImgModal('KYC Back - ${esc(k.name || d.id)}', '${esc(backUrl)}')" class="text-[11px] text-sky-400 underline">View Aadhaar Back</button>` : ""}
                   </div>
                 </div>
                 <div class="flex gap-2">
@@ -543,6 +580,24 @@
       });
     }
 
+    window.lockPhoneToUser = async (e) => {
+      e.preventDefault();
+      const phone = normalizePhone(document.getElementById("lockPhoneInput").value);
+      const uid = document.getElementById("lockUidInput").value.trim();
+      const msg = document.getElementById("lockPhoneMsg");
+      if (!/^[6-9]\d{9}$/.test(phone) || !uid) {
+        msg.innerText = "Sahi 10-digit mobile aur UID daalein.";
+        return;
+      }
+      await setDoc(doc(db, "phone_locks", phone), {
+        phone: "+91" + phone,
+        ownerUid: uid,
+        lockedAt: serverTimestamp()
+      });
+      msg.innerText = `Mobile ${phone} locked to UID ${uid}.`;
+      e.target.reset();
+    };
+
     window.saveReferralSettings = async (e) => {
       e.preventDefault();
       const referrerBonus = Number(document.getElementById("refReferrerBonus").value || 0);
@@ -591,7 +646,15 @@
 
     window.renderUsersAdmin = () => {
       const el = document.getElementById("usersAdminList");
+      if (!el) return;
       const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+
+      const phoneCounts = {};
+      cachedUsers.forEach((u) => {
+        const p = normalizePhone(u.phone || u.id);
+        if (p) phoneCounts[p] = (phoneCounts[p] || 0) + 1;
+      });
+
       const list = cachedUsers.filter((u) =>
         `${u.name || ""} ${u.phone || ""} ${u.id}`.toLowerCase().includes(q)
       );
@@ -602,13 +665,22 @@
       el.innerHTML = list.map((u) => {
         const bal = Number(u.balance ?? u.wallet ?? 0);
         const isBlocked = u.status === "blocked";
+        const p = normalizePhone(u.phone || u.id);
+        const lockInfo = p ? phoneLockMap[p] : null;
+        const isDup = p && phoneCounts[p] > 1;
+        const isLockedToOther = lockInfo && lockInfo.ownerUid && lockInfo.ownerUid !== u.id;
+
         return `
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border ${isDup || isLockedToOther ? "border-amber-600" : "border-slate-800"} rounded-xl p-3">
             <div>
-              <p class="font-bold text-white">${esc(u.name || "Player")} <span class="text-slate-400 font-normal">(${esc(u.phone || u.id)})</span></p>
-              <p class="text-[11px] text-slate-400">Balance: ₹${bal} | KYC: ${esc(u.kycStatus || "Pending")} | Ref Code: ${esc(u.referralCode || "-")} | Status: ${esc(u.status || "active")}</p>
+              <p class="font-bold text-white">
+                ${esc(u.name || "Player")} <span class="text-slate-400 font-normal">(${esc(u.phone || u.id)})</span>
+                ${isDup ? `<span class="ml-2 px-2 py-0.5 rounded bg-amber-950 text-amber-300 text-[10px]">DUPLICATE NO</span>` : ""}
+                ${lockInfo ? `<span class="ml-2 px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px]">LOCKED</span>` : ""}
+              </p>
+              <p class="text-[11px] text-slate-400">Balance: ₹${bal} | KYC: ${esc(u.kycStatus || "Pending")} | Ref: ${esc(u.referralCode || "-")} | Status: ${esc(u.status || "active")}</p>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <button type="button" onclick="adjustUserBalance('${u.id}', 50)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">+₹50</button>
               <button type="button" onclick="adjustUserBalance('${u.id}', -50)" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">-₹50</button>
               <button type="button" onclick="toggleUserBlock('${u.id}', '${esc(u.status || "active")}')" class="${isBlocked ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"} text-white px-3 py-1.5 rounded-lg font-bold">${isBlocked ? "Unblock" : "Block"}</button>
@@ -628,7 +700,7 @@
 
     window.createAdminAccount = async (e) => {
       e.preventDefault();
-      const phone = document.getElementById("newAdminPhone").value.trim().replace(/\D/g, "");
+      const phone = normalizePhone(document.getElementById("newAdminPhone").value);
       const pass = document.getElementById("newAdminPassword").value;
       const role = document.getElementById("newAdminRole").value;
       const msg = document.getElementById("newAdminMsg");
