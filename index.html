@@ -8,7 +8,6 @@
   <link rel="apple-touch-icon" href="Shikraya Ludo Players Emblem.png" />
   <title>Shikraya Ludo Players</title>
 
-  <!-- WhatsApp / Telegram / Social Share Preview Card -->
   <meta name="description" content="Play Ludo Classic & Quick online, compete 1v1, and win real cash with instant payouts!" />
   <meta property="og:title" content="Shikraya Ludo Players — Play & Win Real Cash" />
   <meta property="og:description" content="Join 1v1 Ludo battles, get ₹10 signup bonus, and enjoy 24x7 Telegram support." />
@@ -58,9 +57,14 @@
         <button type="button" id="verifyOtpBtn" onclick="verifyOtp()" class="w-full bg-zinc-900 hover:bg-emerald-600 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
           Verify &amp; Login
         </button>
-        <button type="button" onclick="resetPhoneStep()" class="w-full text-xs text-gray-500 hover:text-gray-800 font-semibold underline">
-          ← Change Mobile Number
-        </button>
+        <div class="flex items-center justify-between text-xs">
+          <button type="button" onclick="resetPhoneStep()" class="text-gray-500 hover:text-gray-800 font-semibold underline">
+            ← Change Number
+          </button>
+          <button type="button" id="resendOtpBtn" onclick="sendOtp()" class="text-blue-600 hover:text-blue-800 font-bold underline">
+            Resend OTP
+          </button>
+        </div>
       </div>
 
       <p id="authError" class="hidden text-xs text-red-600 font-semibold text-center bg-red-50 border border-red-200 rounded-lg p-2"></p>
@@ -94,7 +98,6 @@
   </div>
 
   <div class="flex min-h-screen w-full relative">
-    
     <!-- SIDEBAR DRAWER MENU -->
     <div id="sidebarOverlay" onclick="closeMenu()" class="hidden fixed inset-0 bg-black/50 z-40"></div>
     <aside id="sidebarDrawer" class="fixed top-0 left-0 h-full w-72 bg-white text-gray-900 shadow-2xl z-50 transform -translate-x-full transition-transform duration-200 flex flex-col justify-between overflow-y-auto">
@@ -110,56 +113,29 @@
         </div>
 
         <nav class="py-2 text-[15px] font-medium text-gray-800 divide-y divide-gray-100">
-          <button type="button" onclick="menuGo('home')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🎲</span> Play</span><span class="text-gray-400">›</span>
-          </button>
-          <button type="button" onclick="menuGo('wallet')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>👛</span> Wallet</span><span class="text-gray-400">›</span>
-          </button>
-          <button type="button" onclick="menuGo('history')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🕒</span> History</span><span class="text-gray-400">›</span>
-          </button>
-          <button type="button" onclick="menuGo('profile')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>👤</span> Profile &amp; KYC</span><span class="text-gray-400">›</span>
-          </button>
-          <button type="button" onclick="menuGo('refer')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🎁</span> Refer &amp; Earn</span><span class="text-gray-400">›</span>
-          </button>
-          <button type="button" onclick="installApp()" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-emerald-50 text-emerald-700 font-bold">
-            <span class="flex items-center gap-3.5"><span>📲</span> Add to Home Screen</span><span class="text-emerald-500">›</span>
-          </button>
-          <button type="button" onclick="openPolicy('terms')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50 text-left">
-            <span class="flex items-center gap-3.5"><span>🛡️</span> Terms &amp; Conditions</span><span class="text-gray-400">›</span>
-          </button>
-          <button type="button" onclick="openPolicy('gst')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🧾</span> GST Policy</span><span class="text-gray-400">›</span>
-          </button>
-          <button type="button" onclick="openPolicy('privacy')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🔒</span> Privacy Policy</span><span class="text-gray-400">›</span>
-          </button>
-          <button type="button" onclick="openPolicy('refund')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>↩️</span> Refund Policy</span><span class="text-gray-400">›</span>
-          </button>
-          <button type="button" onclick="menuGo('support')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50">
-            <span class="flex items-center gap-3.5"><span>🎧</span> Support</span><span class="text-gray-400">›</span>
-          </button>
-          <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link w-full px-5 py-3.5 flex items-center justify-between hover:bg-sky-50 text-sky-600 font-bold">
-            <span class="flex items-center gap-3.5"><span>✈️</span> Telegram Support</span><span class="text-sky-400">›</span>
-          </a>
+          <button type="button" onclick="menuGo('home')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50"><span class="flex items-center gap-3.5"><span>🎲</span> Play</span><span class="text-gray-400">›</span></button>
+          <button type="button" onclick="menuGo('wallet')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50"><span class="flex items-center gap-3.5"><span>👛</span> Wallet</span><span class="text-gray-400">›</span></button>
+          <button type="button" onclick="menuGo('history')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50"><span class="flex items-center gap-3.5"><span>🕒</span> History</span><span class="text-gray-400">›</span></button>
+          <button type="button" onclick="menuGo('profile')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50"><span class="flex items-center gap-3.5"><span>👤</span> Profile &amp; KYC</span><span class="text-gray-400">›</span></button>
+          <button type="button" onclick="menuGo('refer')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50"><span class="flex items-center gap-3.5"><span>🎁</span> Refer &amp; Earn</span><span class="text-gray-400">›</span></button>
+          <button type="button" onclick="installApp()" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-emerald-50 text-emerald-700 font-bold"><span class="flex items-center gap-3.5"><span>📲</span> Add to Home Screen</span><span class="text-emerald-500">›</span></button>
+          <button type="button" onclick="openPolicy('terms')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50 text-left"><span class="flex items-center gap-3.5"><span>🛡️</span> Terms &amp; Conditions</span><span class="text-gray-400">›</span></button>
+          <button type="button" onclick="openPolicy('gst')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50"><span class="flex items-center gap-3.5"><span>🧾</span> GST Policy</span><span class="text-gray-400">›</span></button>
+          <button type="button" onclick="openPolicy('privacy')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50"><span class="flex items-center gap-3.5"><span>🔒</span> Privacy Policy</span><span class="text-gray-400">›</span></button>
+          <button type="button" onclick="openPolicy('refund')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50"><span class="flex items-center gap-3.5"><span>↩️</span> Refund Policy</span><span class="text-gray-400">›</span></button>
+          <button type="button" onclick="menuGo('support')" class="w-full px-5 py-3.5 flex items-center justify-between hover:bg-gray-50"><span class="flex items-center gap-3.5"><span>🎧</span> Support</span><span class="text-gray-400">›</span></button>
+          <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link w-full px-5 py-3.5 flex items-center justify-between hover:bg-sky-50 text-sky-600 font-bold"><span class="flex items-center gap-3.5"><span>✈️</span> Telegram Support</span><span class="text-sky-400">›</span></a>
         </nav>
       </div>
     </aside>
 
     <!-- LEFT SIDE: Mobile App Panel -->
     <div id="mobilePanel" class="w-full md:w-[420px] min-h-screen bg-white shadow-xl border-r border-gray-200 flex flex-col justify-between transition-colors duration-200">
-      
       <div class="flex-1 flex flex-col">
-        <!-- TOP PROMO BANNER -->
         <div class="bg-gradient-to-r from-rose-600 via-red-600 to-orange-500 text-white text-center text-[11px] font-extrabold py-1.5 px-2 tracking-wide shadow-sm">
           Exclusive Offer! Win Real Cash 🎉
         </div>
 
-        <!-- Top Header -->
         <header id="topHeader" class="flex items-center justify-between px-3 py-2.5 border-b border-gray-200 bg-white sticky top-0 z-10">
           <div class="flex items-center gap-2">
             <button type="button" onclick="openMenu()" class="text-2xl font-bold leading-none px-1 hover:opacity-70">☰</button>
@@ -169,16 +145,10 @@
           </div>
 
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="installApp()" title="Add to Home Screen" class="px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center gap-1">
-              <span>⬇️</span>
-            </button>
+            <button type="button" onclick="installApp()" title="Add to Home Screen" class="px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center gap-1"><span>⬇️</span></button>
             <button type="button" onclick="toggleTheme()" id="themeBtn" class="px-1.5 py-1 rounded-full bg-gray-200 text-xs font-bold" title="Switch Theme">☀️</button>
-            <button type="button" id="guideHeaderBtn" onclick="openRules()" class="px-2.5 py-1 rounded-lg border border-gray-400 bg-white text-gray-800 font-bold text-xs hover:bg-gray-100">
-              ⓘ Guide
-            </button>
-            <button type="button" id="walletHeaderBtn" onclick="showWallet()" class="hidden px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-sm flex items-center gap-1 hover:bg-emerald-100">
-              <span>💰</span><span id="balance">10.00</span>
-            </button>
+            <button type="button" id="guideHeaderBtn" onclick="openRules()" class="px-2.5 py-1 rounded-lg border border-gray-400 bg-white text-gray-800 font-bold text-xs hover:bg-gray-100">ⓘ Guide</button>
+            <button type="button" id="walletHeaderBtn" onclick="showWallet()" class="hidden px-2.5 py-1 rounded-lg border border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-sm flex items-center gap-1 hover:bg-emerald-100"><span>💰</span><span id="balance">10.00</span></button>
           </div>
         </header>
 
@@ -192,12 +162,8 @@
           </div>
 
           <div class="flex items-center gap-3 pt-4">
-            <button type="button" onclick="openAuthModal()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm py-3 rounded-lg shadow-md tracking-wide transition">
-              PLAY NOW
-            </button>
-            <a href="https://t.me/shikrayasahib" target="_blank" title="Support" class="telegram-link w-12 h-12 rounded-full bg-orange-50 border border-orange-200 flex items-center justify-center text-2xl shadow hover:bg-orange-100 shrink-0">
-              🎧
-            </a>
+            <button type="button" onclick="openAuthModal()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm py-3 rounded-lg shadow-md tracking-wide transition">PLAY NOW</button>
+            <a href="https://t.me/shikrayasahib" target="_blank" title="Support" class="telegram-link w-12 h-12 rounded-full bg-orange-50 border border-orange-200 flex items-center justify-center text-2xl shadow hover:bg-orange-100 shrink-0">🎧</a>
           </div>
         </div>
 
@@ -262,9 +228,7 @@
 
           <div class="flex rounded-xl overflow-hidden border border-gray-300 shadow-sm">
             <input id="betAmount" type="number" placeholder="Amount (Min ₹50)" class="flex-1 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none" />
-            <button type="button" onclick="addBattle()" class="bg-zinc-900 hover:bg-zinc-800 text-white px-7 py-2.5 text-sm font-extrabold tracking-wide transition">
-              Set
-            </button>
+            <button type="button" onclick="addBattle()" class="bg-zinc-900 hover:bg-zinc-800 text-white px-7 py-2.5 text-sm font-extrabold tracking-wide transition">Set</button>
           </div>
 
           <div class="flex items-center gap-2 pt-1">
@@ -318,9 +282,7 @@
 
           <div class="border border-gray-200 bg-gray-50 text-gray-900 rounded-xl p-3 space-y-2">
             <h3 class="font-bold text-sm text-blue-700">🏦 Withdraw Cash (Min ₹300)</h3>
-            <p class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-              ⏰ Withdrawal Timing: 10:00 AM – 11:00 PM IST
-            </p>
+            <p class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">⏰ Withdrawal Timing: 10:00 AM – 11:00 PM IST</p>
             <input id="upiId" type="text" placeholder="Enter UPI ID (e.g. name@ybl)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
             <div class="flex gap-2">
               <input id="withdrawAmt" type="number" placeholder="Amount (₹)" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
@@ -369,9 +331,7 @@
                   <p class="text-[11px] text-gray-600">Aadhaar KYC Status</p>
                   <p id="kycStatusText" class="text-sm font-extrabold text-blue-700">Pending</p>
                 </div>
-                <button type="button" id="kycActionBtn" onclick="openKycModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">
-                  Complete KYC
-                </button>
+                <button type="button" id="kycActionBtn" onclick="openKycModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow">Complete KYC</button>
               </div>
             </div>
           </div>
@@ -379,28 +339,14 @@
           <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
             <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Metrics</div>
             <div class="p-3 grid grid-cols-2 gap-2.5 text-xs">
-              <div class="border border-gray-200 rounded-xl p-3">
-                <p class="text-gray-500 font-medium">⚔️ Games Played</p>
-                <p class="text-lg font-extrabold mt-1">0</p>
-              </div>
-              <div class="border border-gray-200 rounded-xl p-3">
-                <p class="text-gray-500 font-medium">🪙 Chips Won</p>
-                <p class="text-lg font-extrabold mt-1 text-emerald-600">0.00</p>
-              </div>
-              <div class="border border-gray-200 rounded-xl p-3">
-                <p class="text-gray-500 font-medium">👥 Referral Earning</p>
-                <p class="text-lg font-extrabold mt-1">0</p>
-              </div>
-              <div class="border border-gray-200 rounded-xl p-3">
-                <p class="text-gray-500 font-medium">⚠️ Penalty</p>
-                <p class="text-lg font-extrabold mt-1 text-red-500">0</p>
-              </div>
+              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">⚔️ Games Played</p><p class="text-lg font-extrabold mt-1">0</p></div>
+              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">🪙 Chips Won</p><p class="text-lg font-extrabold mt-1 text-emerald-600">0.00</p></div>
+              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">👥 Referral Earning</p><p class="text-lg font-extrabold mt-1">0</p></div>
+              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">⚠️ Penalty</p><p class="text-lg font-extrabold mt-1 text-red-500">0</p></div>
             </div>
           </div>
 
-          <button type="button" onclick="logoutUser()" class="w-full border border-red-400 text-red-600 hover:bg-red-50 py-2.5 rounded-xl font-bold text-sm tracking-wide">
-            LOG OUT
-          </button>
+          <button type="button" onclick="logoutUser()" class="w-full border border-red-400 text-red-600 hover:bg-red-50 py-2.5 rounded-xl font-bold text-sm tracking-wide">LOG OUT</button>
         </div>
 
         <!-- REFER & EARN VIEW -->
@@ -408,14 +354,8 @@
           <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
             <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Your Referral Earnings</div>
             <div class="grid grid-cols-2 divide-x divide-gray-200 py-4 text-center">
-              <div>
-                <p class="text-xs font-semibold text-gray-500">Referred Players</p>
-                <p class="text-xl font-extrabold mt-1">0</p>
-              </div>
-              <div>
-                <p class="text-xs font-semibold text-gray-500">Referral Earning</p>
-                <p class="text-xl font-extrabold mt-1 text-emerald-600">₹0</p>
-              </div>
+              <div><p class="text-xs font-semibold text-gray-500">Referred Players</p><p class="text-xl font-extrabold mt-1">0</p></div>
+              <div><p class="text-xs font-semibold text-gray-500">Referral Earning</p><p class="text-xl font-extrabold mt-1 text-emerald-600">₹0</p></div>
             </div>
           </div>
 
@@ -434,27 +374,9 @@
 
               <p class="text-xs font-extrabold text-gray-400">OR</p>
 
-              <a href="https://wa.me/?text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players%20and%20get%20%E2%82%B910%20bonus!%20Use%20code%20SHIKRAYA26:%20https://shikrayaludo.in/" target="_blank" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-bold">
-                💬 Share on WhatsApp
-              </a>
-              <a href="https://t.me/share/url?url=https://shikrayaludo.in/&text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players!%20Use%20code%20SHIKRAYA26" target="_blank" class="block w-full bg-zinc-900 hover:bg-zinc-800 text-white py-2.5 rounded-lg text-sm font-bold">
-                ✈️ Share on Telegram
-              </a>
-              <button type="button" onclick="copyRefLink()" class="w-full bg-gray-500 hover:bg-gray-600 text-white py-2.5 rounded-lg text-sm font-bold">
-                📋 Copy Invite Link
-              </button>
-            </div>
-          </div>
-
-          <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
-            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">How It Works</div>
-            <div class="p-4 text-center text-xs space-y-2">
-              <div class="border border-gray-200 rounded-lg p-2.5">
-                Invite your friends and earn <b>2% bonus</b> on their match winnings, every single time.
-              </div>
-              <div class="border border-gray-200 rounded-lg p-2.5">
-                Example: If your invited friend plays a match of <b>₹10,000</b> and wins, you earn <b class="text-emerald-600">₹200</b> as referral reward.
-              </div>
+              <a href="https://wa.me/?text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players%20and%20get%20%E2%82%B910%20bonus!%20Use%20code%20SHIKRAYA26:%20https://shikrayaludo.in/" target="_blank" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-bold">💬 Share on WhatsApp</a>
+              <a href="https://t.me/share/url?url=https://shikrayaludo.in/&text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players!%20Use%20code%20SHIKRAYA26" target="_blank" class="block w-full bg-zinc-900 hover:bg-zinc-800 text-white py-2.5 rounded-lg text-sm font-bold">✈️ Share on Telegram</a>
+              <button type="button" onclick="copyRefLink()" class="w-full bg-gray-500 hover:bg-gray-600 text-white py-2.5 rounded-lg text-sm font-bold">📋 Copy Invite Link</button>
             </div>
           </div>
         </div>
@@ -469,9 +391,7 @@
             <div class="text-4xl">🎧</div>
             <h3 class="font-extrabold text-lg">Need Help?</h3>
             <p class="text-xs text-gray-600">For deposit, withdrawal, or match issues, contact our support team directly on Telegram.</p>
-            <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link inline-block w-full bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-bold text-sm">
-              ✈️ Open Telegram (@shikrayasahib)
-            </a>
+            <a href="https://t.me/shikrayasahib" target="_blank" class="telegram-link inline-block w-full bg-sky-500 hover:bg-sky-600 text-white py-2.5 rounded-xl font-bold text-sm">✈️ Open Telegram (@shikrayasahib)</a>
           </div>
         </div>
       </div>
@@ -486,91 +406,51 @@
       <div></div>
       <div class="space-y-5">
         <img src="Shikraya Ludo Players Emblem.png" alt="Shikraya Ludo Players" class="w-40 h-40 mx-auto rounded-full object-cover border-4 border-yellow-400 shadow-2xl" />
-        <h1 class="text-3xl font-light tracking-wide text-gray-800">
-          PLAY LUDO &amp; <b class="font-extrabold text-black">WIN REAL CASH!</b>
-        </h1>
+        <h1 class="text-3xl font-light tracking-wide text-gray-800">PLAY LUDO &amp; <b class="font-extrabold text-black">WIN REAL CASH!</b></h1>
       </div>
-
-      <p class="text-sm text-gray-600">
-        For the best experience, please open <u class="font-semibold">shikrayaludo.in</u> in Chrome on a mobile device. © Shikraya Ludo Players
-      </p>
+      <p class="text-sm text-gray-600">For the best experience, please open <u class="font-semibold">shikrayaludo.in</u> in Chrome on a mobile device. © Shikraya Ludo Players</p>
     </div>
   </div>
 
-  <!-- AADHAAR KYC VERIFICATION MODAL (Front + Back + Name + DOB) -->
+  <!-- AADHAAR KYC VERIFICATION MODAL -->
   <div id="kycModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl my-auto">
       <div class="flex justify-between items-center border-b pb-2">
-        <div class="flex items-center gap-2">
-          <span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded">KYC</span>
-          <h3 class="font-extrabold text-base text-blue-800">Aadhaar Verification</h3>
-        </div>
+        <div class="flex items-center gap-2"><span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded">KYC</span><h3 class="font-extrabold text-base text-blue-800">Aadhaar Verification</h3></div>
         <button type="button" onclick="closeKycModal()" class="text-xl font-bold text-gray-500">✕</button>
       </div>
 
       <div class="space-y-2.5 text-left text-xs">
-        <div>
-          <label class="font-bold text-gray-700 block mb-1">Full Name (As on Aadhaar)</label>
-          <input id="kycName" type="text" placeholder="Enter your full name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" />
-        </div>
-
-        <div>
-          <label class="font-bold text-gray-700 block mb-1">Date of Birth (As on Aadhaar)</label>
-          <input id="kycDob" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" />
-        </div>
-
-        <div>
-          <label class="font-bold text-gray-700 block mb-1">12-Digit Aadhaar Number</label>
-          <input id="kycAadhaar" type="tel" maxlength="12" placeholder="Enter 12-digit number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" />
-        </div>
-
-        <!-- Front & Back Upload Grid -->
+        <div><label class="font-bold text-gray-700 block mb-1">Full Name (As on Aadhaar)</label><input id="kycName" type="text" placeholder="Enter your full name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" /></div>
+        <div><label class="font-bold text-gray-700 block mb-1">Date of Birth (As on Aadhaar)</label><input id="kycDob" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" /></div>
+        <div><label class="font-bold text-gray-700 block mb-1">12-Digit Aadhaar Number</label><input id="kycAadhaar" type="tel" maxlength="12" placeholder="Enter 12-digit number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" /></div>
         <div class="grid grid-cols-2 gap-2 pt-1">
           <div>
             <label class="font-bold text-gray-700 block mb-1 text-[11px]">Front Side Photo</label>
             <input id="kycFrontInput" type="file" accept="image/*" onchange="previewKycImage(event, 'front')" class="hidden" />
-            <button type="button" onclick="document.getElementById('kycFrontInput').click()" class="w-full border-2 border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl py-3 text-[11px] font-bold text-center">
-              📷 Upload Front
-            </button>
+            <button type="button" onclick="document.getElementById('kycFrontInput').click()" class="w-full border-2 border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl py-3 text-[11px] font-bold text-center">📷 Upload Front</button>
             <img id="kycFrontPreview" src="" alt="Front Preview" class="hidden w-full h-24 object-cover rounded-lg border border-gray-200 mt-1.5" />
           </div>
-
           <div>
             <label class="font-bold text-gray-700 block mb-1 text-[11px]">Back Side Photo</label>
             <input id="kycBackInput" type="file" accept="image/*" onchange="previewKycImage(event, 'back')" class="hidden" />
-            <button type="button" onclick="document.getElementById('kycBackInput').click()" class="w-full border-2 border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl py-3 text-[11px] font-bold text-center">
-              📷 Upload Back
-            </button>
+            <button type="button" onclick="document.getElementById('kycBackInput').click()" class="w-full border-2 border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl py-3 text-[11px] font-bold text-center">📷 Upload Back</button>
             <img id="kycBackPreview" src="" alt="Back Preview" class="hidden w-full h-24 object-cover rounded-lg border border-gray-200 mt-1.5" />
           </div>
         </div>
-
-        <label class="flex items-start gap-2 pt-1 cursor-pointer">
-          <input id="kycConsent" type="checkbox" class="mt-0.5 accent-blue-600" />
-          <span class="text-[10px] text-gray-600">I confirm my Name, DOB, and Aadhaar photos are genuine and belong to me.</span>
-        </label>
+        <label class="flex items-start gap-2 pt-1 cursor-pointer"><input id="kycConsent" type="checkbox" class="mt-0.5 accent-blue-600" /><span class="text-[10px] text-gray-600">I confirm my Name, DOB, and Aadhaar photos are genuine and belong to me.</span></label>
       </div>
-
-      <button type="button" id="submitKycBtn" onclick="submitKyc()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-bold text-sm shadow">
-        Submit KYC for Verification
-      </button>
+      <button type="button" id="submitKycBtn" onclick="submitKyc()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-bold text-sm shadow">Submit KYC for Verification</button>
     </div>
   </div>
 
   <!-- UPI QR PAYMENT MODAL -->
   <div id="qrModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl text-center">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-extrabold text-base text-emerald-700">Scan &amp; Pay ₹<span id="qrAmountText">0</span></h3>
-        <button type="button" onclick="closeQrModal()" class="text-xl font-bold text-gray-500">✕</button>
-      </div>
-      <div class="bg-gray-50 p-3 rounded-xl border inline-block mx-auto">
-        <img id="qrImage" src="" alt="UPI QR Code" class="w-48 h-48 mx-auto rounded-lg" />
-      </div>
+      <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold text-base text-emerald-700">Scan &amp; Pay ₹<span id="qrAmountText">0</span></h3><button type="button" onclick="closeQrModal()" class="text-xl font-bold text-gray-500">✕</button></div>
+      <div class="bg-gray-50 p-3 rounded-xl border inline-block mx-auto"><img id="qrImage" src="" alt="UPI QR Code" class="w-48 h-48 mx-auto rounded-lg" /></div>
       <p class="text-xs text-gray-600">UPI ID: <b id="merchantUpiText" class="text-black select-all">8278471856@ptyes</b></p>
-      <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
-        Scan this QR using PhonePe / GPay / Paytm, then enter your <b>12-digit UTR number</b> below.
-      </p>
+      <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">Scan this QR using PhonePe / GPay / Paytm, then enter your <b>12-digit UTR number</b> below.</p>
       <input id="utrInput" type="text" placeholder="Enter 12-digit UTR / Ref No." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-center outline-none focus:border-emerald-500" />
       <button type="button" onclick="confirmPayment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl font-bold text-sm">Submit Payment Request</button>
     </div>
@@ -579,10 +459,7 @@
   <!-- POLICY / RULES MODAL -->
   <div id="policyModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl max-h-[82vh] flex flex-col">
-      <div class="flex justify-between items-center border-b pb-2 shrink-0">
-        <h3 id="policyTitle" class="font-extrabold text-lg">Policy</h3>
-        <button type="button" onclick="closePolicy()" class="text-xl font-bold text-gray-500">✕</button>
-      </div>
+      <div class="flex justify-between items-center border-b pb-2 shrink-0"><h3 id="policyTitle" class="font-extrabold text-lg">Policy</h3><button type="button" onclick="closePolicy()" class="text-xl font-bold text-gray-500">✕</button></div>
       <div id="policyContent" class="text-xs space-y-2 text-gray-700 leading-relaxed overflow-y-auto pr-1 flex-1"></div>
       <button type="button" onclick="closePolicy()" class="w-full bg-emerald-600 text-white py-2 rounded-xl font-bold text-sm mt-2 shrink-0">Close</button>
     </div>
@@ -608,8 +485,9 @@
     const db = getFirestore(app);
 
     const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyPoECFUZgIdWBs32JwW62wsTcRxvKmC0eWqvXR6sQU_QRY78ktoHyJTkILW5JCYgbv/exec";
-    let generatedOtp = null;
     let pendingPhone = "";
+    let pendingRawPhone = "";
+    let otpChallengeId = "";
 
     let currentUid = null;
     let latestBattles = {};
@@ -638,57 +516,89 @@
       document.getElementById("walletBalance").innerText = window.balance.toFixed(2);
     }
 
-    // PHONE OTP: SEND (via Fast2SMS + Google Apps Script)
+    // FIXED OTP SEND: Real JSON response check (no blind no-cors)
     window.sendOtp = async () => {
       hideAuthError();
       const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
-      if (rawPhone.length !== 10) return showAuthError("Please enter a valid 10-digit mobile number.");
+      if (!/^[6-9]\d{9}$/.test(rawPhone)) {
+        return showAuthError("Please enter a valid 10-digit Indian mobile number.");
+      }
 
+      pendingRawPhone = rawPhone;
       pendingPhone = "+91" + rawPhone;
-      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
 
       const btn = document.getElementById("sendOtpBtn");
+      const resendBtn = document.getElementById("resendOtpBtn");
       btn.disabled = true;
+      if (resendBtn) resendBtn.disabled = true;
       btn.innerText = "Sending OTP...";
 
       try {
-        await fetch(OTP_SCRIPT_URL, {
+        const res = await fetch(OTP_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ phone: rawPhone, otp: generatedOtp })
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "send_otp", phone: rawPhone })
         });
+
+        const rawText = await res.text();
+        let data = {};
+        try { data = JSON.parse(rawText); } catch (_) {}
+
+        if (!res.ok || data.ok === false || data.status === false) {
+          throw new Error(data.error || data.message || `Gateway error (${res.status}). Check Apps Script / Fast2SMS DLT.`);
+        }
+
+        otpChallengeId = data.txId || data.request_id || data.sessionId || "verified_flow";
         document.getElementById("otpPhoneDisplay").innerText = pendingPhone;
         document.getElementById("phoneStep").classList.add("hidden");
         document.getElementById("otpStep").classList.remove("hidden");
+        document.getElementById("loginOtp").focus();
       } catch (err) {
-        showAuthError("Failed to send OTP. Please try again.");
+        showAuthError("OTP failed: " + (err.message || "CORS/Network error in Apps Script."));
       } finally {
         btn.disabled = false;
+        if (resendBtn) resendBtn.disabled = false;
         btn.innerText = "Send OTP";
       }
     };
 
-    // PHONE OTP: VERIFY
+    // FIXED OTP VERIFY: Server/Apps Script verification + Firebase session sync
     window.verifyOtp = async () => {
       hideAuthError();
-      const code = document.getElementById("loginOtp").value.trim();
-      if (code.length !== 6) return showAuthError("Please enter the 6-digit OTP.");
-      if (code !== generatedOtp) return showAuthError("Invalid OTP. Please check and try again.");
+      const code = document.getElementById("loginOtp").value.trim().replace(/\D/g, "");
+      if (!/^\d{4,6}$/.test(code)) return showAuthError("Please enter a valid OTP code.");
+      if (!pendingRawPhone) return showAuthError("Please request OTP again.");
 
       const btn = document.getElementById("verifyOtpBtn");
       btn.disabled = true;
       btn.innerText = "Verifying...";
 
       try {
+        const res = await fetch(OTP_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "verify_otp", phone: pendingRawPhone, otp: code, txId: otpChallengeId })
+        });
+
+        const rawText = await res.text();
+        let data = {};
+        try { data = JSON.parse(rawText); } catch (_) {}
+
+        if (!res.ok || data.ok === false || data.verified === false) {
+          throw new Error(data.error || data.message || "Invalid or expired OTP.");
+        }
+
         localStorage.setItem("shikraya_phone", pendingPhone);
+        localStorage.setItem("shikraya_verified_at", String(Date.now()));
+
         if (!auth.currentUser) {
           await signInAnonymously(auth);
         }
+
         document.getElementById("authScreen").classList.add("hidden");
-        window.location.reload();
+        await bootUserSession(pendingPhone);
       } catch (err) {
-        showAuthError("Login error: " + (err.message || err.code));
+        showAuthError("Verify failed: " + (err.message || err.code));
       } finally {
         btn.disabled = false;
         btn.innerText = "Verify & Login";
@@ -702,18 +612,23 @@
       document.getElementById("loginOtp").value = "";
     };
 
-    // FIXED LOGOUT (cleanly clears session and goes back to landing screen)
     window.logoutUser = async () => {
       if (!confirm("Are you sure you want to log out?")) return;
       try {
         localStorage.removeItem("shikraya_phone");
+        localStorage.removeItem("shikraya_verified_at");
         window.isLoggedIn = false;
         currentUid = null;
         await signOut(auth);
       } catch (e) {
         console.error("Logout error:", e);
       } finally {
-        window.location.href = window.location.pathname;
+        hideAllViews();
+        document.getElementById("landingView").classList.remove("hidden");
+        document.getElementById("walletHeaderBtn").classList.add("hidden");
+        document.getElementById("guideHeaderBtn").classList.remove("hidden");
+        document.getElementById("sidebarName").innerText = "Guest 👋";
+        document.getElementById("sidebarHeaderName").innerText = "Guest";
       }
     };
 
@@ -747,123 +662,54 @@
       const myResult = isCreator ? b.creatorResult : (isOpponent ? b.opponentResult : null);
 
       let actionHtml = "";
-
       if (b.status === "open") {
         actionHtml = isCreator
-          ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center space-y-3">
-               <p class="text-xs font-bold text-amber-800">Waiting for an opponent to join...</p>
-               <button type="button" onclick="cancelOpenBattle('${bid}', ${b.amount})" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl font-bold text-xs">Cancel Battle &amp; Refund ₹${b.amount}</button>
-             </div>`
+          ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center space-y-3"><p class="text-xs font-bold text-amber-800">Waiting for an opponent to join...</p><button type="button" onclick="cancelOpenBattle('${bid}', ${b.amount})" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl font-bold text-xs">Cancel Battle &amp; Refund ₹${b.amount}</button></div>`
           : `<button type="button" onclick="joinBattle('${bid}', ${b.amount})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-sm shadow">PLAY NOW (Entry ₹${b.amount})</button>`;
       } else if (b.status === "running") {
-        let roomHtml = "";
-        if (b.roomCode) {
-          roomHtml = `
-            <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 text-center space-y-2">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Ludo King Room Code</p>
-              <p class="text-3xl font-black font-mono tracking-widest text-emerald-950 select-all">${b.roomCode}</p>
-              <button type="button" onclick="copyText('${b.roomCode}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-lg shadow">Copy Room Code</button>
-            </div>`;
-        } else if (isCreator) {
-          roomHtml = `
-            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2.5">
-              <p class="text-xs font-bold text-blue-900">Enter 8-Digit Ludo King Room Code</p>
-              <div class="flex gap-2">
-                <input id="rc-${bid}" type="tel" maxlength="8" placeholder="e.g. 48291736" class="flex-1 bg-white border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-mono font-bold outline-none focus:border-blue-500" />
-                <button type="button" onclick="saveRoomCode('${bid}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 rounded-xl">Set Code</button>
-              </div>
-              <p class="text-[10px] text-blue-700">Auto-Bot checks for a valid 8-digit code and blocks fake codes.</p>
-            </div>`;
-        } else {
-          roomHtml = `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center text-xs font-bold text-amber-800">⏳ Waiting for the creator to set the 8-digit room code...</div>`;
-        }
+        let roomHtml = b.roomCode
+          ? `<div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 text-center space-y-2"><p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Ludo King Room Code</p><p class="text-3xl font-black font-mono tracking-widest text-emerald-950 select-all">${b.roomCode}</p><button type="button" onclick="copyText('${b.roomCode}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-lg shadow">Copy Room Code</button></div>`
+          : isCreator
+            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2.5"><p class="text-xs font-bold text-blue-900">Enter 8-Digit Ludo King Room Code</p><div class="flex gap-2"><input id="rc-${bid}" type="tel" maxlength="8" placeholder="e.g. 48291736" class="flex-1 bg-white border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-mono font-bold outline-none focus:border-blue-500" /><button type="button" onclick="saveRoomCode('${bid}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 rounded-xl">Set Code</button></div></div>`
+            : `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center text-xs font-bold text-amber-800">⏳ Waiting for the creator to set the 8-digit room code...</div>`;
 
         let resultHtml = "";
         if (isCreator || isOpponent) {
           resultHtml = myResult
-            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center text-xs font-bold text-blue-800">Your result (<b>${myResult}</b>) has been submitted! Admin will verify and settle payout.</div>`
-            : `<div class="bg-white border border-gray-200 rounded-2xl p-4 space-y-2.5">
-                 <p class="text-xs font-bold text-center text-gray-700">Submit Match Result</p>
-                 <div class="grid grid-cols-3 gap-2">
-                   <button type="button" onclick="openWinModal('${bid}', '${isCreator ? 'creator' : 'opponent'}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-3 rounded-xl">I Won</button>
-                   <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'LOST')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-3 rounded-xl">I Lost</button>
-                   <button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'CANCEL')" class="bg-gray-500 hover:bg-gray-600 text-white text-xs font-extrabold py-3 rounded-xl">Cancel</button>
-                 </div>
-               </div>`;
+            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center text-xs font-bold text-blue-800">Your result (<b>${myResult}</b>) has been submitted!</div>`
+            : `<div class="bg-white border border-gray-200 rounded-2xl p-4 space-y-2.5"><p class="text-xs font-bold text-center text-gray-700">Submit Match Result</p><div class="grid grid-cols-3 gap-2"><button type="button" onclick="openWinModal('${bid}', '${isCreator ? 'creator' : 'opponent'}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-3 rounded-xl">I Won</button><button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'LOST')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-3 rounded-xl">I Lost</button><button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'CANCEL')" class="bg-gray-500 hover:bg-gray-600 text-white text-xs font-extrabold py-3 rounded-xl">Cancel</button></div></div>`;
         }
-
         actionHtml = roomHtml + resultHtml;
       }
 
       container.innerHTML = `
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-md space-y-4">
-          <div class="text-center">
-            <span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${b.status === 'running' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-              ${b.status === 'running' ? 'Live Battle Room' : 'Open Table'}
-            </span>
-          </div>
-
+          <div class="text-center"><span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${b.status === 'running' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${b.status === 'running' ? 'Live Battle Room' : 'Open Table'}</span></div>
           <div class="flex items-center justify-between gap-2 py-2">
-            <div class="text-center flex-1">
-              <div class="w-14 h-14 mx-auto rounded-full bg-sky-100 border-2 border-sky-400 flex items-center justify-center text-3xl shadow">🧑</div>
-              <p class="text-xs font-extrabold mt-2 truncate">${cName}</p>
-            </div>
-            <div class="text-center px-2">
-              <span class="text-2xl font-black italic text-orange-500">VS</span>
-            </div>
-            <div class="text-center flex-1">
-              <div class="w-14 h-14 mx-auto rounded-full bg-orange-100 border-2 border-orange-400 flex items-center justify-center text-3xl shadow">👤</div>
-              <p class="text-xs font-extrabold mt-2 truncate">${oName}</p>
-            </div>
+            <div class="text-center flex-1"><div class="w-14 h-14 mx-auto rounded-full bg-sky-100 border-2 border-sky-400 flex items-center justify-center text-3xl shadow">🧑</div><p class="text-xs font-extrabold mt-2 truncate">${cName}</p></div>
+            <div class="text-center px-2"><span class="text-2xl font-black italic text-orange-500">VS</span></div>
+            <div class="text-center flex-1"><div class="w-14 h-14 mx-auto rounded-full bg-orange-100 border-2 border-orange-400 flex items-center justify-center text-3xl shadow">👤</div><p class="text-xs font-extrabold mt-2 truncate">${oName}</p></div>
           </div>
-
           <div class="grid grid-cols-2 gap-3 text-center bg-gray-50 border border-gray-200 rounded-xl p-3">
-            <div>
-              <p class="text-[10px] uppercase text-gray-500 font-bold">Entry Fee</p>
-              <p class="text-lg font-black text-gray-900">₹${b.amount}</p>
-            </div>
-            <div>
-              <p class="text-[10px] uppercase text-gray-500 font-bold">Winning Prize</p>
-              <p class="text-lg font-black text-emerald-600">₹${b.win}</p>
-            </div>
+            <div><p class="text-[10px] uppercase text-gray-500 font-bold">Entry Fee</p><p class="text-lg font-black text-gray-900">₹${b.amount}</p></div>
+            <div><p class="text-[10px] uppercase text-gray-500 font-bold">Winning Prize</p><p class="text-lg font-black text-emerald-600">₹${b.win}</p></div>
           </div>
         </div>
         ${actionHtml}
       `;
     }
 
-    // AUTH STATE LISTENER (Fixed: uses phone number as permanent User ID)
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.isLoggedIn = false;
-        currentUid = null;
-        hideAllViews();
-        document.getElementById("landingView").classList.remove("hidden");
-        document.getElementById("walletHeaderBtn").classList.add("hidden");
-        document.getElementById("guideHeaderBtn").classList.remove("hidden");
-        document.getElementById("sidebarName").innerText = "Guest 👋";
-        document.getElementById("sidebarHeaderName").innerText = "Guest";
-        return;
-      }
-
-      const userPhone = user.phoneNumber || localStorage.getItem("shikraya_phone") || "";
-      if (!userPhone) {
-        // Prevent duplicate fake anonymous users when phone number is missing
-        await signOut(auth);
-        return;
-      }
-
-      // IMPORTANT: Use clean mobile number as permanent Firestore User ID (no duplicate users!)
-      const cleanPhoneId = userPhone.replace(/\D/g, ""); // e.g. 918278471856
+    let listenersAttached = false;
+    async function bootUserSession(userPhone) {
+      const cleanPhoneId = userPhone.replace(/\D/g, "");
       currentUid = cleanPhoneId;
-
       window.isLoggedIn = true;
+
       document.getElementById("authScreen").classList.add("hidden");
       hideAllViews();
       document.getElementById("homeView").classList.remove("hidden");
       document.getElementById("walletHeaderBtn").classList.remove("hidden");
       document.getElementById("guideHeaderBtn").classList.add("hidden");
-
       document.getElementById("profilePhone").value = userPhone;
 
       const userRef = doc(db, "users", currentUid);
@@ -878,19 +724,20 @@
         });
       }
 
-      onSnapshot(userRef, (docSnap) => {
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          window.balance = Number(data.balance || 0);
-          window.username = data.username || "Player";
-          updateBalanceUI();
-          document.getElementById("profileUsername").value = window.username;
+      if (listenersAttached) return;
+      listenersAttached = true;
 
-          const displayName = data.kycName || window.username.split("_")[0] || "Player";
-          document.getElementById("sidebarName").innerText = displayName + " 👋";
-          document.getElementById("sidebarHeaderName").innerText = displayName;
-          document.getElementById("kycStatusText").innerText = data.kycStatus || "Pending";
-        }
+      onSnapshot(userRef, (docSnap) => {
+        if (!docSnap.exists()) return;
+        const data = docSnap.data();
+        window.balance = Number(data.balance || 0);
+        window.username = data.username || "Player";
+        updateBalanceUI();
+        document.getElementById("profileUsername").value = window.username;
+        const displayName = data.kycName || window.username.split("_")[0] || "Player";
+        document.getElementById("sidebarName").innerText = displayName + " 👋";
+        document.getElementById("sidebarHeaderName").innerText = displayName;
+        document.getElementById("kycStatusText").innerText = data.kycStatus || "Pending";
       });
 
       const bQuery = query(collection(db, "battles"), orderBy("createdAt", "desc"));
@@ -903,65 +750,21 @@
           const b = docSnap.data();
           const bid = docSnap.id;
           latestBattles[bid] = b;
-
           const status = b.status || "open";
           const isCreator = b.uid === currentUid;
           const isOpponent = b.opponentUid === currentUid;
           const pName = (b.name || "Player").slice(0, 8);
 
           if (status === "open") {
-            openHtml += `
-              <div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm hover:shadow-md transition text-gray-900">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0 flex-1">
-                    <div class="w-8 h-8 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-base shrink-0">🧑</div>
-                    <span class="text-xs font-extrabold truncate">${pName}...</span>
-                  </div>
-                  <span class="text-lg font-black italic text-orange-500 px-2">VS</span>
-                  <div class="flex items-center justify-end gap-2 min-w-0 flex-1">
-                    ${isCreator
-                      ? `<button type="button" onclick="openTableView('${bid}')" class="bg-zinc-900 hover:bg-zinc-700 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">View Table</button>`
-                      : `<button type="button" onclick="joinBattle('${bid}', ${b.amount})" class="bg-zinc-900 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">PLAY</button>`
-                    }
-                    <div class="w-8 h-8 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-base shrink-0">👤</div>
-                  </div>
-                </div>
-                <div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-xs px-1">
-                  <span class="text-gray-500 font-semibold">Entry: <b class="text-gray-900">Rs ${b.amount}</b></span>
-                  <span class="font-extrabold text-emerald-600">Win: Rs ${b.win}</span>
-                </div>
-              </div>
-            `;
+            openHtml += `<div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm text-gray-900"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0 flex-1"><div class="w-8 h-8 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-base shrink-0">🧑</div><span class="text-xs font-extrabold truncate">${pName}...</span></div><span class="text-lg font-black italic text-orange-500 px-2">VS</span><div class="flex items-center justify-end gap-2 min-w-0 flex-1">${isCreator ? `<button type="button" onclick="openTableView('${bid}')" class="bg-zinc-900 hover:bg-zinc-700 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">View Table</button>` : `<button type="button" onclick="joinBattle('${bid}', ${b.amount})" class="bg-zinc-900 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">PLAY</button>`}<div class="w-8 h-8 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-base shrink-0">👤</div></div></div><div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-xs px-1"><span class="text-gray-500 font-semibold">Entry: <b class="text-gray-900">Rs ${b.amount}</b></span><span class="font-extrabold text-emerald-600">Win: Rs ${b.win}</span></div></div>`;
           } else if (status === "running") {
             const oName = (b.opponentName || "Opponent").slice(0, 8);
-            runHtml += `
-              <div class="bg-white border border-emerald-300 rounded-xl p-3 shadow-sm text-gray-900">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                    <div class="w-7 h-7 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-sm shrink-0">🧑</div>
-                    <span class="text-xs font-extrabold truncate">${pName}...</span>
-                  </div>
-                  <span class="text-base font-black italic text-orange-500 px-1">VS</span>
-                  <div class="flex items-center justify-end gap-1.5 min-w-0 flex-1">
-                    <span class="text-xs font-extrabold truncate">${oName}...</span>
-                    <div class="w-7 h-7 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-sm shrink-0">👤</div>
-                  </div>
-                </div>
-                <div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-[11px] px-1">
-                  <span class="text-gray-500 font-semibold">Prize: <b class="text-emerald-600">Rs ${b.win}</b></span>
-                  ${(isCreator || isOpponent)
-                    ? `<button type="button" onclick="openTableView('${bid}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg font-extrabold text-[11px]">Open Table →</button>`
-                    : `<span class="text-gray-400 font-bold">In Progress</span>`
-                  }
-                </div>
-              </div>
-            `;
+            runHtml += `<div class="bg-white border border-emerald-300 rounded-xl p-3 shadow-sm text-gray-900"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0 flex-1"><div class="w-7 h-7 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-sm shrink-0">🧑</div><span class="text-xs font-extrabold truncate">${pName}...</span></div><span class="text-base font-black italic text-orange-500 px-1">VS</span><div class="flex items-center justify-end gap-1.5 min-w-0 flex-1"><span class="text-xs font-extrabold truncate">${oName}...</span><div class="w-7 h-7 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-sm shrink-0">👤</div></div></div><div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-[11px] px-1"><span class="text-gray-500 font-semibold">Prize: <b class="text-emerald-600">Rs ${b.win}</b></span>${(isCreator || isOpponent) ? `<button type="button" onclick="openTableView('${bid}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg font-extrabold text-[11px]">Open Table →</button>` : `<span class="text-gray-400 font-bold">In Progress</span>`}</div></div>`;
           }
         });
 
-        document.getElementById("openBattleList").innerHTML = openHtml || '<p class="text-xs text-gray-500 text-center py-5 bg-gray-50 rounded-xl border border-dashed">No open battles right now. Enter an amount above and click <b>Set</b>!</p>';
+        document.getElementById("openBattleList").innerHTML = openHtml || '<p class="text-xs text-gray-500 text-center py-5 bg-gray-50 rounded-xl border border-dashed">No open battles right now.</p>';
         document.getElementById("runningBattleList").innerHTML = runHtml || '<p class="text-xs text-gray-400 text-center py-3">No running battles right now.</p>';
-
         if (activeTableBid) renderActiveTable();
       });
 
@@ -972,143 +775,69 @@
         snapshot.forEach((docSnap) => {
           const t = docSnap.data();
           if (t.uid !== currentUid) return;
-          html += '<div class="flex justify-between items-center p-2.5 border border-gray-200 rounded-lg bg-white text-gray-900">';
-          html += '<div><p class="font-bold">' + t.type + '</p><p class="text-[10px] text-gray-500">' + t.status + '</p></div>';
-          html += '<span class="font-extrabold ' + (t.color || "text-emerald-600") + '">₹' + t.amount + '</span></div>';
+          html += `<div class="flex justify-between items-center p-2.5 border border-gray-200 rounded-lg bg-white text-gray-900"><div><p class="font-bold">${t.type}</p><p class="text-[10px] text-gray-500">${t.status}</p></div><span class="font-extrabold ${t.color || 'text-emerald-600'}">₹${t.amount}</span></div>`;
         });
         list.innerHTML = html || '<p class="text-xs text-gray-500 text-center py-4">No transactions found.</p>';
       });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      const savedPhone = localStorage.getItem("shikraya_phone") || "";
+      const userPhone = (user && user.phoneNumber) || savedPhone;
+      if (!userPhone) {
+        window.isLoggedIn = false;
+        currentUid = null;
+        hideAllViews();
+        document.getElementById("landingView").classList.remove("hidden");
+        document.getElementById("walletHeaderBtn").classList.add("hidden");
+        document.getElementById("guideHeaderBtn").classList.remove("hidden");
+        document.getElementById("sidebarName").innerText = "Guest 👋";
+        document.getElementById("sidebarHeaderName").innerText = "Guest";
+        return;
+      }
+      await bootUserSession(userPhone);
     });
 
-    window.saveUsername = async (newName) => {
-      if (!currentUid) return;
-      await updateDoc(doc(db, "users", currentUid), { username: newName });
-    };
-
+    window.saveUsername = async (newName) => { if (currentUid) await updateDoc(doc(db, "users", currentUid), { username: newName }); };
     window.submitKycDb = async (name, dob, aadhaar, frontImg, backImg) => {
       if (!currentUid) return;
-      await updateDoc(doc(db, "users", currentUid), {
-        kycStatus: "Under Review",
-        kycName: name,
-        dob: dob,
-        username: name,
-        kycMethod: "Aadhaar Front & Back"
-      });
-      await addDoc(collection(db, "kyc_requests"), {
-        uid: currentUid,
-        name: name,
-        dob: dob,
-        aadhaar: aadhaar,
-        method: "Aadhaar Front & Back",
-        frontImage: frontImg || "",
-        backImage: backImg || "",
-        status: "Pending",
-        createdAt: serverTimestamp()
-      });
+      await updateDoc(doc(db, "users", currentUid), { kycStatus: "Under Review", kycName: name, dob, username: name, kycMethod: "Aadhaar Front & Back" });
+      await addDoc(collection(db, "kyc_requests"), { uid: currentUid, name, dob, aadhaar, method: "Aadhaar Front & Back", frontImage: frontImg || "", backImage: backImg || "", status: "Pending", createdAt: serverTimestamp() });
     };
-
     window.createBattleDb = async (amt) => {
       if (!currentUid) return;
       await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
-      const ref = await addDoc(collection(db, "battles"), {
-        uid: currentUid,
-        name: window.username,
-        amount: amt,
-        win: Math.floor(amt * 1.95),
-        status: "open",
-        roomCode: "",
-        opponentUid: "",
-        opponentName: "",
-        creatorResult: "",
-        opponentResult: "",
-        creatorScreenshot: "",
-        opponentScreenshot: "",
-        createdAt: serverTimestamp()
-      });
-      await addDoc(collection(db, "transactions"), {
-        uid: currentUid,
-        type: "Battle Entry",
-        amount: "-" + amt,
-        status: "Open",
-        color: "text-orange-600",
-        createdAt: serverTimestamp()
-      });
+      const ref = await addDoc(collection(db, "battles"), { uid: currentUid, name: window.username, amount: amt, win: Math.floor(amt * 1.95), status: "open", roomCode: "", opponentUid: "", opponentName: "", creatorResult: "", opponentResult: "", creatorScreenshot: "", opponentScreenshot: "", createdAt: serverTimestamp() });
+      await addDoc(collection(db, "transactions"), { uid: currentUid, type: "Battle Entry", amount: "-" + amt, status: "Open", color: "text-orange-600", createdAt: serverTimestamp() });
       openTableView(ref.id);
     };
-
     window.cancelOpenBattle = async (bid, amt) => {
       if (!confirm("Cancel this battle and refund ₹" + amt + " to your wallet?")) return;
       await deleteDoc(doc(db, "battles", bid));
       await updateDoc(doc(db, "users", currentUid), { balance: increment(amt) });
-      await addDoc(collection(db, "transactions"), {
-        uid: currentUid,
-        type: "Battle Cancelled (Refund)",
-        amount: "+" + amt,
-        status: "Refunded",
-        color: "text-emerald-600",
-        createdAt: serverTimestamp()
-      });
+      await addDoc(collection(db, "transactions"), { uid: currentUid, type: "Battle Cancelled (Refund)", amount: "+" + amt, status: "Refunded", color: "text-emerald-600", createdAt: serverTimestamp() });
       backToLobby();
     };
-
     window.joinBattle = async (bid, amt) => {
       if (amt > window.balance) return alert("Insufficient balance! Please add cash first.");
       if (!confirm("Join this ₹" + amt + " battle?")) return;
       await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
-      await updateDoc(doc(db, "battles", bid), {
-        status: "running",
-        opponentUid: currentUid,
-        opponentName: window.username
-      });
-      await addDoc(collection(db, "transactions"), {
-        uid: currentUid,
-        type: "Battle Joined",
-        amount: "-" + amt,
-        status: "Running",
-        color: "text-orange-600",
-        createdAt: serverTimestamp()
-      });
+      await updateDoc(doc(db, "battles", bid), { status: "running", opponentUid: currentUid, opponentName: window.username });
+      await addDoc(collection(db, "transactions"), { uid: currentUid, type: "Battle Joined", amount: "-" + amt, status: "Running", color: "text-orange-600", createdAt: serverTimestamp() });
       openTableView(bid);
     };
-
     window.saveRoomCode = async (bid) => {
-      const input = document.getElementById("rc-" + bid);
-      const val = input.value.trim();
-
-      if (!/^\d{8}$/.test(val)) {
-        return alert("Auto-Bot Error:\nPlease enter a valid 8-digit Ludo King room code (numbers only, no spaces).");
-      }
-      if (/^(\d)\1{7}$/.test(val)) {
-        return alert("Auto-Bot Error:\nInvalid room code! Repeated digits are not allowed.");
-      }
-      const fakeCodes = ["12345678", "87654321", "01234567", "11223344", "12341234"];
-      if (fakeCodes.includes(val)) {
-        return alert("Auto-Bot Error:\nThis fake room code is blocked! Please enter the real Ludo King room code.");
-      }
-
+      const val = document.getElementById("rc-" + bid).value.trim();
+      if (!/^\d{8}$/.test(val)) return alert("Enter a valid 8-digit Ludo King room code.");
       await updateDoc(doc(db, "battles", bid), { roomCode: val });
       alert("Room code verified and saved!");
     };
-
     window.submitBattleResult = async (bid, role, result) => {
       if (!confirm("Confirm your result is '" + result + "'?")) return;
-      const updateData = role === "creator" ? { creatorResult: result } : { opponentResult: result };
-      await updateDoc(doc(db, "battles", bid), updateData);
+      await updateDoc(doc(db, "battles", bid), role === "creator" ? { creatorResult: result } : { opponentResult: result });
     };
-
-    window.openWinModal = (bid, role) => {
-      activeWinBid = bid;
-      activeWinRole = role;
-      winScreenshotData = "";
-      document.getElementById("winFileInput").value = "";
-      document.getElementById("winPreview").classList.add("hidden");
-      document.getElementById("winModal").classList.remove("hidden");
-    };
-
-    window.closeWinModal = () => {
-      document.getElementById("winModal").classList.add("hidden");
-    };
-
+    window.openWinModal = (bid, role) => { activeWinBid = bid; activeWinRole = role; winScreenshotData = ""; document.getElementById("winFileInput").value = ""; document.getElementById("winPreview").classList.add("hidden"); document.getElementById("winModal").classList.remove("hidden"); };
+    window.closeWinModal = () => { document.getElementById("winModal").classList.add("hidden"); };
     window.previewWinImage = (event) => {
       const file = event.target.files[0];
       if (!file) return;
@@ -1117,66 +846,28 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          const maxW = 700;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
+          const scale = Math.min(1, 700 / img.width);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           winScreenshotData = canvas.toDataURL("image/jpeg", 0.65);
           const preview = document.getElementById("winPreview");
-          preview.src = winScreenshotData;
-          preview.classList.remove("hidden");
+          preview.src = winScreenshotData; preview.classList.remove("hidden");
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     };
-
     window.submitWinWithProof = async () => {
       if (!winScreenshotData) return alert("Please upload your winning screenshot first!");
-      const btn = document.getElementById("submitWinBtn");
-      btn.disabled = true;
-      btn.innerText = "Uploading...";
-      try {
-        const updateData = activeWinRole === "creator"
-          ? { creatorResult: "WON", creatorScreenshot: winScreenshotData }
-          : { opponentResult: "WON", opponentScreenshot: winScreenshotData };
-        await updateDoc(doc(db, "battles", activeWinBid), updateData);
-        closeWinModal();
-        alert("Result and winning screenshot submitted! Admin will verify and settle payout.");
-      } catch (err) {
-        alert("Upload failed: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "Submit Result & Proof";
-      }
+      await updateDoc(doc(db, "battles", activeWinBid), activeWinRole === "creator" ? { creatorResult: "WON", creatorScreenshot: winScreenshotData } : { opponentResult: "WON", opponentScreenshot: winScreenshotData });
+      closeWinModal();
+      alert("Result and winning screenshot submitted!");
     };
-
-    window.submitDepositDb = async (amt, utr) => {
-      if (!currentUid) return;
-      await addDoc(collection(db, "transactions"), {
-        uid: currentUid,
-        type: "UPI Deposit (UTR: " + utr + ")",
-        amount: "+" + amt,
-        status: "Pending Verify",
-        color: "text-emerald-600",
-        utr: utr,
-        createdAt: serverTimestamp()
-      });
-    };
-
+    window.submitDepositDb = async (amt, utr) => { if (currentUid) await addDoc(collection(db, "transactions"), { uid: currentUid, type: "UPI Deposit (UTR: " + utr + ")", amount: "+" + amt, status: "Pending Verify", color: "text-emerald-600", utr, createdAt: serverTimestamp() }); };
     window.submitWithdrawDb = async (amt, upi) => {
       if (!currentUid) return;
       await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
-      await addDoc(collection(db, "transactions"), {
-        uid: currentUid,
-        type: "Withdraw (" + upi + ")",
-        amount: "-" + amt,
-        status: "Pending Admin Approval",
-        color: "text-red-600",
-        upi: upi,
-        createdAt: serverTimestamp()
-      });
+      await addDoc(collection(db, "transactions"), { uid: currentUid, type: "Withdraw (" + upi + ")", amount: "-" + amt, status: "Pending Admin Approval", color: "text-red-600", upi, createdAt: serverTimestamp() });
     };
   </script>
 
@@ -1188,79 +879,38 @@
     var isDark = false;
     var deferredPrompt = null;
 
-    document.querySelectorAll(".telegram-link").forEach(function(el) {
-      el.href = TELEGRAM_SUPPORT_URL;
-      el.target = "_blank";
-    });
-
-    window.addEventListener("beforeinstallprompt", function(e) {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
+    document.querySelectorAll(".telegram-link").forEach(function(el) { el.href = TELEGRAM_SUPPORT_URL; el.target = "_blank"; });
+    window.addEventListener("beforeinstallprompt", function(e) { e.preventDefault(); deferredPrompt = e; });
 
     function openAuthModal() { document.getElementById("authScreen").classList.remove("hidden"); }
     function closeAuthModal() { document.getElementById("authScreen").classList.add("hidden"); }
+    function copyText(txt) { navigator.clipboard.writeText(txt); alert("Room Code copied: " + txt); }
 
-    function copyText(txt) {
-      navigator.clipboard.writeText(txt);
-      alert("Room Code copied: " + txt);
-    }
-
-    // WITHDRAWAL TIMING LOCK (10:00 AM - 11:00 PM IST)
     function isWithdrawalWindowOpen() {
-      var now = new Date();
-      var istTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
-      var hour = istTime.getHours();
-      return hour >= 10 && hour < 23;
+      var istTime = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+      return istTime.getHours() >= 10 && istTime.getHours() < 23;
     }
-
     function updateWithdrawTimingUI() {
       var btn = document.getElementById("withdrawBtn");
       var notice = document.getElementById("withdrawTimeNotice");
       if (!btn || !notice) return;
-      if (isWithdrawalWindowOpen()) {
-        btn.disabled = false;
-        notice.classList.add("hidden");
-      } else {
-        btn.disabled = true;
-        notice.classList.remove("hidden");
-      }
+      var open = isWithdrawalWindowOpen();
+      btn.disabled = !open;
+      notice.classList.toggle("hidden", open);
     }
-
     function installApp() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
-      } else {
-        alert("To add this app to your home screen:\n\n1. Tap the 3 dots (⋮) in your browser.\n2. Select 'Add to Home screen' or 'Install app'.\n3. Tap 'Add'.");
-      }
+      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(function() { deferredPrompt = null; }); }
+      else alert("Tap browser menu (⋮) -> Add to Home screen.");
     }
-
-    function openMenu() {
-      document.getElementById("sidebarOverlay").classList.remove("hidden");
-      document.getElementById("sidebarDrawer").classList.remove("-translate-x-full");
-    }
-    function closeMenu() {
-      document.getElementById("sidebarOverlay").classList.add("hidden");
-      document.getElementById("sidebarDrawer").classList.add("-translate-x-full");
-    }
-    function hideAllViews() {
-      ["landingView", "homeView", "lobbyView", "tableView", "walletView", "historyView", "profileView", "referView", "supportView"].forEach(function(id) {
-        document.getElementById(id).classList.add("hidden");
-      });
-    }
+    function openMenu() { document.getElementById("sidebarOverlay").classList.remove("hidden"); document.getElementById("sidebarDrawer").classList.remove("-translate-x-full"); }
+    function closeMenu() { document.getElementById("sidebarOverlay").classList.add("hidden"); document.getElementById("sidebarDrawer").classList.add("-translate-x-full"); }
+    function hideAllViews() { ["landingView", "homeView", "lobbyView", "tableView", "walletView", "historyView", "profileView", "referView", "supportView"].forEach(function(id) { document.getElementById(id).classList.add("hidden"); }); }
     function menuGo(page) {
       closeMenu();
-      if (!window.isLoggedIn && page !== "support") {
-        openAuthModal();
-        return;
-      }
+      if (!window.isLoggedIn && page !== "support") return openAuthModal();
       hideAllViews();
       if (page === "home") document.getElementById("homeView").classList.remove("hidden");
-      if (page === "wallet") {
-        document.getElementById("walletView").classList.remove("hidden");
-        updateWithdrawTimingUI();
-      }
+      if (page === "wallet") { document.getElementById("walletView").classList.remove("hidden"); updateWithdrawTimingUI(); }
       if (page === "history") document.getElementById("historyView").classList.remove("hidden");
       if (page === "profile") document.getElementById("profileView").classList.remove("hidden");
       if (page === "refer") document.getElementById("referView").classList.remove("hidden");
@@ -1268,208 +918,81 @@
     }
     function showHome() { menuGo("home"); }
     function showWallet() { menuGo("wallet"); }
-    function openLobby(title) {
-      if (!window.isLoggedIn) return openAuthModal();
-      hideAllViews();
-      document.getElementById("lobbyView").classList.remove("hidden");
-      document.getElementById("lobbyTitle").innerText = "🏆 Open Battles (" + title + ") 🏆";
-    }
-
+    function openLobby(title) { if (!window.isLoggedIn) return openAuthModal(); hideAllViews(); document.getElementById("lobbyView").classList.remove("hidden"); document.getElementById("lobbyTitle").innerText = "🏆 Open Battles (" + title + ") 🏆"; }
     function toggleEditUsername() {
-      var input = document.getElementById("profileUsername");
-      var btn = document.getElementById("editNameBtn");
-      if (input.readOnly) {
-        input.readOnly = false;
-        input.className = "flex-1 bg-white border border-emerald-500 rounded-lg px-3 py-2 text-sm font-medium outline-none";
-        input.focus();
-        btn.innerText = "Save";
-      } else {
-        input.readOnly = true;
-        input.className = "flex-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none";
-        btn.innerText = "Edit";
-        if (window.saveUsername) window.saveUsername(input.value.trim());
-        alert("Username saved successfully!");
-      }
+      var input = document.getElementById("profileUsername"), btn = document.getElementById("editNameBtn");
+      if (input.readOnly) { input.readOnly = false; input.className = "flex-1 bg-white border border-emerald-500 rounded-lg px-3 py-2 text-sm font-medium outline-none"; input.focus(); btn.innerText = "Save"; }
+      else { input.readOnly = true; input.className = "flex-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium outline-none"; btn.innerText = "Edit"; if (window.saveUsername) window.saveUsername(input.value.trim()); alert("Username saved!"); }
     }
-
-    // AADHAAR KYC FUNCTIONS (FRONT + BACK + NAME + DOB)
-    function openKycModal() {
-      window.kycFrontData = "";
-      window.kycBackData = "";
-      document.getElementById("kycFrontInput").value = "";
-      document.getElementById("kycBackInput").value = "";
-      document.getElementById("kycFrontPreview").classList.add("hidden");
-      document.getElementById("kycBackPreview").classList.add("hidden");
-      document.getElementById("kycConsent").checked = false;
-      document.getElementById("kycModal").classList.remove("hidden");
-    }
+    function openKycModal() { window.kycFrontData = ""; window.kycBackData = ""; document.getElementById("kycFrontPreview").classList.add("hidden"); document.getElementById("kycBackPreview").classList.add("hidden"); document.getElementById("kycModal").classList.remove("hidden"); }
     function closeKycModal() { document.getElementById("kycModal").classList.add("hidden"); }
-
     function previewKycImage(event, side) {
-      var file = event.target.files[0];
-      if (!file) return;
+      var file = event.target.files[0]; if (!file) return;
       var reader = new FileReader();
       reader.onload = function(e) {
         var img = new Image();
         img.onload = function() {
-          var canvas = document.createElement("canvas");
-          var maxW = 700;
-          var scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
+          var canvas = document.createElement("canvas"), scale = Math.min(1, 700 / img.width);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           var dataUrl = canvas.toDataURL("image/jpeg", 0.65);
-
-          if (side === "front") {
-            window.kycFrontData = dataUrl;
-            var fp = document.getElementById("kycFrontPreview");
-            fp.src = dataUrl;
-            fp.classList.remove("hidden");
-          } else {
-            window.kycBackData = dataUrl;
-            var bp = document.getElementById("kycBackPreview");
-            bp.src = dataUrl;
-            bp.classList.remove("hidden");
-          }
+          if (side === "front") { window.kycFrontData = dataUrl; var fp = document.getElementById("kycFrontPreview"); fp.src = dataUrl; fp.classList.remove("hidden"); }
+          else { window.kycBackData = dataUrl; var bp = document.getElementById("kycBackPreview"); bp.src = dataUrl; bp.classList.remove("hidden"); }
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
-
     function submitKyc() {
-      var name = document.getElementById("kycName").value.trim();
-      var dob = document.getElementById("kycDob").value;
-      var num = document.getElementById("kycAadhaar").value.trim();
-      var consent = document.getElementById("kycConsent").checked;
-
-      if (name.length < 3) return alert("Please enter your full name as on Aadhaar.");
-      if (!dob) return alert("Please select your Date of Birth.");
-      if (!/^\d{12}$/.test(num)) return alert("Please enter a valid 12-digit Aadhaar number.");
-      if (!window.kycFrontData) return alert("Please upload the FRONT side photo of your Aadhaar.");
-      if (!window.kycBackData) return alert("Please upload the BACK side photo of your Aadhaar.");
-      if (!consent) return alert("Please tick the confirmation checkbox.");
-
+      var name = document.getElementById("kycName").value.trim(), dob = document.getElementById("kycDob").value, num = document.getElementById("kycAadhaar").value.trim(), consent = document.getElementById("kycConsent").checked;
+      if (name.length < 3 || !dob || !/^\d{12}$/.test(num) || !window.kycFrontData || !window.kycBackData || !consent) return alert("Please fill all KYC fields and upload both Front & Back photos.");
       if (window.submitKycDb) window.submitKycDb(name, dob, num, window.kycFrontData, window.kycBackData);
-      closeKycModal();
-      alert("KYC submitted with Front & Back photos! Admin will verify soon.");
+      closeKycModal(); alert("KYC submitted!");
     }
-
     function openPolicy(type) {
       closeMenu();
-      var titleEl = document.getElementById("policyTitle");
-      var contentEl = document.getElementById("policyContent");
-      if (type === "terms") {
-        titleEl.innerText = "Terms & Conditions";
-        contentEl.innerHTML = "<p>Welcome to <b>Shikraya Ludo Players</b>. Only 18+ users are allowed. Residents of restricted states cannot play paid matches. A 5% platform fee applies on winnings, and referral bonus is 2%.</p>";
-      } else if (type === "gst") {
-        titleEl.innerText = "GST Policy";
-        contentEl.innerHTML = "<p>Applicable Indian GST guidelines are followed on deposits with transparent records in your History section.</p>";
-      } else if (type === "privacy") {
-        titleEl.innerText = "Privacy Policy";
-        contentEl.innerHTML = "<p>Your personal data is kept secure and used strictly for KYC verification, payments, and match support.</p>";
-      } else if (type === "refund") {
-        titleEl.innerText = "Refund Policy";
-        contentEl.innerHTML = "<p>Cancelled matches are refunded automatically. Verified duplicate or failed UPI deposits are refunded within 5–7 working days.</p>";
-      } else {
-        titleEl.innerText = "Game Rules & Format";
-        contentEl.innerHTML =
-          "<div class='space-y-2'>" +
-          "<div class='bg-emerald-50 border border-emerald-200 rounded-lg p-2.5'>" +
-          "<p><b>⚔️ Format:</b> 1v1 Battle (Max <b>2 Players</b>)</p>" +
-          "<p><b>🎲 Tokens:</b> 4 tokens each — all open at the start</p>" +
-          "<p><b>⏰ Timer:</b> 10-minute match duration</p>" +
-          "</div>" +
-          "<ul class='list-disc pl-4 space-y-1.5 text-gray-700'>" +
-          "<li><b>Objective:</b> Move all 4 tokens home before your opponent.</li>" +
-          "<li><b>Movement:</b> Roll the dice to move. Rolling a <b>6</b> gives an extra turn.</li>" +
-          "<li><b>Capture:</b> Capture an opponent's token to send it back and earn extra points.</li>" +
-          "<li><b>Safe Zones:</b> Marked star spots protect your tokens.</li>" +
-          "<li><b>Proof:</b> Winners must upload an unedited winning screenshot using the 'I Won' button.</li>" +
-          "</ul>" +
-          "<div class='bg-amber-50 border border-amber-200 rounded-lg p-2 text-[11px] text-amber-800'>" +
-          "<b>Fee:</b> 5% | <b>Referral:</b> 2% | <b>Min Withdraw:</b> ₹300 (10 AM – 11 PM)." +
-          "</div></div>";
-      }
+      var t = document.getElementById("policyTitle"), c = document.getElementById("policyContent");
+      t.innerText = type.toUpperCase() + " Policy";
+      c.innerHTML = "<p>Platform fee: 5% | Referral: 2% | Min Withdraw: ₹300 (10 AM – 11 PM IST). Play responsibly (18+).</p>";
       document.getElementById("policyModal").classList.remove("hidden");
     }
-    function openRules() { openPolicy("rules"); }
+    function openRules() { openPolicy("Rules"); }
     function closePolicy() { document.getElementById("policyModal").classList.add("hidden"); }
-
-    function copyRef() {
-      navigator.clipboard.writeText("SHIKRAYA26");
-      alert("Referral code SHIKRAYA26 copied!");
-    }
-    function copyRefLink() {
-      navigator.clipboard.writeText("https://shikrayaludo.in/?ref=SHIKRAYA26");
-      alert("Invite link copied!");
-    }
-
+    function copyRef() { navigator.clipboard.writeText("SHIKRAYA26"); alert("Copied!"); }
+    function copyRefLink() { navigator.clipboard.writeText("https://shikrayaludo.in/?ref=SHIKRAYA26"); alert("Link copied!"); }
     function openQrModal() {
       var amt = parseInt(document.getElementById("addAmt").value, 10);
-      if (!amt || amt < 10) return alert("Minimum deposit amount is ₹10.");
-      window.pendingAmount = amt;
-      document.getElementById("qrAmountText").innerText = amt;
+      if (!amt || amt < 10) return alert("Min deposit ₹10.");
+      window.pendingAmount = amt; document.getElementById("qrAmountText").innerText = amt;
       var upiLink = "upi://pay?pa=" + encodeURIComponent(MERCHANT_UPI) + "&pn=" + encodeURIComponent(MERCHANT_NAME) + "&am=" + amt + "&cu=INR";
       document.getElementById("qrImage").src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(upiLink);
       document.getElementById("qrModal").classList.remove("hidden");
     }
-    function closeQrModal() {
-      document.getElementById("qrModal").classList.add("hidden");
-      document.getElementById("utrInput").value = "";
-    }
+    function closeQrModal() { document.getElementById("qrModal").classList.add("hidden"); document.getElementById("utrInput").value = ""; }
     function confirmPayment() {
       var utr = document.getElementById("utrInput").value.trim();
-      if (utr.length < 8) return alert("Please enter a valid UTR / Reference number.");
+      if (utr.length < 8) return alert("Enter valid UTR.");
       if (window.submitDepositDb) window.submitDepositDb(window.pendingAmount, utr);
-      document.getElementById("addAmt").value = "";
-      closeQrModal();
-      alert("Deposit request of ₹" + window.pendingAmount + " submitted! Balance will be credited after admin verification.");
+      document.getElementById("addAmt").value = ""; closeQrModal(); alert("Deposit request submitted!");
     }
-
     function withdrawCash() {
-      if (!isWithdrawalWindowOpen()) {
-        return alert("Withdrawals are open only between 10:00 AM and 11:00 PM IST.");
-      }
-      var amt = parseInt(document.getElementById("withdrawAmt").value, 10);
-      var upi = document.getElementById("upiId").value.trim();
-      if (!upi) return alert("Please enter your UPI ID.");
-      if (!amt || amt < 300) return alert("Minimum withdrawal amount is ₹300.");
-      if (amt > window.balance) return alert("Insufficient wallet balance!");
+      if (!isWithdrawalWindowOpen()) return alert("Withdrawals open 10 AM – 11 PM IST.");
+      var amt = parseInt(document.getElementById("withdrawAmt").value, 10), upi = document.getElementById("upiId").value.trim();
+      if (!upi || !amt || amt < 300 || amt > window.balance) return alert("Check UPI, Min ₹300, and balance.");
       if (window.submitWithdrawDb) window.submitWithdrawDb(amt, upi);
-      document.getElementById("withdrawAmt").value = "";
-      document.getElementById("upiId").value = "";
-      alert("Withdrawal request of ₹" + amt + " submitted successfully!");
+      document.getElementById("withdrawAmt").value = ""; document.getElementById("upiId").value = ""; alert("Withdrawal submitted!");
     }
-
     function addBattle() {
-      var input = document.getElementById("betAmount");
-      var amt = parseInt(input.value, 10);
-      if (!amt || amt < 50) return alert("Minimum battle amount is ₹50.");
-      if (amt > window.balance) return alert("Insufficient wallet balance!");
+      var input = document.getElementById("betAmount"), amt = parseInt(input.value, 10);
+      if (!amt || amt < 50 || amt > window.balance) return alert("Min battle ₹50 and check balance.");
       if (window.createBattleDb) window.createBattleDb(amt);
       input.value = "";
     }
-
     function toggleTheme() {
       isDark = !isDark;
-      var body = document.getElementById("appBody");
-      var panel = document.getElementById("mobilePanel");
-      var header = document.getElementById("topHeader");
-      var btn = document.getElementById("themeBtn");
-      if (isDark) {
-        body.className = "bg-slate-900 text-white min-h-screen transition-colors duration-200";
-        panel.className = "w-full md:w-[420px] min-h-screen bg-slate-800 shadow-xl border-r border-slate-700 flex flex-col justify-between transition-colors duration-200";
-        header.className = "flex items-center justify-between px-3 py-2.5 border-b border-slate-700 bg-slate-800 sticky top-0 z-10";
-        btn.innerText = "🌙";
-      } else {
-        body.className = "bg-gray-50 text-gray-900 min-h-screen transition-colors duration-200";
-        panel.className = "w-full md:w-[420px] min-h-screen bg-white shadow-xl border-r border-gray-200 flex flex-col justify-between transition-colors duration-200";
-        header.className = "flex items-center justify-between px-3 py-2.5 border-b border-gray-200 bg-white sticky top-0 z-10";
-        btn.innerText = "☀️";
-      }
+      document.getElementById("appBody").className = isDark ? "bg-slate-900 text-white min-h-screen" : "bg-gray-50 text-gray-900 min-h-screen";
+      document.getElementById("themeBtn").innerText = isDark ? "🌙" : "☀️";
     }
-
     updateWithdrawTimingUI();
   </script>
 </body>
