@@ -465,7 +465,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE LIVE INTEGRATION -->
+  <!-- FIREBASE + MSG91 APPS SCRIPT PROXY INTEGRATION -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -484,10 +484,9 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDCXFATxt5qlFGvA1GTtFsAuZJwXdnF2_U3lBW0j0ZsWcsrwQknGe-qsoT-1ZhIIK7/exec";
+    const MSG91_PROXY_URL = "https://script.google.com/macros/s/AKfycbxwbX6fIaQ8RjzEUPX4xoRpNppj58wSRJoBPFjJ4Vs8ordUpNP9loSHqc1DjIoOj04E/exec";
     let pendingPhone = "";
     let pendingRawPhone = "";
-    let otpChallengeId = "";
 
     let currentUid = null;
     let latestBattles = {};
@@ -516,12 +515,12 @@
       document.getElementById("walletBalance").innerText = window.balance.toFixed(2);
     }
 
-    // FIXED OTP SEND: Real JSON response check (no blind no-cors)
+    // MSG91 SEND OTP VIA APPS SCRIPT
     window.sendOtp = async () => {
       hideAuthError();
       const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
       if (!/^[6-9]\d{9}$/.test(rawPhone)) {
-        return showAuthError("Please enter a valid 10-digit Indian mobile number.");
+        return showAuthError("सही 10 अंकों का मोबाइल नंबर डालें।");
       }
 
       pendingRawPhone = rawPhone;
@@ -534,7 +533,7 @@
       btn.innerText = "Sending OTP...";
 
       try {
-        const res = await fetch(OTP_SCRIPT_URL, {
+        const res = await fetch(MSG91_PROXY_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "send_otp", phone: rawPhone })
@@ -545,16 +544,15 @@
         try { data = JSON.parse(rawText); } catch (_) {}
 
         if (!res.ok || data.ok === false || data.status === false) {
-          throw new Error(data.error || data.message || `Gateway error (${res.status}). Check Apps Script / Fast2SMS DLT.`);
+          throw new Error(data.error || data.message || `MSG91 proxy error (${res.status})`);
         }
 
-        otpChallengeId = data.txId || data.request_id || data.sessionId || "verified_flow";
         document.getElementById("otpPhoneDisplay").innerText = pendingPhone;
         document.getElementById("phoneStep").classList.add("hidden");
         document.getElementById("otpStep").classList.remove("hidden");
         document.getElementById("loginOtp").focus();
       } catch (err) {
-        showAuthError("OTP failed: " + (err.message || "CORS/Network error in Apps Script."));
+        showAuthError("OTP failed: " + (err.message || "Network error"));
       } finally {
         btn.disabled = false;
         if (resendBtn) resendBtn.disabled = false;
@@ -562,22 +560,22 @@
       }
     };
 
-    // FIXED OTP VERIFY: Server/Apps Script verification + Firebase session sync
+    // MSG91 VERIFY OTP VIA APPS SCRIPT
     window.verifyOtp = async () => {
       hideAuthError();
       const code = document.getElementById("loginOtp").value.trim().replace(/\D/g, "");
-      if (!/^\d{4,6}$/.test(code)) return showAuthError("Please enter a valid OTP code.");
-      if (!pendingRawPhone) return showAuthError("Please request OTP again.");
+      if (!/^\d{4,6}$/.test(code)) return showAuthError("सही OTP डालें।");
+      if (!pendingRawPhone) return showAuthError("पहले Send OTP दबाएं।");
 
       const btn = document.getElementById("verifyOtpBtn");
       btn.disabled = true;
       btn.innerText = "Verifying...";
 
       try {
-        const res = await fetch(OTP_SCRIPT_URL, {
+        const res = await fetch(MSG91_PROXY_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "verify_otp", phone: pendingRawPhone, otp: code, txId: otpChallengeId })
+          body: JSON.stringify({ action: "verify_otp", phone: pendingRawPhone, otp: code })
         });
 
         const rawText = await res.text();
@@ -589,8 +587,6 @@
         }
 
         localStorage.setItem("shikraya_phone", pendingPhone);
-        localStorage.setItem("shikraya_verified_at", String(Date.now()));
-
         if (!auth.currentUser) {
           await signInAnonymously(auth);
         }
@@ -616,7 +612,6 @@
       if (!confirm("Are you sure you want to log out?")) return;
       try {
         localStorage.removeItem("shikraya_phone");
-        localStorage.removeItem("shikraya_verified_at");
         window.isLoggedIn = false;
         currentUid = null;
         await signOut(auth);
