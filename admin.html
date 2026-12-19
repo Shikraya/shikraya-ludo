@@ -241,7 +241,6 @@
       btn.disabled = true;
       btn.innerText = "Checking PIN...";
 
-      // Always fetch latest PIN from Firebase first (fixes password change bug)
       if (window.fetchLatestAdminPin) {
         await window.fetchLatestAdminPin();
       }
@@ -609,7 +608,7 @@
         try {
           await signInAnonymously(auth);
         } catch (err) {
-          document.getElementById("connStatus").innerText = "Auth Error — Login on main site first";
+          document.getElementById("connStatus").innerText = "Auth Error: " + (err.code || err.message);
           document.getElementById("connStatus").className = "text-[11px] text-red-400 font-semibold";
         }
       }
