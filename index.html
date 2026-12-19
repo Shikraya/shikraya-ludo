@@ -465,7 +465,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE + MSG91 APPS SCRIPT PROXY INTEGRATION -->
+  <!-- FIREBASE + OTP APPS SCRIPT PROXY INTEGRATION -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -484,9 +484,10 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const MSG91_PROXY_URL = "https://script.google.com/macros/s/AKfycbxwbX6fIaQ8RjzEUPX4xoRpNppj58wSRJoBPFjJ4Vs8ordUpNP9loSHqc1DjIoOj04E/exec";
+    const OTP_PROXY_URL = "https://script.google.com/macros/s/AKfycbxdQFXaIkdUrpF33o5JC9xzCLqibWoN1lVbs2w0VDqJ2tnF-bk0IUEK0Eyf-RqdFp4n/exec";
     let pendingPhone = "";
     let pendingRawPhone = "";
+    let otpChallengeId = "";
 
     let currentUid = null;
     let latestBattles = {};
@@ -515,7 +516,7 @@
       document.getElementById("walletBalance").innerText = window.balance.toFixed(2);
     }
 
-    // MSG91 SEND OTP VIA APPS SCRIPT
+    // SEND OTP VIA APPS SCRIPT
     window.sendOtp = async () => {
       hideAuthError();
       const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
@@ -533,7 +534,7 @@
       btn.innerText = "Sending OTP...";
 
       try {
-        const res = await fetch(MSG91_PROXY_URL, {
+        const res = await fetch(OTP_PROXY_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "send_otp", phone: rawPhone })
@@ -544,10 +545,12 @@
         try { data = JSON.parse(rawText); } catch (_) {}
 
         if (!res.ok || data.ok === false || data.status === false) {
-          throw new Error(data.error || data.message || `MSG91 proxy error (${res.status})`);
+          throw new Error(data.error || data.message || `OTP proxy error (${res.status})`);
         }
 
-        document.getElementById("otpPhoneDisplay").innerText = pendingPhone;
+        otpChallengeId = data.requestId || data.txId || data.request_id || data.sessionId || "";
+        const reqInfo = otpChallengeId ? ` (Ref: ${otpChallengeId})` : "";
+        document.getElementById("otpPhoneDisplay").innerText = pendingPhone + reqInfo;
         document.getElementById("phoneStep").classList.add("hidden");
         document.getElementById("otpStep").classList.remove("hidden");
         document.getElementById("loginOtp").focus();
@@ -560,7 +563,7 @@
       }
     };
 
-    // MSG91 VERIFY OTP VIA APPS SCRIPT
+    // VERIFY OTP VIA APPS SCRIPT
     window.verifyOtp = async () => {
       hideAuthError();
       const code = document.getElementById("loginOtp").value.trim().replace(/\D/g, "");
@@ -572,10 +575,10 @@
       btn.innerText = "Verifying...";
 
       try {
-        const res = await fetch(MSG91_PROXY_URL, {
+        const res = await fetch(OTP_PROXY_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "verify_otp", phone: pendingRawPhone, otp: code })
+          body: JSON.stringify({ action: "verify_otp", phone: pendingRawPhone, otp: code, txId: otpChallengeId })
         });
 
         const rawText = await res.text();
@@ -603,6 +606,7 @@
 
     window.resetPhoneStep = () => {
       hideAuthError();
+      otpChallengeId = "";
       document.getElementById("otpStep").classList.add("hidden");
       document.getElementById("phoneStep").classList.remove("hidden");
       document.getElementById("loginOtp").value = "";
