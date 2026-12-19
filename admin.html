@@ -136,35 +136,51 @@
 
     <!-- 8. APP SETTINGS -->
     <section id="tab-settings" class="hidden">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 max-w-xl space-y-3 text-xs">
-        <h2 class="font-black text-base text-emerald-400">Live App Configuration</h2>
-        <div>
-          <label class="block text-slate-400 font-bold mb-1">Merchant UPI ID</label>
-          <input id="cfgUpi" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono outline-none" />
-        </div>
-        <div>
-          <label class="block text-slate-400 font-bold mb-1">Custom QR / Barcode Image (Optional)</label>
-          <input id="cfgQrFile" type="file" accept="image/*" onchange="previewAdminQr(event)" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white file:font-bold" />
-          <div class="mt-2 flex items-center gap-3">
-            <img id="cfgQrPreview" src="" alt="QR Preview" class="hidden w-24 h-24 object-contain bg-slate-950 border border-slate-700 rounded-xl p-1" />
-            <button type="button" onclick="clearAdminQr()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Use Auto UPI QR</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+      <div class="grid lg:grid-cols-2 gap-4 max-w-4xl">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 text-xs">
+          <h2 class="font-black text-base text-emerald-400">Live App Configuration</h2>
           <div>
-            <label class="block text-slate-400 font-bold mb-1">Signup Bonus (₹)</label>
-            <input id="cfgBonus" type="number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            <label class="block text-slate-400 font-bold mb-1">Merchant UPI ID</label>
+            <input id="cfgUpi" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono outline-none" />
           </div>
           <div>
-            <label class="block text-slate-400 font-bold mb-1">Min Withdraw (₹)</label>
-            <input id="cfgMinWithdraw" type="number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            <label class="block text-slate-400 font-bold mb-1">Custom QR / Barcode Image (Optional)</label>
+            <input id="cfgQrFile" type="file" accept="image/*" onchange="previewAdminQr(event)" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white file:font-bold" />
+            <div class="mt-2 flex items-center gap-3">
+              <img id="cfgQrPreview" src="" alt="QR Preview" class="hidden w-24 h-24 object-contain bg-slate-950 border border-slate-700 rounded-xl p-1" />
+              <button type="button" onclick="clearAdminQr()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Use Auto UPI QR</button>
+            </div>
           </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 font-bold mb-1">Signup Bonus (₹)</label>
+              <input id="cfgBonus" type="number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 font-bold mb-1">Min Withdraw (₹)</label>
+              <input id="cfgMinWithdraw" type="number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">Notice Banner Text</label>
+            <textarea id="cfgNotice" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></textarea>
+          </div>
+          <button type="button" onclick="saveAppSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">Save Settings</button>
         </div>
-        <div>
-          <label class="block text-slate-400 font-bold mb-1">Notice Banner Text</label>
-          <textarea id="cfgNotice" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></textarea>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 text-xs h-fit">
+          <h2 class="font-black text-base text-indigo-400">Admin Panel Password Change</h2>
+          <p class="text-slate-400">Admin access password update karo (SHA-256 hash <code>config/admin_auth</code> mein save hoga).</p>
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">New Admin Password</label>
+            <input id="adminNewPass" type="password" placeholder="Min 6 characters" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 font-bold mb-1">Confirm New Password</label>
+            <input id="adminConfirmPass" type="password" placeholder="Re-enter password" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          </div>
+          <button type="button" onclick="changeAdminPassword()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold">Update Admin Password</button>
         </div>
-        <button type="button" onclick="saveAppSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">Save Settings</button>
       </div>
     </section>
 
@@ -223,6 +239,11 @@
     const norm10 = (v) => String(v || "").replace(/\D/g, "").slice(-10);
     const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const tsMs = (v) => (v && typeof v.toMillis === "function" ? v.toMillis() : (v?.seconds ? v.seconds * 1000 : 0));
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
 
     async function safeLoadOrdered(colName) {
       try {
@@ -376,11 +397,26 @@
     window.resetPasswordHash = async (docId) => {
       const newPass = prompt("Enter new password (min 6 chars) for user " + docId + ":");
       if (!newPass || newPass.length < 6) return alert("Password must be at least 6 characters.");
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(newPass));
-      const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      const hash = await sha256Hex(newPass);
       await updateDoc(doc(db, "users", docId), { passwordHash: hash });
       await writeAudit("RESET_PASSWORD", docId);
       alert("Password updated.");
+    };
+
+    window.changeAdminPassword = async () => {
+      const p1 = document.getElementById("adminNewPass").value || "";
+      const p2 = document.getElementById("adminConfirmPass").value || "";
+      if (p1.length < 6) return alert("Admin password kam se kam 6 characters ka hona chahiye.");
+      if (p1 !== p2) return alert("Dono password match nahi kar rahe.");
+      const hash = await sha256Hex(p1);
+      await setDoc(doc(db, "config", "admin_auth"), {
+        passwordHash: hash,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      document.getElementById("adminNewPass").value = "";
+      document.getElementById("adminConfirmPass").value = "";
+      await writeAudit("CHANGE_ADMIN_PASSWORD", "config/admin_auth");
+      alert("Admin panel password update ho gaya.");
     };
 
     window.renderLocks = () => {
