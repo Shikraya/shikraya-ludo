@@ -28,10 +28,9 @@
       <div class="text-center space-y-2">
         <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 mx-auto rounded-full border-4 border-yellow-400 shadow object-cover" />
         <h1 class="text-xl font-black tracking-tight">Shikraya Ludo Players</h1>
-        <p class="text-xs text-gray-500">Login or create account with mobile &amp; password (₹10 bonus!)</p>
+        <p class="text-xs text-gray-500">1 mobile = 1 ID. Login or create account with mobile &amp; password.</p>
       </div>
 
-      <!-- Mode Switch -->
       <div class="grid grid-cols-2 bg-gray-100 p-1 rounded-xl text-xs font-extrabold">
         <button type="button" id="tabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-lg bg-white text-gray-900 shadow">Login</button>
         <button type="button" id="tabSignup" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-gray-500">Create Account</button>
@@ -51,9 +50,15 @@
           <input id="loginPassword" type="password" placeholder="Min 6 characters" onkeydown="if(event.key==='Enter') submitAuth()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-blue-500" />
         </div>
 
-        <div id="confirmPassWrap" class="hidden">
-          <label class="font-bold text-gray-700 block mb-1">Confirm Password</label>
-          <input id="loginConfirmPassword" type="password" placeholder="Re-enter password" onkeydown="if(event.key==='Enter') submitAuth()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-blue-500" />
+        <div id="confirmPassWrap" class="hidden space-y-3">
+          <div>
+            <label class="font-bold text-gray-700 block mb-1">Confirm Password</label>
+            <input id="loginConfirmPassword" type="password" placeholder="Re-enter password" onkeydown="if(event.key==='Enter') submitAuth()" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="font-bold text-gray-700 block mb-1">Referral Code (Optional)</label>
+            <input id="signupRefCode" type="text" placeholder="e.g. SL123456" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase outline-none focus:border-blue-500" />
+          </div>
         </div>
 
         <button type="button" id="authSubmitBtn" onclick="submitAuth()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-extrabold text-sm transition shadow">
@@ -333,10 +338,10 @@
           <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
             <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Metrics</div>
             <div class="p-3 grid grid-cols-2 gap-2.5 text-xs">
-              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">⚔️ Games Played</p><p class="text-lg font-extrabold mt-1">0</p></div>
-              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">🪙 Chips Won</p><p class="text-lg font-extrabold mt-1 text-emerald-600">0.00</p></div>
-              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">👥 Referral Earning</p><p class="text-lg font-extrabold mt-1">0</p></div>
-              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">⚠️ Penalty</p><p class="text-lg font-extrabold mt-1 text-red-500">0</p></div>
+              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">⚔️ Games Played</p><p id="metricGames" class="text-lg font-extrabold mt-1">0</p></div>
+              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">🪙 Chips Won</p><p id="metricWon" class="text-lg font-extrabold mt-1 text-emerald-600">0.00</p></div>
+              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">👥 Referral Earning</p><p id="metricRef" class="text-lg font-extrabold mt-1">0</p></div>
+              <div class="border border-gray-200 rounded-xl p-3"><p class="text-gray-500 font-medium">⚠️ Penalty</p><p id="metricPenalty" class="text-lg font-extrabold mt-1 text-red-500">0</p></div>
             </div>
           </div>
 
@@ -348,8 +353,8 @@
           <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden text-gray-900">
             <div class="bg-gray-50 border-b border-gray-200 px-4 py-2.5 text-center font-bold text-sm">Your Referral Earnings</div>
             <div class="grid grid-cols-2 divide-x divide-gray-200 py-4 text-center">
-              <div><p class="text-xs font-semibold text-gray-500">Referred Players</p><p class="text-xl font-extrabold mt-1">0</p></div>
-              <div><p class="text-xs font-semibold text-gray-500">Referral Earning</p><p class="text-xl font-extrabold mt-1 text-emerald-600">₹0</p></div>
+              <div><p class="text-xs font-semibold text-gray-500">Referred Players</p><p id="refCountText" class="text-xl font-extrabold mt-1">0</p></div>
+              <div><p class="text-xs font-semibold text-gray-500">Referral Earning</p><p id="refEarnText" class="text-xl font-extrabold mt-1 text-emerald-600">₹0</p></div>
             </div>
           </div>
 
@@ -368,8 +373,8 @@
 
               <p class="text-xs font-extrabold text-gray-400">OR</p>
 
-              <a href="https://wa.me/?text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players%20and%20get%20%E2%82%B910%20bonus!%20Use%20code%20SHIKRAYA26:%20https://shikrayaludo.in/" target="_blank" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-bold">💬 Share on WhatsApp</a>
-              <a href="https://t.me/share/url?url=https://shikrayaludo.in/&text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players!%20Use%20code%20SHIKRAYA26" target="_blank" class="block w-full bg-zinc-900 hover:bg-zinc-800 text-white py-2.5 rounded-lg text-sm font-bold">✈️ Share on Telegram</a>
+              <a id="waShareLink" href="https://wa.me/?text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players%20and%20get%20%E2%82%B910%20bonus!%20https://shikrayaludo.in/" target="_blank" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-sm font-bold">💬 Share on WhatsApp</a>
+              <a id="tgShareLink" href="https://t.me/share/url?url=https://shikrayaludo.in/&text=Play%20Ludo%20on%20Shikraya%20Ludo%20Players!" target="_blank" class="block w-full bg-zinc-900 hover:bg-zinc-800 text-white py-2.5 rounded-lg text-sm font-bold">✈️ Share on Telegram</a>
               <button type="button" onclick="copyRefLink()" class="w-full bg-gray-500 hover:bg-gray-600 text-white py-2.5 rounded-lg text-sm font-bold">📋 Copy Invite Link</button>
             </div>
           </div>
@@ -406,18 +411,18 @@
     </div>
   </div>
 
-  <!-- AADHAAR KYC VERIFICATION MODAL -->
+  <!-- KYC VERIFICATION MODAL -->
   <div id="kycModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl my-auto">
       <div class="flex justify-between items-center border-b pb-2">
-        <div class="flex items-center gap-2"><span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded">KYC</span><h3 class="font-extrabold text-base text-blue-800">Aadhaar Verification</h3></div>
+        <div class="flex items-center gap-2"><span class="bg-blue-600 text-white text-xs font-black px-2 py-0.5 rounded">KYC</span><h3 class="font-extrabold text-base text-blue-800">ID Verification</h3></div>
         <button type="button" onclick="closeKycModal()" class="text-xl font-bold text-gray-500">✕</button>
       </div>
 
       <div class="space-y-2.5 text-left text-xs">
-        <div><label class="font-bold text-gray-700 block mb-1">Full Name (As on Aadhaar)</label><input id="kycName" type="text" placeholder="Enter your full name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" /></div>
-        <div><label class="font-bold text-gray-700 block mb-1">Date of Birth (As on Aadhaar)</label><input id="kycDob" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" /></div>
-        <div><label class="font-bold text-gray-700 block mb-1">12-Digit Aadhaar Number</label><input id="kycAadhaar" type="tel" maxlength="12" placeholder="Enter 12-digit number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" /></div>
+        <div><label class="font-bold text-gray-700 block mb-1">Full Name (As on ID)</label><input id="kycName" type="text" placeholder="Enter your full name" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" /></div>
+        <div><label class="font-bold text-gray-700 block mb-1">Date of Birth</label><input id="kycDob" type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" /></div>
+        <div><label class="font-bold text-gray-700 block mb-1">12-Digit ID Number</label><input id="kycAadhaar" type="tel" maxlength="12" placeholder="Enter 12-digit number" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-blue-500" /></div>
         <div class="grid grid-cols-2 gap-2 pt-1">
           <div>
             <label class="font-bold text-gray-700 block mb-1 text-[11px]">Front Side Photo</label>
@@ -432,7 +437,7 @@
             <img id="kycBackPreview" src="" alt="Back Preview" class="hidden w-full h-24 object-cover rounded-lg border border-gray-200 mt-1.5" />
           </div>
         </div>
-        <label class="flex items-start gap-2 pt-1 cursor-pointer"><input id="kycConsent" type="checkbox" class="mt-0.5 accent-blue-600" /><span class="text-[10px] text-gray-600">I confirm my Name, DOB, and Aadhaar photos are genuine and belong to me.</span></label>
+        <label class="flex items-start gap-2 pt-1 cursor-pointer"><input id="kycConsent" type="checkbox" class="mt-0.5 accent-blue-600" /><span class="text-[10px] text-gray-600">I confirm my Name, DOB, and ID photos are genuine and belong to me.</span></label>
       </div>
       <button type="button" id="submitKycBtn" onclick="submitKyc()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-bold text-sm shadow">Submit KYC for Verification</button>
     </div>
@@ -463,7 +468,10 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc,
+      onSnapshot, query, orderBy, serverTimestamp, increment, runTransaction
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
@@ -493,6 +501,14 @@
     window.pendingAmount = 0;
     window.username = "Player";
 
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function showAuthError(msg) {
       const el = document.getElementById("authError");
       el.innerText = msg;
@@ -510,6 +526,13 @@
       const enc = new TextEncoder().encode(password);
       const buf = await crypto.subtle.digest("SHA-256", enc);
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    // Pre-fill referral code from URL ?ref=
+    const urlRef = new URLSearchParams(window.location.search).get("ref");
+    if (urlRef) {
+      const refEl = document.getElementById("signupRefCode");
+      if (refEl) refEl.value = urlRef.trim().toUpperCase();
     }
 
     window.switchAuthMode = (mode) => {
@@ -535,9 +558,10 @@
 
     window.submitAuth = async () => {
       hideAuthError();
-      const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "");
+      const rawPhone = document.getElementById("loginPhone").value.trim().replace(/\D/g, "").slice(-10);
       const password = document.getElementById("loginPassword").value;
       const confirmPass = document.getElementById("loginConfirmPassword").value;
+      const enteredRef = (document.getElementById("signupRefCode")?.value || "").trim().toUpperCase();
 
       if (!/^[6-9]\d{9}$/.test(rawPhone)) {
         return showAuthError("सही 10 अंकों का मोबाइल नंबर डालें।");
@@ -559,27 +583,66 @@
         }
 
         const userPhone = "+91" + rawPhone;
+        const lockRef = doc(db, "phone_locks", rawPhone);
         const userRef = doc(db, "users", rawPhone);
-        const snap = await getDoc(userRef);
         const passHash = await hashPassword(password);
 
         if (authMode === "signup") {
-          if (snap.exists() && snap.data().passwordHash) {
-            throw new Error("Yeh mobile number already registered hai. Login karein.");
+          let referrerPhone = "";
+          if (enteredRef.startsWith("SL") && enteredRef.length >= 6) {
+            const candidate = enteredRef.slice(2);
+            if (/^\d{6,10}$/.test(candidate) && candidate !== rawPhone) {
+              referrerPhone = candidate;
+            }
           }
-          await setDoc(userRef, {
-            username: "Player_" + rawPhone.slice(-4),
-            phone: userPhone,
-            passwordHash: passHash,
-            balance: snap.exists() ? Number(snap.data().balance ?? 10) : 10,
-            kycStatus: snap.exists() ? (snap.data().kycStatus || "Pending") : "Pending",
-            createdAt: serverTimestamp()
-          }, { merge: true });
+
+          await runTransaction(db, async (tx) => {
+            const lockSnap = await tx.get(lockRef);
+            const userSnap = await tx.get(userRef);
+            if (lockSnap.exists() || userSnap.exists()) {
+              throw new Error("Is mobile number se pehle hi ID bani hui hai. Login karein.");
+            }
+
+            tx.set(lockRef, {
+              phone: userPhone,
+              ownerUid: rawPhone,
+              lockedAt: serverTimestamp()
+            });
+
+            tx.set(userRef, {
+              username: "Player_" + rawPhone.slice(-4),
+              phone: userPhone,
+              passwordHash: passHash,
+              referralCode: "SL" + rawPhone,
+              referredBy: referrerPhone || "",
+              referralCount: 0,
+              referralEarnings: 0,
+              balance: 10,
+              kycStatus: "Pending",
+              status: "active",
+              createdAt: serverTimestamp()
+            });
+          });
+
+          if (referrerPhone) {
+            await addDoc(collection(db, "referrals"), {
+              referrerUid: referrerPhone,
+              refereeUid: rawPhone,
+              code: enteredRef,
+              status: "Pending",
+              createdAt: serverTimestamp()
+            });
+          }
         } else {
+          const snap = await getDoc(userRef);
           if (!snap.exists() || !snap.data().passwordHash) {
             throw new Error("Account nahi mila. Pehle Create Account par click karke password banayein.");
           }
-          if (snap.data().passwordHash !== passHash) {
+          const u = snap.data();
+          if (u.status === "blocked") {
+            throw new Error("Yeh account blocked hai. Support se sampark karein.");
+          }
+          if (u.passwordHash !== passHash) {
             throw new Error("Galat password hai.");
           }
         }
@@ -616,7 +679,6 @@
       }
     };
 
-    // FULL TABLE VIEW RENDERER
     window.openTableView = (bid) => {
       activeTableBid = bid;
       hideAllViews();
@@ -641,27 +703,27 @@
       const bid = activeTableBid;
       const isCreator = b.uid === currentUid;
       const isOpponent = b.opponentUid === currentUid;
-      const cName = b.name || "Creator";
-      const oName = b.opponentName || "Waiting...";
+      const cName = esc(b.name || "Creator");
+      const oName = esc(b.opponentName || "Waiting...");
       const myResult = isCreator ? b.creatorResult : (isOpponent ? b.opponentResult : null);
 
       let actionHtml = "";
       if (b.status === "open") {
         actionHtml = isCreator
-          ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center space-y-3"><p class="text-xs font-bold text-amber-800">Waiting for an opponent to join...</p><button type="button" onclick="cancelOpenBattle('${bid}', ${b.amount})" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl font-bold text-xs">Cancel Battle &amp; Refund ₹${b.amount}</button></div>`
-          : `<button type="button" onclick="joinBattle('${bid}', ${b.amount})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-sm shadow">PLAY NOW (Entry ₹${b.amount})</button>`;
+          ? `<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center space-y-3"><p class="text-xs font-bold text-amber-800">Waiting for an opponent to join...</p><button type="button" onclick="cancelOpenBattle('${esc(bid)}', ${Number(b.amount || 0)})" class="w-full bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl font-bold text-xs">Cancel Battle &amp; Refund ₹${Number(b.amount || 0)}</button></div>`
+          : `<button type="button" onclick="joinBattle('${esc(bid)}', ${Number(b.amount || 0)})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-sm shadow">PLAY NOW (Entry ₹${Number(b.amount || 0)})</button>`;
       } else if (b.status === "running") {
         let roomHtml = b.roomCode
-          ? `<div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 text-center space-y-2"><p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Ludo King Room Code</p><p class="text-3xl font-black font-mono tracking-widest text-emerald-950 select-all">${b.roomCode}</p><button type="button" onclick="copyText('${b.roomCode}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-lg shadow">Copy Room Code</button></div>`
+          ? `<div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 text-center space-y-2"><p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Ludo King Room Code</p><p class="text-3xl font-black font-mono tracking-widest text-emerald-950 select-all">${esc(b.roomCode)}</p><button type="button" onclick="copyText('${esc(b.roomCode)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-lg shadow">Copy Room Code</button></div>`
           : isCreator
-            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2.5"><p class="text-xs font-bold text-blue-900">Enter 8-Digit Ludo King Room Code</p><div class="flex gap-2"><input id="rc-${bid}" type="tel" maxlength="8" placeholder="e.g. 48291736" class="flex-1 bg-white border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-mono font-bold outline-none focus:border-blue-500" /><button type="button" onclick="saveRoomCode('${bid}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 rounded-xl">Set Code</button></div></div>`
+            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2.5"><p class="text-xs font-bold text-blue-900">Enter 8-Digit Ludo King Room Code</p><div class="flex gap-2"><input id="rc-${esc(bid)}" type="tel" maxlength="8" placeholder="e.g. 48291736" class="flex-1 bg-white border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-mono font-bold outline-none focus:border-blue-500" /><button type="button" onclick="saveRoomCode('${esc(bid)}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 rounded-xl">Set Code</button></div></div>`
             : `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center text-xs font-bold text-amber-800">⏳ Waiting for the creator to set the 8-digit room code...</div>`;
 
         let resultHtml = "";
         if (isCreator || isOpponent) {
           resultHtml = myResult
-            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center text-xs font-bold text-blue-800">Your result (<b>${myResult}</b>) has been submitted!</div>`
-            : `<div class="bg-white border border-gray-200 rounded-2xl p-4 space-y-2.5"><p class="text-xs font-bold text-center text-gray-700">Submit Match Result</p><div class="grid grid-cols-3 gap-2"><button type="button" onclick="openWinModal('${bid}', '${isCreator ? 'creator' : 'opponent'}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-3 rounded-xl">I Won</button><button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'LOST')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-3 rounded-xl">I Lost</button><button type="button" onclick="submitBattleResult('${bid}', '${isCreator ? 'creator' : 'opponent'}', 'CANCEL')" class="bg-gray-500 hover:bg-gray-600 text-white text-xs font-extrabold py-3 rounded-xl">Cancel</button></div></div>`;
+            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center text-xs font-bold text-blue-800">Your result (<b>${esc(myResult)}</b>) has been submitted!</div>`
+            : `<div class="bg-white border border-gray-200 rounded-2xl p-4 space-y-2.5"><p class="text-xs font-bold text-center text-gray-700">Submit Match Result</p><div class="grid grid-cols-3 gap-2"><button type="button" onclick="openWinModal('${esc(bid)}', '${isCreator ? 'creator' : 'opponent'}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-3 rounded-xl">I Won</button><button type="button" onclick="submitBattleResult('${esc(bid)}', '${isCreator ? 'creator' : 'opponent'}', 'LOST')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-3 rounded-xl">I Lost</button><button type="button" onclick="submitBattleResult('${esc(bid)}', '${isCreator ? 'creator' : 'opponent'}', 'CANCEL')" class="bg-gray-500 hover:bg-gray-600 text-white text-xs font-extrabold py-3 rounded-xl">Cancel</button></div></div>`;
         }
         actionHtml = roomHtml + resultHtml;
       }
@@ -675,8 +737,8 @@
             <div class="text-center flex-1"><div class="w-14 h-14 mx-auto rounded-full bg-orange-100 border-2 border-orange-400 flex items-center justify-center text-3xl shadow">👤</div><p class="text-xs font-extrabold mt-2 truncate">${oName}</p></div>
           </div>
           <div class="grid grid-cols-2 gap-3 text-center bg-gray-50 border border-gray-200 rounded-xl p-3">
-            <div><p class="text-[10px] uppercase text-gray-500 font-bold">Entry Fee</p><p class="text-lg font-black text-gray-900">₹${b.amount}</p></div>
-            <div><p class="text-[10px] uppercase text-gray-500 font-bold">Winning Prize</p><p class="text-lg font-black text-emerald-600">₹${b.win}</p></div>
+            <div><p class="text-[10px] uppercase text-gray-500 font-bold">Entry Fee</p><p class="text-lg font-black text-gray-900">₹${Number(b.amount || 0)}</p></div>
+            <div><p class="text-[10px] uppercase text-gray-500 font-bold">Winning Prize</p><p class="text-lg font-black text-emerald-600">₹${Number(b.win || 0)}</p></div>
           </div>
         </div>
         ${actionHtml}
@@ -685,7 +747,7 @@
 
     let listenersAttached = false;
     async function bootUserSession(userPhone) {
-      const cleanPhoneId = userPhone.replace(/\D/g, "");
+      const cleanPhoneId = userPhone.replace(/\D/g, "").slice(-10);
       currentUid = cleanPhoneId;
       window.isLoggedIn = true;
 
@@ -694,16 +756,20 @@
       document.getElementById("homeView").classList.remove("hidden");
       document.getElementById("walletHeaderBtn").classList.remove("hidden");
       document.getElementById("guideHeaderBtn").classList.add("hidden");
-      document.getElementById("profilePhone").value = userPhone;
+      document.getElementById("profilePhone").value = "+91" + cleanPhoneId;
 
       const userRef = doc(db, "users", currentUid);
       const snap = await getDoc(userRef);
       if (!snap.exists()) {
         await setDoc(userRef, {
           username: "Player_" + cleanPhoneId.slice(-4),
-          phone: userPhone,
+          phone: "+91" + cleanPhoneId,
+          referralCode: "SL" + cleanPhoneId,
+          referralCount: 0,
+          referralEarnings: 0,
           balance: 10,
           kycStatus: "Pending",
+          status: "active",
           createdAt: serverTimestamp()
         });
       }
@@ -714,6 +780,11 @@
       onSnapshot(userRef, (docSnap) => {
         if (!docSnap.exists()) return;
         const data = docSnap.data();
+        if (data.status === "blocked") {
+          alert("Your account has been blocked by admin.");
+          window.logoutUser();
+          return;
+        }
         window.balance = Number(data.balance || 0);
         window.username = data.username || "Player";
         updateBalanceUI();
@@ -722,6 +793,15 @@
         document.getElementById("sidebarName").innerText = displayName + " 👋";
         document.getElementById("sidebarHeaderName").innerText = displayName;
         document.getElementById("kycStatusText").innerText = data.kycStatus || "Pending";
+
+        const refCode = data.referralCode || ("SL" + currentUid);
+        document.getElementById("refCodeInput").value = refCode;
+        document.getElementById("refCountText").innerText = Number(data.referralCount || 0);
+        document.getElementById("refEarnText").innerText = "₹" + Number(data.referralEarnings || 0);
+        document.getElementById("metricRef").innerText = Number(data.referralEarnings || 0);
+        document.getElementById("metricPenalty").innerText = Number(data.penalty || 0);
+        document.getElementById("waShareLink").href = `https://wa.me/?text=${encodeURIComponent("Play Ludo on Shikraya Ludo Players! Use code " + refCode + ": https://shikrayaludo.in/?ref=" + refCode)}`;
+        document.getElementById("tgShareLink").href = `https://t.me/share/url?url=${encodeURIComponent("https://shikrayaludo.in/?ref=" + refCode)}&text=${encodeURIComponent("Play Ludo on Shikraya Ludo Players! Code: " + refCode)}`;
       });
 
       const bQuery = query(collection(db, "battles"), orderBy("createdAt", "desc"));
@@ -729,6 +809,8 @@
         latestBattles = {};
         let openHtml = "";
         let runHtml = "";
+        let playedCount = 0;
+        let wonTotal = 0;
 
         snapshot.forEach((docSnap) => {
           const b = docSnap.data();
@@ -737,16 +819,21 @@
           const status = b.status || "open";
           const isCreator = b.uid === currentUid;
           const isOpponent = b.opponentUid === currentUid;
-          const pName = (b.name || "Player").slice(0, 8);
+          if (isCreator || isOpponent) playedCount++;
+          if (b.winnerUid === currentUid && status === "completed") wonTotal += Number(b.win || 0);
+
+          const pName = esc((b.name || "Player").slice(0, 8));
 
           if (status === "open") {
-            openHtml += `<div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm text-gray-900"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0 flex-1"><div class="w-8 h-8 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-base shrink-0">🧑</div><span class="text-xs font-extrabold truncate">${pName}...</span></div><span class="text-lg font-black italic text-orange-500 px-2">VS</span><div class="flex items-center justify-end gap-2 min-w-0 flex-1">${isCreator ? `<button type="button" onclick="openTableView('${bid}')" class="bg-zinc-900 hover:bg-zinc-700 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">View Table</button>` : `<button type="button" onclick="joinBattle('${bid}', ${b.amount})" class="bg-zinc-900 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">PLAY</button>`}<div class="w-8 h-8 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-base shrink-0">👤</div></div></div><div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-xs px-1"><span class="text-gray-500 font-semibold">Entry: <b class="text-gray-900">Rs ${b.amount}</b></span><span class="font-extrabold text-emerald-600">Win: Rs ${b.win}</span></div></div>`;
+            openHtml += `<div class="bg-white border border-gray-200 rounded-xl p-3 shadow-sm text-gray-900"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0 flex-1"><div class="w-8 h-8 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-base shrink-0">🧑</div><span class="text-xs font-extrabold truncate">${pName}...</span></div><span class="text-lg font-black italic text-orange-500 px-2">VS</span><div class="flex items-center justify-end gap-2 min-w-0 flex-1">${isCreator ? `<button type="button" onclick="openTableView('${esc(bid)}')" class="bg-zinc-900 hover:bg-zinc-700 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">View Table</button>` : `<button type="button" onclick="joinBattle('${esc(bid)}', ${Number(b.amount || 0)})" class="bg-zinc-900 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg text-[11px] font-extrabold">PLAY</button>`}<div class="w-8 h-8 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-base shrink-0">👤</div></div></div><div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-xs px-1"><span class="text-gray-500 font-semibold">Entry: <b class="text-gray-900">Rs ${Number(b.amount || 0)}</b></span><span class="font-extrabold text-emerald-600">Win: Rs ${Number(b.win || 0)}</span></div></div>`;
           } else if (status === "running") {
-            const oName = (b.opponentName || "Opponent").slice(0, 8);
-            runHtml += `<div class="bg-white border border-emerald-300 rounded-xl p-3 shadow-sm text-gray-900"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0 flex-1"><div class="w-7 h-7 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-sm shrink-0">🧑</div><span class="text-xs font-extrabold truncate">${pName}...</span></div><span class="text-base font-black italic text-orange-500 px-1">VS</span><div class="flex items-center justify-end gap-1.5 min-w-0 flex-1"><span class="text-xs font-extrabold truncate">${oName}...</span><div class="w-7 h-7 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-sm shrink-0">👤</div></div></div><div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-[11px] px-1"><span class="text-gray-500 font-semibold">Prize: <b class="text-emerald-600">Rs ${b.win}</b></span>${(isCreator || isOpponent) ? `<button type="button" onclick="openTableView('${bid}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg font-extrabold text-[11px]">Open Table →</button>` : `<span class="text-gray-400 font-bold">In Progress</span>`}</div></div>`;
+            const oName = esc((b.opponentName || "Opponent").slice(0, 8));
+            runHtml += `<div class="bg-white border border-emerald-300 rounded-xl p-3 shadow-sm text-gray-900"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 min-w-0 flex-1"><div class="w-7 h-7 rounded-full bg-sky-100 border border-sky-300 flex items-center justify-center text-sm shrink-0">🧑</div><span class="text-xs font-extrabold truncate">${pName}...</span></div><span class="text-base font-black italic text-orange-500 px-1">VS</span><div class="flex items-center justify-end gap-1.5 min-w-0 flex-1"><span class="text-xs font-extrabold truncate">${oName}...</span><div class="w-7 h-7 rounded-full bg-orange-100 border border-orange-300 flex items-center justify-center text-sm shrink-0">👤</div></div></div><div class="mt-2 pt-1.5 border-t border-dashed border-gray-200 flex items-center justify-between text-[11px] px-1"><span class="text-gray-500 font-semibold">Prize: <b class="text-emerald-600">Rs ${Number(b.win || 0)}</b></span>${(isCreator || isOpponent) ? `<button type="button" onclick="openTableView('${esc(bid)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg font-extrabold text-[11px]">Open Table →</button>` : `<span class="text-gray-400 font-bold">In Progress</span>`}</div></div>`;
           }
         });
 
+        document.getElementById("metricGames").innerText = playedCount;
+        document.getElementById("metricWon").innerText = wonTotal.toFixed(2);
         document.getElementById("openBattleList").innerHTML = openHtml || '<p class="text-xs text-gray-500 text-center py-5 bg-gray-50 rounded-xl border border-dashed">No open battles right now.</p>';
         document.getElementById("runningBattleList").innerHTML = runHtml || '<p class="text-xs text-gray-400 text-center py-3">No running battles right now.</p>';
         if (activeTableBid) renderActiveTable();
@@ -759,7 +846,7 @@
         snapshot.forEach((docSnap) => {
           const t = docSnap.data();
           if (t.uid !== currentUid) return;
-          html += `<div class="flex justify-between items-center p-2.5 border border-gray-200 rounded-lg bg-white text-gray-900"><div><p class="font-bold">${t.type}</p><p class="text-[10px] text-gray-500">${t.status}</p></div><span class="font-extrabold ${t.color || 'text-emerald-600'}">₹${t.amount}</span></div>`;
+          html += `<div class="flex justify-between items-center p-2.5 border border-gray-200 rounded-lg bg-white text-gray-900"><div><p class="font-bold">${esc(t.type)}</p><p class="text-[10px] text-gray-500">${esc(t.status)}</p></div><span class="font-extrabold ${esc(t.color || 'text-emerald-600')}">₹${esc(t.amount)}</span></div>`;
         });
         list.innerHTML = html || '<p class="text-xs text-gray-500 text-center py-4">No transactions found.</p>';
       });
@@ -783,15 +870,44 @@
     });
 
     window.saveUsername = async (newName) => { if (currentUid) await updateDoc(doc(db, "users", currentUid), { username: newName }); };
-    window.submitKycDb = async (name, dob, aadhaar, frontImg, backImg) => {
+    window.submitKycDb = async (name, dob, idNumber, frontImg, backImg) => {
       if (!currentUid) return;
-      await updateDoc(doc(db, "users", currentUid), { kycStatus: "Under Review", kycName: name, dob, username: name, kycMethod: "Aadhaar Front & Back" });
-      await addDoc(collection(db, "kyc_requests"), { uid: currentUid, name, dob, aadhaar, method: "Aadhaar Front & Back", frontImage: frontImg || "", backImage: backImg || "", status: "Pending", createdAt: serverTimestamp() });
+      await updateDoc(doc(db, "users", currentUid), { kycStatus: "Under Review", kycName: name, dob, username: name, kycMethod: "ID Front & Back" });
+      await addDoc(collection(db, "kyc_requests"), {
+        uid: currentUid,
+        name,
+        dob,
+        docType: "ID Card",
+        docNumber: idNumber,
+        method: "ID Front & Back",
+        aadhaarFrontUrl: frontImg || "",
+        aadhaarBackUrl: backImg || "",
+        frontImage: frontImg || "",
+        backImage: backImg || "",
+        status: "Pending",
+        createdAt: serverTimestamp()
+      });
     };
     window.createBattleDb = async (amt) => {
       if (!currentUid) return;
       await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
-      const ref = await addDoc(collection(db, "battles"), { uid: currentUid, name: window.username, amount: amt, win: Math.floor(amt * 1.95), status: "open", roomCode: "", opponentUid: "", opponentName: "", creatorResult: "", opponentResult: "", creatorScreenshot: "", opponentScreenshot: "", createdAt: serverTimestamp() });
+      const ref = await addDoc(collection(db, "battles"), {
+        uid: currentUid,
+        name: window.username,
+        amount: amt,
+        win: Math.floor(amt * 1.95),
+        status: "open",
+        roomCode: "",
+        opponentUid: "",
+        opponentName: "",
+        creatorResult: "",
+        opponentResult: "",
+        creatorWinScreenshot: "",
+        opponentWinScreenshot: "",
+        creatorScreenshot: "",
+        opponentScreenshot: "",
+        createdAt: serverTimestamp()
+      });
       await addDoc(collection(db, "transactions"), { uid: currentUid, type: "Battle Entry", amount: "-" + amt, status: "Open", color: "text-orange-600", createdAt: serverTimestamp() });
       openTableView(ref.id);
     };
@@ -843,15 +959,39 @@
     };
     window.submitWinWithProof = async () => {
       if (!winScreenshotData) return alert("Please upload your winning screenshot first!");
-      await updateDoc(doc(db, "battles", activeWinBid), activeWinRole === "creator" ? { creatorResult: "WON", creatorScreenshot: winScreenshotData } : { opponentResult: "WON", opponentScreenshot: winScreenshotData });
+      const patch = activeWinRole === "creator"
+        ? { creatorResult: "WON", creatorWinScreenshot: winScreenshotData, creatorScreenshot: winScreenshotData }
+        : { opponentResult: "WON", opponentWinScreenshot: winScreenshotData, opponentScreenshot: winScreenshotData };
+      await updateDoc(doc(db, "battles", activeWinBid), patch);
       closeWinModal();
       alert("Result and winning screenshot submitted!");
     };
-    window.submitDepositDb = async (amt, utr) => { if (currentUid) await addDoc(collection(db, "transactions"), { uid: currentUid, type: "UPI Deposit (UTR: " + utr + ")", amount: "+" + amt, status: "Pending Verify", color: "text-emerald-600", utr, createdAt: serverTimestamp() }); };
+    window.submitDepositDb = async (amt, utr) => {
+      if (!currentUid) return;
+      await addDoc(collection(db, "transactions"), {
+        uid: currentUid,
+        type: "UPI Deposit",
+        amount: "+" + amt,
+        utr,
+        utrNumber: utr,
+        status: "Pending Verify",
+        color: "text-emerald-600",
+        createdAt: serverTimestamp()
+      });
+    };
     window.submitWithdrawDb = async (amt, upi) => {
       if (!currentUid) return;
       await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
-      await addDoc(collection(db, "transactions"), { uid: currentUid, type: "Withdraw (" + upi + ")", amount: "-" + amt, status: "Pending Admin Approval", color: "text-red-600", upi, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "transactions"), {
+        uid: currentUid,
+        type: "Withdraw",
+        amount: "-" + amt,
+        upiId: upi,
+        upi,
+        status: "Pending Admin Approval",
+        color: "text-red-600",
+        createdAt: serverTimestamp()
+      });
     };
   </script>
 
@@ -942,8 +1082,8 @@
     }
     function openRules() { openPolicy("Rules"); }
     function closePolicy() { document.getElementById("policyModal").classList.add("hidden"); }
-    function copyRef() { navigator.clipboard.writeText("SHIKRAYA26"); alert("Copied!"); }
-    function copyRefLink() { navigator.clipboard.writeText("https://shikrayaludo.in/?ref=SHIKRAYA26"); alert("Link copied!"); }
+    function copyRef() { var v = document.getElementById("refCodeInput").value; navigator.clipboard.writeText(v); alert("Copied: " + v); }
+    function copyRefLink() { var v = document.getElementById("refCodeInput").value; navigator.clipboard.writeText("https://shikrayaludo.in/?ref=" + encodeURIComponent(v)); alert("Link copied!"); }
     function openQrModal() {
       var amt = parseInt(document.getElementById("addAmt").value, 10);
       if (!amt || amt < 10) return alert("Min deposit ₹10.");
