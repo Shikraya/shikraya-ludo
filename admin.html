@@ -46,10 +46,12 @@
         <h2 class="font-black text-lg text-emerald-400">Shikraya Ludo Admin</h2>
         <p id="adminSessionInfo" class="text-xs text-slate-400">Logged in</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="switchTab('transactions')" id="tabTxBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Transactions</button>
         <button type="button" onclick="switchTab('kyc')" id="tabKycBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">KYC Requests</button>
         <button type="button" onclick="switchTab('battles')" id="tabBattlesBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Battles</button>
+        <button type="button" onclick="switchTab('users')" id="tabUsersBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Users</button>
+        <button type="button" onclick="switchTab('admins')" id="tabAdminsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Add Admin</button>
         <button type="button" onclick="adminLogout()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Logout</button>
       </div>
     </header>
@@ -71,12 +73,45 @@
       <h3 class="font-extrabold text-sm text-emerald-300">Battles</h3>
       <div id="battlesAdminList" class="space-y-2 text-xs">Loading...</div>
     </section>
+
+    <!-- USERS SECTION -->
+    <section id="sectionUsers" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-extrabold text-sm text-violet-300">Users Management</h3>
+        <input id="userSearchInput" type="search" oninput="renderUsersAdmin()" placeholder="Search name, phone, ya UID..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500" />
+      </div>
+      <div id="usersAdminList" class="space-y-2 text-xs">Loading...</div>
+    </section>
+
+    <!-- ADD ADMIN SECTION -->
+    <section id="sectionAdmins" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <h3 class="font-extrabold text-sm text-emerald-300">Add New Admin</h3>
+      <form onsubmit="createAdminAccount(event)" class="max-w-md space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">10-Digit Mobile Number</label>
+          <input id="newAdminPhone" type="tel" maxlength="10" placeholder="9876543210" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Password</label>
+          <input id="newAdminPassword" type="password" minlength="4" placeholder="Enter password" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Role</label>
+          <select id="newAdminRole" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-emerald-500">
+            <option value="admin">admin</option>
+            <option value="moderator">moderator</option>
+          </select>
+        </div>
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-extrabold">Create Admin</button>
+        <p id="newAdminMsg" class="text-emerald-400 font-bold"></p>
+      </form>
+    </section>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
@@ -92,6 +127,7 @@
     const db = getFirestore(app);
 
     let adminListenersAttached = false;
+    let cachedUsers = [];
 
     function showErr(msg) {
       const el = document.getElementById("adminAuthError");
@@ -131,7 +167,7 @@
         const userSnap = await getDoc(doc(db, "users", rawPhone));
 
         let isAuthorized = false;
-        if (adminSnap.exists() && adminSnap.data().passwordHash === passHash) {
+        if (adminSnap.exists() && adminSnap.data().passwordHash === passHash && adminSnap.data().active !== false) {
           isAuthorized = true;
         } else if (userSnap.exists() && userSnap.data().role === "admin" && userSnap.data().passwordHash === passHash) {
           isAuthorized = true;
@@ -233,7 +269,74 @@
         });
         el.innerHTML = html;
       });
+
+      onSnapshot(collection(db, "users"), (snap) => {
+        cachedUsers = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
+        renderUsersAdmin();
+      });
     }
+
+    window.renderUsersAdmin = () => {
+      const el = document.getElementById("usersAdminList");
+      const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+      const list = cachedUsers.filter((u) =>
+        `${u.name || ""} ${u.phone || ""} ${u.id}`.toLowerCase().includes(q)
+      );
+      if (!list.length) {
+        el.innerHTML = '<p class="text-slate-400">No users found.</p>';
+        return;
+      }
+      el.innerHTML = list.map((u) => {
+        const bal = Number(u.balance ?? u.wallet ?? 0);
+        const isBlocked = u.status === "blocked";
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <div>
+              <p class="font-bold text-white">${u.name || "Player"} <span class="text-slate-400 font-normal">(${u.phone || u.id})</span></p>
+              <p class="text-[11px] text-slate-400">Balance: ₹${bal} | Status: ${u.status || "active"}</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="adjustUserBalance('${u.id}', 50)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">+₹50</button>
+              <button type="button" onclick="adjustUserBalance('${u.id}', -50)" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">-₹50</button>
+              <button type="button" onclick="toggleUserBlock('${u.id}', '${u.status || "active"}')" class="${isBlocked ? "bg-amber-600 hover:bg-amber-500" : "bg-rose-600 hover:bg-rose-500"} text-white px-3 py-1.5 rounded-lg font-bold">${isBlocked ? "Unblock" : "Block"}</button>
+            </div>
+          </div>`;
+      }).join("");
+    };
+
+    window.adjustUserBalance = async (uid, amt) => {
+      await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
+    };
+
+    window.toggleUserBlock = async (uid, currentStatus) => {
+      const next = currentStatus === "blocked" ? "active" : "blocked";
+      await updateDoc(doc(db, "users", uid), { status: next });
+    };
+
+    window.createAdminAccount = async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById("newAdminPhone").value.trim().replace(/\D/g, "");
+      const pass = document.getElementById("newAdminPassword").value;
+      const role = document.getElementById("newAdminRole").value;
+      const msg = document.getElementById("newAdminMsg");
+
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        msg.innerText = "Sahi 10-digit mobile number daalein.";
+        return;
+      }
+
+      const passwordHash = await hashPassword(pass);
+      await setDoc(doc(db, "admins", phone), {
+        phone: "+91" + phone,
+        role,
+        active: true,
+        passwordHash,
+        createdAt: serverTimestamp()
+      });
+
+      msg.innerText = "Admin +91" + phone + " add ho gaya.";
+      e.target.reset();
+    };
 
     window.approveDeposit = async (txId, uid, rawAmt) => {
       const amt = Number(String(rawAmt).replace(/[^\d.]/g, ""));
@@ -268,12 +371,17 @@
     };
 
     window.switchTab = (tab) => {
-      ["transactions", "kyc", "battles"].forEach((t) => {
-        document.getElementById("section" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+      const map = {
+        transactions: ["sectionTransactions", "tabTxBtn"],
+        kyc: ["sectionKyc", "tabKycBtn"],
+        battles: ["sectionBattles", "tabBattlesBtn"],
+        users: ["sectionUsers", "tabUsersBtn"],
+        admins: ["sectionAdmins", "tabAdminsBtn"]
+      };
+      Object.entries(map).forEach(([key, [secId, btnId]]) => {
+        document.getElementById(secId).classList.toggle("hidden", key !== tab);
+        document.getElementById(btnId).className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (key === tab ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-200");
       });
-      document.getElementById("tabTxBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (tab === "transactions" ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-200");
-      document.getElementById("tabKycBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (tab === "kyc" ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-200");
-      document.getElementById("tabBattlesBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (tab === "battles" ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-200");
     };
 
     onAuthStateChanged(auth, async (user) => {
