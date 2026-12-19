@@ -682,8 +682,11 @@
 
       try {
         localStorage.setItem("shikraya_phone", pendingPhone);
-        await signInAnonymously(auth);
+        if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
         document.getElementById("authScreen").classList.add("hidden");
+        window.location.reload();
       } catch (err) {
         showAuthError("Login error: " + (err.message || err.code));
       } finally {
@@ -699,11 +702,19 @@
       document.getElementById("loginOtp").value = "";
     };
 
+    // FIXED LOGOUT (cleanly clears session and goes back to landing screen)
     window.logoutUser = async () => {
       if (!confirm("Are you sure you want to log out?")) return;
-      localStorage.removeItem("shikraya_phone");
-      await signOut(auth);
-      location.reload();
+      try {
+        localStorage.removeItem("shikraya_phone");
+        window.isLoggedIn = false;
+        currentUid = null;
+        await signOut(auth);
+      } catch (e) {
+        console.error("Logout error:", e);
+      } finally {
+        window.location.href = window.location.pathname;
+      }
     };
 
     // FULL TABLE VIEW RENDERER
@@ -821,12 +832,13 @@
       `;
     }
 
-    // AUTH STATE LISTENER
+    // AUTH STATE LISTENER (Fixed: uses phone number as permanent User ID)
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         window.isLoggedIn = false;
+        currentUid = null;
+        hideAllViews();
         document.getElementById("landingView").classList.remove("hidden");
-        document.getElementById("homeView").classList.add("hidden");
         document.getElementById("walletHeaderBtn").classList.add("hidden");
         document.getElementById("guideHeaderBtn").classList.remove("hidden");
         document.getElementById("sidebarName").innerText = "Guest 👋";
@@ -834,22 +846,31 @@
         return;
       }
 
+      const userPhone = user.phoneNumber || localStorage.getItem("shikraya_phone") || "";
+      if (!userPhone) {
+        // Prevent duplicate fake anonymous users when phone number is missing
+        await signOut(auth);
+        return;
+      }
+
+      // IMPORTANT: Use clean mobile number as permanent Firestore User ID (no duplicate users!)
+      const cleanPhoneId = userPhone.replace(/\D/g, ""); // e.g. 918278471856
+      currentUid = cleanPhoneId;
+
       window.isLoggedIn = true;
       document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("landingView").classList.add("hidden");
+      hideAllViews();
       document.getElementById("homeView").classList.remove("hidden");
       document.getElementById("walletHeaderBtn").classList.remove("hidden");
       document.getElementById("guideHeaderBtn").classList.add("hidden");
 
-      currentUid = user.uid;
-      const userPhone = user.phoneNumber || localStorage.getItem("shikraya_phone") || "";
-      document.getElementById("profilePhone").value = userPhone || ("ID: " + currentUid.slice(0, 10));
+      document.getElementById("profilePhone").value = userPhone;
 
       const userRef = doc(db, "users", currentUid);
       const snap = await getDoc(userRef);
       if (!snap.exists()) {
         await setDoc(userRef, {
-          username: "Player_" + (userPhone ? userPhone.slice(-4) : currentUid.slice(0, 5)),
+          username: "Player_" + cleanPhoneId.slice(-4),
           phone: userPhone,
           balance: 10,
           kycStatus: "Pending",
