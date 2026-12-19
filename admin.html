@@ -679,16 +679,20 @@
     };
 
     async function loadAppSettings() {
-      const snap = await getDoc(doc(db, "config", "app"));
-      const d = snap.exists() ? snap.data() : {};
-      document.getElementById("cfgUpi").value = d.merchantUpi || "8278471856@ptyes";
-      document.getElementById("cfgBonus").value = d.signupBonus ?? 10;
-      document.getElementById("cfgMinWithdraw").value = d.minWithdraw ?? 300;
-      document.getElementById("cfgNotice").value = d.notice || "";
-      adminQrDataUrl = d.qrImageUrl || "";
-      const p = document.getElementById("cfgQrPreview");
-      if (adminQrDataUrl) { p.src = adminQrDataUrl; p.classList.remove("hidden"); }
-      else { p.src = ""; p.classList.add("hidden"); }
+      try {
+        const snap = await getDoc(doc(db, "config", "app"));
+        const d = snap.exists() ? snap.data() : {};
+        document.getElementById("cfgUpi").value = d.merchantUpi || "8278471856@ptyes";
+        document.getElementById("cfgBonus").value = d.signupBonus ?? 10;
+        document.getElementById("cfgMinWithdraw").value = d.minWithdraw ?? 300;
+        document.getElementById("cfgNotice").value = d.notice || "";
+        adminQrDataUrl = d.qrImageUrl || "";
+        const p = document.getElementById("cfgQrPreview");
+        if (adminQrDataUrl) { p.src = adminQrDataUrl; p.classList.remove("hidden"); }
+        else { p.src = ""; p.classList.add("hidden"); }
+      } catch (e) {
+        console.error("Failed loading config/app:", e);
+      }
     }
 
     window.saveAppSettings = async () => {
@@ -772,7 +776,7 @@
           });
         }
         setKnown(ids);
-      });
+      }, (err) => console.error("Watcher error on", colName, err));
     }
 
     function startLiveWatchers() {
@@ -784,22 +788,27 @@
     }
 
     window.refreshAll = async () => {
-      const [uSnap, lSnap, tSnap, kList, rList, bList, logList] = await Promise.all([
-        getDocs(collection(db, "users")),
-        getDocs(collection(db, "phone_locks")),
-        safeLoadOrdered("transactions"),
-        safeLoadOrdered("kyc_requests"),
-        safeLoadOrdered("password_reset_requests"),
-        safeLoadOrdered("battles"),
-        safeLoadOrdered("admin_logs")
-      ]);
-      allUsers = uSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      allLocks = lSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      allTx = tSnap;
-      allKyc = kList;
-      allResets = rList;
-      allBattles = bList;
-      allLogs = logList;
+      const cols = [
+        ["users", (d) => { allUsers = d; }],
+        ["phone_locks", (d) => { allLocks = d; }],
+        ["transactions", (d) => { allTx = d; }],
+        ["kyc_requests", (d) => { allKyc = d; }],
+        ["password_reset_requests", (d) => { allResets = d; }],
+        ["battles", (d) => { allBattles = d; }],
+        ["admin_logs", (d) => { allLogs = d; }]
+      ];
+
+      const results = await Promise.allSettled(cols.map(([name]) => safeLoadOrdered(name)));
+      const failed = [];
+      results.forEach((res, idx) => {
+        const [name, setter] = cols[idx];
+        if (res.status === "fulfilled") setter(res.value);
+        else {
+          setter([]);
+          failed.push(name);
+          console.error("Failed loading", name, res.reason);
+        }
+      });
 
       document.getElementById("kpiUsers").innerText = allUsers.length;
       computeDupes(allUsers);
@@ -811,6 +820,15 @@
       renderBattles();
       renderLogs();
       await loadAppSettings();
+
+      const statusEl = document.getElementById("connStatus");
+      if (failed.length) {
+        statusEl.innerText = "Partial (" + failed.join(", ") + ")";
+        statusEl.className = "px-2.5 py-1 rounded-full bg-amber-900/60 text-amber-300 border border-amber-700 font-bold";
+      } else {
+        statusEl.innerText = "Connected";
+        statusEl.className = "px-2.5 py-1 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700 font-bold";
+      }
     };
 
     (async () => {
@@ -818,8 +836,6 @@
         if (!auth.currentUser) await signInAnonymously(auth);
         await refreshAll();
         startLiveWatchers();
-        document.getElementById("connStatus").innerText = "Connected";
-        document.getElementById("connStatus").className = "px-2.5 py-1 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700 font-bold";
       } catch (e) {
         document.getElementById("connStatus").innerText = "Error";
         alert("Admin load error: " + e.message);
