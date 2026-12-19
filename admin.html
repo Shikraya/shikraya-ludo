@@ -8,29 +8,48 @@
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
 
-  <!-- ADMIN LOGIN SCREEN (PIN LOCK) -->
+  <!-- ADMIN LOGIN SCREEN (STEP 1: PIN + STEP 2: OTP TO 8278471856) -->
   <div id="adminLoginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-zinc-900 to-slate-900 flex items-center justify-center p-4">
     <div class="bg-white/95 backdrop-blur text-slate-900 rounded-3xl max-w-sm w-full p-7 shadow-2xl space-y-5 text-center border border-slate-200">
       <div class="relative w-20 h-20 mx-auto">
         <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 rounded-full border-4 border-amber-400 shadow-lg object-cover" />
         <span class="absolute -bottom-1 -right-1 bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border-2 border-white">ADMIN</span>
       </div>
+
       <div>
         <h1 class="text-xl font-black tracking-tight text-slate-900">Shikraya Admin Panel</h1>
-        <p class="text-xs text-slate-500 mt-1">Enter your Admin PIN to access live controls</p>
+        <p id="loginSubtext" class="text-xs text-slate-500 mt-1">Step 1: Enter your Admin PIN</p>
       </div>
-      <div class="space-y-3">
-        <input id="adminPinInput" type="password" placeholder="Enter PIN (Default: 1234)" onkeydown="if(event.key==='Enter') checkAdminPin()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-center text-lg font-black tracking-[0.35em] outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition" />
-        <button type="button" onclick="checkAdminPin()" class="w-full bg-slate-900 hover:bg-emerald-600 text-white py-3.5 rounded-2xl font-extrabold text-sm transition shadow-lg">
-          🔓 Unlock Dashboard
+
+      <!-- Step 1: PIN -->
+      <div id="pinStep" class="space-y-3">
+        <input id="adminPinInput" type="password" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') checkAdminPin()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-center text-lg font-black tracking-[0.35em] outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition" />
+        <button type="button" id="pinVerifyBtn" onclick="checkAdminPin()" class="w-full bg-slate-900 hover:bg-emerald-600 text-white py-3.5 rounded-2xl font-extrabold text-sm transition shadow-lg">
+          🔐 Verify PIN &amp; Send OTP
         </button>
       </div>
+
+      <!-- Step 2: 2FA OTP -->
+      <div id="otpStep" class="hidden space-y-3">
+        <p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+          OTP sent to your Admin number: <b>+91 8278471856</b>
+        </p>
+        <input id="adminOtpInput" type="tel" maxlength="6" placeholder="------" onkeydown="if(event.key==='Enter') verifyAdminOtp()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-center text-xl font-black tracking-[0.45em] outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition" />
+        <button type="button" onclick="verifyAdminOtp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl font-extrabold text-sm transition shadow-lg">
+          🔓 Verify OTP &amp; Unlock
+        </button>
+        <div class="flex items-center justify-between text-xs pt-1 px-1">
+          <button type="button" onclick="backToPinStep()" class="text-slate-500 hover:text-slate-900 font-semibold underline">← Back to PIN</button>
+          <button type="button" onclick="sendAdminOtp()" class="text-blue-600 hover:text-blue-800 font-bold underline">Resend OTP</button>
+        </div>
+      </div>
+
       <p id="pinError" class="hidden text-xs text-red-600 font-bold bg-red-50 border border-red-200 rounded-xl p-2.5"></p>
       <a href="index.html" class="inline-block text-xs text-slate-500 hover:text-slate-900 font-semibold underline">← Back to Main Site</a>
     </div>
   </div>
 
-  <!-- FULL SCREEN IMAGE VIEWER MODAL (Winning Screenshots & Aadhaar Front/Back) -->
+  <!-- FULL SCREEN IMAGE VIEWER MODAL -->
   <div id="imgModal" onclick="closeImgModal()" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
     <div class="relative max-w-3xl w-full text-center" onclick="event.stopPropagation()">
       <button type="button" onclick="closeImgModal()" class="absolute -top-11 right-0 bg-white/10 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">✕ Close Preview</button>
@@ -140,8 +159,8 @@
     <div id="panel-settings" class="hidden">
       <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm max-w-md space-y-5">
         <div>
-          <h2 class="text-lg font-black text-slate-900">🔐 Admin Security &amp; PIN</h2>
-          <p class="text-xs text-slate-500 mt-1">Check or update your Admin Panel login PIN. Changes apply immediately.</p>
+          <h2 class="text-lg font-black text-slate-900">🔐 Admin Security &amp; 2FA</h2>
+          <p class="text-xs text-slate-500 mt-1">Admin PIN is synced to Firebase. 2-Step Verification OTP goes to <b>+91 8278471856</b>.</p>
         </div>
 
         <div class="space-y-2 text-xs">
@@ -155,7 +174,7 @@
         <div class="space-y-2.5 text-xs pt-3 border-t border-slate-100">
           <label class="font-bold text-slate-700 block uppercase tracking-wide">New Admin PIN / Password</label>
           <input id="newAdminPin" type="text" placeholder="Enter new PIN (min 4 characters)" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
-          <button type="button" onclick="saveNewAdminPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-sm shadow transition">
+          <button type="button" id="savePinBtn" onclick="saveNewAdminPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-sm shadow transition">
             Save New Admin PIN
           </button>
           <p id="pinSaveMsg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center"></p>
@@ -167,7 +186,11 @@
 
   <!-- UI SCRIPTS -->
   <script>
+    const ADMIN_PHONE = "8278471856";
+    const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4EHXBFn7y1YhYxyycwTI9a-GPoW8Ec9hVxmU5YpjEqQJYyOLypfBh5LsLxTf2F2TS/exec";
+
     window.currentAdminPin = localStorage.getItem("shikraya_admin_pin") || "1234";
+    window.generatedAdminOtp = null;
     document.getElementById("currentPinDisplay").value = window.currentAdminPin;
 
     function switchTab(tab) {
@@ -201,23 +224,89 @@
       document.getElementById("imgModal").classList.add("hidden");
     }
 
-    function checkAdminPin() {
-      var entered = document.getElementById("adminPinInput").value.trim();
-      var saved = localStorage.getItem("shikraya_admin_pin") || window.currentAdminPin || "1234";
+    function showPinError(msg) {
       var err = document.getElementById("pinError");
-      if (entered === saved) {
-        sessionStorage.setItem("shikraya_admin_unlocked", "1");
-        document.getElementById("adminLoginScreen").classList.add("hidden");
-        err.classList.add("hidden");
-      } else {
-        err.innerText = "Wrong Admin PIN! Please try again.";
-        err.classList.remove("hidden");
+      err.innerText = msg;
+      err.classList.remove("hidden");
+    }
+    function hidePinError() {
+      document.getElementById("pinError").classList.add("hidden");
+    }
+
+    // STEP 1: CHECK PIN & SEND 2FA OTP
+    async function checkAdminPin() {
+      hidePinError();
+      var entered = document.getElementById("adminPinInput").value.trim();
+      var btn = document.getElementById("pinVerifyBtn");
+      btn.disabled = true;
+      btn.innerText = "Checking PIN...";
+
+      // Always fetch latest PIN from Firebase first (fixes password change bug)
+      if (window.fetchLatestAdminPin) {
+        await window.fetchLatestAdminPin();
       }
+
+      var saved = window.currentAdminPin || localStorage.getItem("shikraya_admin_pin") || "1234";
+      if (entered === saved) {
+        await sendAdminOtp();
+      } else {
+        showPinError("Wrong Admin PIN! Please try again.");
+        btn.disabled = false;
+        btn.innerText = "🔐 Verify PIN & Send OTP";
+      }
+    }
+
+    // SEND 6-DIGIT OTP TO +918278471856
+    async function sendAdminOtp() {
+      hidePinError();
+      window.generatedAdminOtp = String(Math.floor(100000 + Math.random() * 900000));
+      var btn = document.getElementById("pinVerifyBtn");
+      btn.disabled = true;
+      btn.innerText = "Sending OTP...";
+
+      try {
+        await fetch(OTP_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ phone: ADMIN_PHONE, otp: window.generatedAdminOtp })
+        });
+        document.getElementById("pinStep").classList.add("hidden");
+        document.getElementById("otpStep").classList.remove("hidden");
+        document.getElementById("loginSubtext").innerText = "Step 2: Enter 6-digit OTP";
+        document.getElementById("adminOtpInput").value = "";
+        document.getElementById("adminOtpInput").focus();
+      } catch (e) {
+        showPinError("Failed to send OTP. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "🔐 Verify PIN & Send OTP";
+      }
+    }
+
+    // STEP 2: VERIFY 2FA OTP
+    function verifyAdminOtp() {
+      hidePinError();
+      var code = document.getElementById("adminOtpInput").value.trim();
+      if (code.length !== 6) return showPinError("Please enter the 6-digit OTP.");
+      if (code !== window.generatedAdminOtp) return showPinError("Invalid OTP! Please check your SMS and try again.");
+
+      sessionStorage.setItem("shikraya_admin_unlocked", "1");
+      document.getElementById("adminLoginScreen").classList.add("hidden");
+    }
+
+    function backToPinStep() {
+      hidePinError();
+      document.getElementById("otpStep").classList.add("hidden");
+      document.getElementById("pinStep").classList.remove("hidden");
+      document.getElementById("loginSubtext").innerText = "Step 1: Enter your Admin PIN";
     }
 
     function adminLogout() {
       sessionStorage.removeItem("shikraya_admin_unlocked");
       document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminOtpInput").value = "";
+      backToPinStep();
       document.getElementById("adminLoginScreen").classList.remove("hidden");
     }
 
@@ -259,6 +348,19 @@
 
     let usersMap = {};
     let listenersStarted = false;
+
+    window.fetchLatestAdminPin = async () => {
+      try {
+        const snap = await getDoc(doc(db, "settings", "admin"));
+        if (snap.exists() && snap.data().pin) {
+          window.currentAdminPin = String(snap.data().pin);
+          localStorage.setItem("shikraya_admin_pin", window.currentAdminPin);
+          document.getElementById("currentPinDisplay").value = window.currentAdminPin;
+        }
+      } catch (e) {
+        console.warn("Could not fetch PIN from Firebase:", e);
+      }
+    };
 
     function getUserName(uid) {
       if (!usersMap[uid]) return (uid || "").slice(0, 8);
@@ -312,13 +414,7 @@
       document.getElementById("connStatus").innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Firebase Live';
       document.getElementById("connStatus").className = "text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5";
 
-      getDoc(doc(db, "settings", "admin")).then((snap) => {
-        if (snap.exists() && snap.data().pin) {
-          window.currentAdminPin = String(snap.data().pin);
-          localStorage.setItem("shikraya_admin_pin", window.currentAdminPin);
-          document.getElementById("currentPinDisplay").value = window.currentAdminPin;
-        }
-      }).catch(() => {});
+      window.fetchLatestAdminPin();
 
       // 1. USERS
       onSnapshot(collection(db, "users"), (snap) => {
@@ -383,7 +479,7 @@
         document.getElementById("panel-withdrawals").innerHTML = withHtml || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No withdrawal requests right now.</div>`;
       });
 
-      // 3. AADHAAR KYC REQUESTS (NAME, DOB, FRONT & BACK PHOTOS)
+      // 3. AADHAAR KYC REQUESTS
       onSnapshot(query(collection(db, "kyc_requests"), orderBy("createdAt", "desc")), (snap) => {
         let html = "";
         let pendingKyc = 0;
@@ -439,7 +535,7 @@
         document.getElementById("panel-kyc").innerHTML = html || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No KYC requests right now.</div>`;
       });
 
-      // 4. BATTLES & PAYOUT (WITH WINNING SCREENSHOTS)
+      // 4. BATTLES & PAYOUT
       onSnapshot(query(collection(db, "battles"), orderBy("createdAt", "desc")), (snap) => {
         let html = "";
         let activeCount = 0;
@@ -519,22 +615,31 @@
       }
     });
 
-    // ACTIONS
+    // FIXED: SAVE NEW ADMIN PIN (Firebase + localStorage)
     window.saveNewAdminPin = async () => {
       const newPin = document.getElementById("newAdminPin").value.trim();
       const msgEl = document.getElementById("pinSaveMsg");
+      const btn = document.getElementById("savePinBtn");
       if (newPin.length < 4) return alert("Please enter a PIN of at least 4 characters.");
-      window.currentAdminPin = newPin;
-      localStorage.setItem("shikraya_admin_pin", newPin);
-      document.getElementById("currentPinDisplay").value = newPin;
-      document.getElementById("newAdminPin").value = "";
+
+      btn.disabled = true;
+      btn.innerText = "Saving...";
       try {
-        await setDoc(doc(db, "settings", "admin"), { pin: newPin }, { merge: true });
-        msgEl.innerText = "Admin PIN updated & synced to Firebase: " + newPin;
+        await setDoc(doc(db, "settings", "admin"), { pin: newPin, updatedAt: serverTimestamp() }, { merge: true });
+        window.currentAdminPin = newPin;
+        localStorage.setItem("shikraya_admin_pin", newPin);
+        document.getElementById("currentPinDisplay").value = newPin;
+        document.getElementById("newAdminPin").value = "";
+        msgEl.className = "text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center";
+        msgEl.innerText = "✅ Admin PIN updated & synced to Firebase: " + newPin;
       } catch (err) {
-        msgEl.innerText = "Admin PIN updated on this device: " + newPin;
+        msgEl.className = "text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5 text-center";
+        msgEl.innerText = "❌ Failed to save to Firebase: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Save New Admin PIN";
+        msgEl.classList.remove("hidden");
       }
-      msgEl.classList.remove("hidden");
     };
 
     window.adjustBalance = async (uid, sign) => {
