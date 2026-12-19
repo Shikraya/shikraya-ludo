@@ -3,334 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shikraya Ludo Admin Pro</title>
+  <title>Shikraya Ludo — Admin Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen antialiased">
+<body class="bg-slate-950 text-slate-100 min-h-screen">
 
-  <!-- ADMIN LOGIN SCREEN (STEP 1: PIN + STEP 2: OTP TO 8278471856) -->
-  <div id="adminLoginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-zinc-900 to-slate-900 flex items-center justify-center p-4">
-    <div class="bg-white/95 backdrop-blur text-slate-900 rounded-3xl max-w-sm w-full p-7 shadow-2xl space-y-5 text-center border border-slate-200">
-      <div class="relative w-20 h-20 mx-auto">
-        <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-20 h-20 rounded-full border-4 border-amber-400 shadow-lg object-cover" />
-        <span class="absolute -bottom-1 -right-1 bg-emerald-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full border-2 border-white">ADMIN</span>
+  <!-- ADMIN LOGIN SCREEN (NO OTP) -->
+  <div id="adminAuthScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <h1 class="text-xl font-black text-emerald-400">Shikraya Ludo Admin</h1>
+        <p class="text-xs text-slate-400">Mobile + Password Login (OTP Disabled)</p>
       </div>
 
-      <div>
-        <h1 class="text-xl font-black tracking-tight text-slate-900">Shikraya Admin Panel</h1>
-        <p id="loginSubtext" class="text-xs text-slate-500 mt-1">Step 1: Enter your Admin PIN</p>
-      </div>
-
-      <!-- Step 1: PIN -->
-      <div id="pinStep" class="space-y-3">
-        <input id="adminPinInput" type="password" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') checkAdminPin()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-center text-lg font-black tracking-[0.35em] outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition" />
-        <button type="button" id="pinVerifyBtn" onclick="checkAdminPin()" class="w-full bg-slate-900 hover:bg-emerald-600 text-white py-3.5 rounded-2xl font-extrabold text-sm transition shadow-lg">
-          🔐 Verify PIN &amp; Send OTP
-        </button>
-      </div>
-
-      <!-- Step 2: 2FA OTP -->
-      <div id="otpStep" class="hidden space-y-3">
-        <p class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-          OTP sent to your Admin number: <b>+91 8278471856</b>
-        </p>
-        <input id="adminOtpInput" type="tel" maxlength="6" placeholder="------" onkeydown="if(event.key==='Enter') verifyAdminOtp()" class="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-center text-xl font-black tracking-[0.45em] outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition" />
-        <button type="button" onclick="verifyAdminOtp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl font-extrabold text-sm transition shadow-lg">
-          🔓 Verify OTP &amp; Unlock
-        </button>
-        <div class="flex items-center justify-between text-xs pt-1 px-1">
-          <button type="button" onclick="backToPinStep()" class="text-slate-500 hover:text-slate-900 font-semibold underline">← Back to PIN</button>
-          <button type="button" onclick="sendAdminOtp()" class="text-blue-600 hover:text-blue-800 font-bold underline">Resend OTP</button>
-        </div>
-      </div>
-
-      <p id="pinError" class="hidden text-xs text-red-600 font-bold bg-red-50 border border-red-200 rounded-xl p-2.5"></p>
-      <a href="index.html" class="inline-block text-xs text-slate-500 hover:text-slate-900 font-semibold underline">← Back to Main Site</a>
-    </div>
-  </div>
-
-  <!-- FULL SCREEN IMAGE VIEWER MODAL -->
-  <div id="imgModal" onclick="closeImgModal()" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
-    <div class="relative max-w-3xl w-full text-center" onclick="event.stopPropagation()">
-      <button type="button" onclick="closeImgModal()" class="absolute -top-11 right-0 bg-white/10 hover:bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">✕ Close Preview</button>
-      <img id="imgModalSrc" src="" alt="Preview" class="max-h-[82vh] w-auto mx-auto rounded-2xl border-2 border-white/80 shadow-2xl" />
-      <p id="imgModalCaption" class="text-white text-xs font-bold mt-3 tracking-wide"></p>
-    </div>
-  </div>
-
-  <!-- TOP NAVBAR -->
-  <header class="bg-slate-900 text-white px-4 py-3 shadow-lg sticky top-0 z-40 border-b border-slate-800">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-10 h-10 rounded-full border-2 border-amber-400 object-cover shadow" />
+      <div class="space-y-3 text-xs">
         <div>
-          <h1 class="text-sm md:text-base font-black tracking-tight leading-tight">Shikraya Ludo Admin</h1>
-          <p id="connStatus" class="text-[11px] text-amber-400 font-semibold flex items-center gap-1.5">
-            <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Connecting Firebase...
-          </p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <a href="index.html" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-700 transition">Open Site ↗</a>
-        <button type="button" onclick="adminLogout()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">Lock</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-
-    <!-- STATS CARDS -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Players</p>
-          <p id="statPlayers" class="text-3xl font-black text-slate-900 mt-1">0</p>
-        </div>
-        <div class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl">👥</div>
-      </div>
-
-      <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Pending Deposits</p>
-          <p id="statDeposits" class="text-3xl font-black text-emerald-600 mt-1">0</p>
-        </div>
-        <div class="w-11 h-11 rounded-2xl bg-emerald-50 flex items-center justify-center text-2xl">💰</div>
-      </div>
-
-      <div class="bg-white border border-blue-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Pending Withdraws</p>
-          <p id="statWithdrawals" class="text-3xl font-black text-blue-600 mt-1">0</p>
-        </div>
-        <div class="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center text-2xl">🏦</div>
-      </div>
-
-      <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Active Battles</p>
-          <p id="statBattles" class="text-3xl font-black text-amber-600 mt-1">0</p>
-        </div>
-        <div class="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl">🎲</div>
-      </div>
-    </div>
-
-    <!-- NAVIGATION TABS WITH LIVE BADGES -->
-    <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-2">
-      <button type="button" id="tab-deposits" onclick="switchTab('deposits')" class="tab-btn flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow transition">
-        <span>💰 Deposits</span>
-        <span id="badge-deposits" class="hidden bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
-      </button>
-      <button type="button" id="tab-withdrawals" onclick="switchTab('withdrawals')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
-        <span>🏦 Withdrawals</span>
-        <span id="badge-withdrawals" class="hidden bg-blue-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
-      </button>
-      <button type="button" id="tab-kyc" onclick="switchTab('kyc')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
-        <span>🪪 Aadhaar KYC</span>
-        <span id="badge-kyc" class="hidden bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
-      </button>
-      <button type="button" id="tab-battles" onclick="switchTab('battles')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
-        <span>🎲 Battles &amp; Payout</span>
-        <span id="badge-battles" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
-      </button>
-      <button type="button" id="tab-users" onclick="switchTab('users')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
-        <span>👥 Users</span>
-      </button>
-      <button type="button" id="tab-settings" onclick="switchTab('settings')" class="tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition">
-        <span>⚙️ Settings &amp; PIN</span>
-      </button>
-    </div>
-
-    <!-- TAB PANELS -->
-    <div id="panel-deposits" class="space-y-3"><p class="text-center text-xs text-slate-400 py-10">Loading deposits...</p></div>
-    <div id="panel-withdrawals" class="hidden space-y-3"><p class="text-center text-xs text-slate-400 py-10">Loading withdrawals...</p></div>
-    <div id="panel-kyc" class="hidden space-y-3"><p class="text-center text-xs text-slate-400 py-10">Loading KYC requests...</p></div>
-    <div id="panel-battles" class="hidden space-y-4"><p class="text-center text-xs text-slate-400 py-10">Loading battles...</p></div>
-
-    <!-- USERS PANEL WITH SEARCH -->
-    <div id="panel-users" class="hidden space-y-3">
-      <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex items-center gap-2.5">
-        <span class="text-slate-400">🔍</span>
-        <input id="userSearchInput" type="text" oninput="renderUsersList()" placeholder="Search player by name or phone number..." class="flex-1 text-sm font-medium outline-none bg-transparent" />
-      </div>
-      <div id="usersListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"><p class="text-center text-xs text-slate-400 py-10 col-span-2">Loading players...</p></div>
-    </div>
-
-    <!-- SETTINGS & ADMIN PIN PANEL -->
-    <div id="panel-settings" class="hidden">
-      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm max-w-md space-y-5">
-        <div>
-          <h2 class="text-lg font-black text-slate-900">🔐 Admin Security &amp; 2FA</h2>
-          <p class="text-xs text-slate-500 mt-1">Admin PIN is synced to Firebase. 2-Step Verification OTP goes to <b>+91 8278471856</b>.</p>
-        </div>
-
-        <div class="space-y-2 text-xs">
-          <label class="font-bold text-slate-700 block uppercase tracking-wide">Current Admin PIN</label>
-          <div class="flex gap-2">
-            <input id="currentPinDisplay" type="password" readonly value="1234" class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 font-mono text-sm font-black outline-none" />
-            <button type="button" onclick="toggleShowPin()" id="showPinBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2.5 rounded-xl font-bold transition">Show</button>
+          <label class="block text-slate-300 font-bold mb-1">Admin Mobile Number</label>
+          <div class="flex border border-slate-700 rounded-xl overflow-hidden bg-slate-950">
+            <span class="px-3 py-2.5 text-slate-400 font-bold border-r border-slate-700">+91</span>
+            <input id="adminPhone" type="tel" maxlength="10" placeholder="10-digit mobile" onkeydown="if(event.key==='Enter') adminLogin()" class="flex-1 px-3 py-2.5 bg-transparent text-white outline-none" />
           </div>
         </div>
 
-        <div class="space-y-2.5 text-xs pt-3 border-t border-slate-100">
-          <label class="font-bold text-slate-700 block uppercase tracking-wide">New Admin PIN / Password</label>
-          <input id="newAdminPin" type="text" placeholder="Enter new PIN (min 4 characters)" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
-          <button type="button" id="savePinBtn" onclick="saveNewAdminPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-extrabold text-sm shadow transition">
-            Save New Admin PIN
-          </button>
-          <p id="pinSaveMsg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center"></p>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Password</label>
+          <input id="adminPassword" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter') adminLogin()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-emerald-500" />
         </div>
+
+        <button type="button" id="adminLoginBtn" onclick="adminLogin()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-extrabold text-sm transition">
+          Login to Admin Panel
+        </button>
       </div>
+
+      <p id="adminAuthError" class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-800 rounded-lg p-2 text-center"></p>
     </div>
+  </div>
 
-  </main>
+  <!-- ADMIN DASHBOARD -->
+  <div id="adminDashboard" class="hidden max-w-6xl mx-auto p-4 space-y-5">
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+      <div>
+        <h2 class="font-black text-lg text-emerald-400">Shikraya Ludo Admin</h2>
+        <p id="adminSessionInfo" class="text-xs text-slate-400">Logged in</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchTab('transactions')" id="tabTxBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">Transactions</button>
+        <button type="button" onclick="switchTab('kyc')" id="tabKycBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">KYC Requests</button>
+        <button type="button" onclick="switchTab('battles')" id="tabBattlesBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200">Battles</button>
+        <button type="button" onclick="adminLogout()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Logout</button>
+      </div>
+    </header>
 
-  <!-- UI SCRIPTS -->
-  <script>
-    const ADMIN_PHONE = "8278471856";
-    const OTP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyPoECFUZgIdWBs32JwW62wsTcRxvKmC0eWqvXR6sQU_QRY78ktoHyJTkILW5JCYgbv/exec";
+    <!-- TRANSACTIONS SECTION -->
+    <section id="sectionTransactions" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <h3 class="font-extrabold text-sm text-amber-300">Deposit &amp; Withdraw Requests</h3>
+      <div id="txAdminList" class="space-y-2 text-xs">Loading...</div>
+    </section>
 
-    window.currentAdminPin = localStorage.getItem("shikraya_admin_pin") || "1234";
-    window.generatedAdminOtp = null;
-    document.getElementById("currentPinDisplay").value = window.currentAdminPin;
+    <!-- KYC SECTION -->
+    <section id="sectionKyc" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <h3 class="font-extrabold text-sm text-sky-300">KYC Requests</h3>
+      <div id="kycAdminList" class="space-y-2 text-xs">Loading...</div>
+    </section>
 
-    function switchTab(tab) {
-      ["deposits", "withdrawals", "kyc", "battles", "users", "settings"].forEach(function(t) {
-        document.getElementById("panel-" + t).classList.add("hidden");
-        var btn = document.getElementById("tab-" + t);
-        btn.className = "tab-btn flex items-center gap-2 bg-slate-50 text-slate-700 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-extrabold transition";
-      });
-      document.getElementById("panel-" + tab).classList.remove("hidden");
-      document.getElementById("tab-" + tab).className = "tab-btn flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow transition";
-    }
+    <!-- BATTLES SECTION -->
+    <section id="sectionBattles" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <h3 class="font-extrabold text-sm text-emerald-300">Battles</h3>
+      <div id="battlesAdminList" class="space-y-2 text-xs">Loading...</div>
+    </section>
+  </div>
 
-    function setBadge(id, count) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      if (count > 0) {
-        el.innerText = count;
-        el.classList.remove("hidden");
-      } else {
-        el.classList.add("hidden");
-      }
-    }
-
-    function openImgModal(src, caption) {
-      document.getElementById("imgModalSrc").src = src;
-      document.getElementById("imgModalCaption").innerText = caption || "";
-      document.getElementById("imgModal").classList.remove("hidden");
-    }
-
-    function closeImgModal() {
-      document.getElementById("imgModal").classList.add("hidden");
-    }
-
-    function showPinError(msg) {
-      var err = document.getElementById("pinError");
-      err.innerText = msg;
-      err.classList.remove("hidden");
-    }
-    function hidePinError() {
-      document.getElementById("pinError").classList.add("hidden");
-    }
-
-    // STEP 1: CHECK PIN & SEND 2FA OTP
-    async function checkAdminPin() {
-      hidePinError();
-      var entered = document.getElementById("adminPinInput").value.trim();
-      var btn = document.getElementById("pinVerifyBtn");
-      btn.disabled = true;
-      btn.innerText = "Checking PIN...";
-
-      if (window.fetchLatestAdminPin) {
-        await window.fetchLatestAdminPin();
-      }
-
-      var saved = window.currentAdminPin || localStorage.getItem("shikraya_admin_pin") || "1234";
-      if (entered === saved) {
-        await sendAdminOtp();
-      } else {
-        showPinError("Wrong Admin PIN! Please try again.");
-        btn.disabled = false;
-        btn.innerText = "🔐 Verify PIN & Send OTP";
-      }
-    }
-
-    // SEND 6-DIGIT OTP TO +918278471856
-    async function sendAdminOtp() {
-      hidePinError();
-      window.generatedAdminOtp = String(Math.floor(100000 + Math.random() * 900000));
-      var btn = document.getElementById("pinVerifyBtn");
-      btn.disabled = true;
-      btn.innerText = "Sending OTP...";
-
-      try {
-        await fetch(OTP_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ phone: ADMIN_PHONE, otp: window.generatedAdminOtp })
-        });
-        document.getElementById("pinStep").classList.add("hidden");
-        document.getElementById("otpStep").classList.remove("hidden");
-        document.getElementById("loginSubtext").innerText = "Step 2: Enter 6-digit OTP";
-        document.getElementById("adminOtpInput").value = "";
-        document.getElementById("adminOtpInput").focus();
-      } catch (e) {
-        showPinError("Failed to send OTP. Please try again.");
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "🔐 Verify PIN & Send OTP";
-      }
-    }
-
-    // STEP 2: VERIFY 2FA OTP
-    function verifyAdminOtp() {
-      hidePinError();
-      var code = document.getElementById("adminOtpInput").value.trim();
-      if (code.length !== 6) return showPinError("Please enter the 6-digit OTP.");
-      if (code !== window.generatedAdminOtp) return showPinError("Invalid OTP! Please check your SMS and try again.");
-
-      sessionStorage.setItem("shikraya_admin_unlocked", "1");
-      document.getElementById("adminLoginScreen").classList.add("hidden");
-    }
-
-    function backToPinStep() {
-      hidePinError();
-      document.getElementById("otpStep").classList.add("hidden");
-      document.getElementById("pinStep").classList.remove("hidden");
-      document.getElementById("loginSubtext").innerText = "Step 1: Enter your Admin PIN";
-    }
-
-    function adminLogout() {
-      sessionStorage.removeItem("shikraya_admin_unlocked");
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("adminOtpInput").value = "";
-      backToPinStep();
-      document.getElementById("adminLoginScreen").classList.remove("hidden");
-    }
-
-    function toggleShowPin() {
-      var inp = document.getElementById("currentPinDisplay");
-      var btn = document.getElementById("showPinBtn");
-      if (inp.type === "password") {
-        inp.type = "text";
-        btn.innerText = "Hide";
-      } else {
-        inp.type = "password";
-        btn.innerText = "Show";
-      }
-    }
-
-    if (sessionStorage.getItem("shikraya_admin_unlocked") === "1") {
-      document.getElementById("adminLoginScreen").classList.add("hidden");
-    }
-  </script>
-
-  <!-- FIREBASE LIVE DATA -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, orderBy, increment } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAcOrKR2uLdEDQLsr-lOBussiMhBTyv1LM",
@@ -345,368 +91,197 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let usersMap = {};
-    let listenersStarted = false;
+    let adminListenersAttached = false;
 
-    window.fetchLatestAdminPin = async () => {
-      try {
-        const snap = await getDoc(doc(db, "settings", "admin"));
-        if (snap.exists() && snap.data().pin) {
-          window.currentAdminPin = String(snap.data().pin);
-          localStorage.setItem("shikraya_admin_pin", window.currentAdminPin);
-          document.getElementById("currentPinDisplay").value = window.currentAdminPin;
-        }
-      } catch (e) {
-        console.warn("Could not fetch PIN from Firebase:", e);
-      }
-    };
-
-    function getUserName(uid) {
-      if (!usersMap[uid]) return (uid || "").slice(0, 8);
-      return usersMap[uid].kycName || usersMap[uid].username || "Player";
+    function showErr(msg) {
+      const el = document.getElementById("adminAuthError");
+      el.innerText = msg;
+      el.classList.remove("hidden");
     }
 
-    // RENDER USERS
-    window.renderUsersList = () => {
-      const term = (document.getElementById("userSearchInput").value || "").toLowerCase().trim();
-      let html = "";
-      Object.keys(usersMap).forEach((uid) => {
-        const u = usersMap[uid];
-        const name = u.kycName || u.username || "Player";
-        const phone = u.phone || uid.slice(0, 12);
-        if (term && !name.toLowerCase().includes(term) && !phone.toLowerCase().includes(term)) return;
-
-        const kycColor = u.kycStatus === "Verified"
-          ? "bg-emerald-100 text-emerald-700"
-          : (u.kycStatus === "Under Review" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600");
-
-        html += `
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow transition flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-full bg-slate-900 text-white flex items-center justify-center font-black text-sm shrink-0">${(name[0] || "P").toUpperCase()}</div>
-                <div class="min-w-0">
-                  <p class="text-sm font-black truncate">${name}</p>
-                  <p class="text-[11px] text-slate-500 font-mono truncate">${phone}</p>
-                </div>
-              </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${kycColor}">${u.kycStatus || "Pending"}</span>
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
-              <span class="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">₹${Number(u.balance || 0).toFixed(2)}</span>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="adjustBalance('${uid}', 1)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">+ Add</button>
-                <button type="button" onclick="adjustBalance('${uid}', -1)" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">- Cut</button>
-                <button type="button" onclick="deleteUserDoc('${uid}')" class="bg-slate-100 hover:bg-red-100 text-red-600 text-xs font-bold px-2.5 py-1.5 rounded-xl transition" title="Delete User">🗑️</button>
-              </div>
-            </div>
-          </div>`;
-      });
-      document.getElementById("usersListContainer").innerHTML = html || `<p class="text-center text-xs text-slate-400 py-10 col-span-2">No matching players found.</p>`;
-    };
-
-    function startListeners() {
-      if (listenersStarted) return;
-      listenersStarted = true;
-
-      document.getElementById("connStatus").innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Firebase Live';
-      document.getElementById("connStatus").className = "text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5";
-
-      window.fetchLatestAdminPin();
-
-      // 1. USERS
-      onSnapshot(collection(db, "users"), (snap) => {
-        usersMap = {};
-        snap.forEach((d) => { usersMap[d.id] = d.data(); });
-        document.getElementById("statPlayers").innerText = snap.size;
-        renderUsersList();
-      });
-
-      // 2. DEPOSITS & WITHDRAWALS
-      onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => {
-        let depHtml = "";
-        let withHtml = "";
-        let pendingDep = 0;
-        let pendingWith = 0;
-
-        snap.forEach((d) => {
-          const t = d.data();
-          const tid = d.id;
-          const typeStr = (t.type || "").toLowerCase();
-          const amtNum = Math.abs(parseFloat(String(t.amount || "0").replace(/[^0-9.-]/g, ""))) || 0;
-          const isPending = (t.status || "").toLowerCase().includes("pending");
-
-          if (typeStr.includes("deposit")) {
-            if (isPending) pendingDep++;
-            depHtml += `
-              <div class="bg-white border ${isPending ? 'border-emerald-300' : 'border-slate-200'} rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p class="text-sm font-black">${getUserName(t.uid)} — <span class="text-emerald-600">+₹${amtNum}</span></p>
-                  <p class="text-xs text-slate-500 mt-0.5">${t.type}</p>
-                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1.5 ${isPending ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">${t.status}</span>
-                </div>
-                ${isPending ? `
-                  <div class="flex gap-2">
-                    <button type="button" onclick="approveDeposit('${tid}', '${t.uid}', ${amtNum})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">✓ Approve</button>
-                    <button type="button" onclick="rejectTx('${tid}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">✕ Reject</button>
-                  </div>` : ``}
-              </div>`;
-          } else if (typeStr.includes("withdraw")) {
-            if (isPending) pendingWith++;
-            withHtml += `
-              <div class="bg-white border ${isPending ? 'border-blue-300' : 'border-slate-200'} rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p class="text-sm font-black">${getUserName(t.uid)} — <span class="text-red-600">-₹${amtNum}</span></p>
-                  <p class="text-xs text-slate-500 mt-0.5">${t.type}</p>
-                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1.5 ${isPending ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}">${t.status}</span>
-                </div>
-                ${isPending ? `
-                  <div class="flex gap-2">
-                    <button type="button" onclick="approveWithdraw('${tid}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">✓ Mark Paid</button>
-                    <button type="button" onclick="rejectWithdraw('${tid}', '${t.uid}', ${amtNum})" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">↩ Reject &amp; Refund</button>
-                  </div>` : ``}
-              </div>`;
-          }
-        });
-
-        document.getElementById("statDeposits").innerText = pendingDep;
-        document.getElementById("statWithdrawals").innerText = pendingWith;
-        setBadge("badge-deposits", pendingDep);
-        setBadge("badge-withdrawals", pendingWith);
-        document.getElementById("panel-deposits").innerHTML = depHtml || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No deposit requests right now.</div>`;
-        document.getElementById("panel-withdrawals").innerHTML = withHtml || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No withdrawal requests right now.</div>`;
-      });
-
-      // 3. AADHAAR KYC REQUESTS
-      onSnapshot(query(collection(db, "kyc_requests"), orderBy("createdAt", "desc")), (snap) => {
-        let html = "";
-        let pendingKyc = 0;
-        snap.forEach((d) => {
-          const k = d.data();
-          const kid = d.id;
-          const isPending = k.status === "Pending";
-          if (isPending) pendingKyc++;
-
-          const frontSrc = k.frontImage || k.docImage || "";
-          const backSrc = k.backImage || "";
-
-          const frontHtml = frontSrc
-            ? `<div class="space-y-1">
-                 <p class="text-[10px] font-bold text-slate-500 uppercase">Front Side</p>
-                 <img src="${frontSrc}" onclick="openImgModal('${frontSrc}', 'Front: ${k.name} (DOB: ${k.dob || "-"})')" class="w-full h-40 object-contain rounded-xl border-2 border-blue-200 cursor-pointer hover:opacity-90 bg-slate-50" title="Click to zoom" />
-               </div>`
-            : `<p class="text-[11px] text-slate-400 italic py-4">No Front Image uploaded</p>`;
-
-          const backHtml = backSrc
-            ? `<div class="space-y-1">
-                 <p class="text-[10px] font-bold text-slate-500 uppercase">Back Side</p>
-                 <img src="${backSrc}" onclick="openImgModal('${backSrc}', 'Back: ${k.name} (DOB: ${k.dob || "-"})')" class="w-full h-40 object-contain rounded-xl border-2 border-blue-200 cursor-pointer hover:opacity-90 bg-slate-50" title="Click to zoom" />
-               </div>`
-            : `<p class="text-[11px] text-slate-400 italic py-4">No Back Image uploaded</p>`;
-
-          html += `
-            <div class="bg-white border ${isPending ? 'border-amber-300' : 'border-slate-200'} rounded-2xl p-4 shadow-sm space-y-3">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <p class="text-sm font-black text-slate-900">${k.name || "Unknown"}</p>
-                    <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full">${k.method || "Aadhaar"}</span>
-                  </div>
-                  <p class="text-xs text-slate-600 mt-0.5"><b>DOB:</b> ${k.dob || "Not provided"}</p>
-                  <p class="text-xs text-slate-600 font-mono"><b>Aadhaar:</b> ${k.aadhaar || "-"}</p>
-                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1.5 ${isPending ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${k.status}</span>
-                </div>
-                ${isPending ? `
-                  <div class="flex gap-2 shrink-0">
-                    <button type="button" onclick="approveKyc('${kid}', '${k.uid}', '${(k.name || "").replace(/'/g, "")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">✓ Approve KYC</button>
-                    <button type="button" onclick="rejectKyc('${kid}', '${k.uid}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-sm transition">✕ Reject</button>
-                  </div>` : ``}
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-                ${frontHtml}
-                ${backHtml}
-              </div>
-            </div>`;
-        });
-        setBadge("badge-kyc", pendingKyc);
-        document.getElementById("panel-kyc").innerHTML = html || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No KYC requests right now.</div>`;
-      });
-
-      // 4. BATTLES & PAYOUT
-      onSnapshot(query(collection(db, "battles"), orderBy("createdAt", "desc")), (snap) => {
-        let html = "";
-        let activeCount = 0;
-
-        snap.forEach((d) => {
-          const b = d.data();
-          const bid = d.id;
-          if (b.status === "open" || b.status === "running") activeCount++;
-
-          const cName = b.name || getUserName(b.uid);
-          const oName = b.opponentName || (b.opponentUid ? getUserName(b.opponentUid) : "Waiting...");
-          const cShot = b.creatorScreenshot
-            ? `<img src="${b.creatorScreenshot}" onclick="openImgModal('${b.creatorScreenshot}', 'Creator Screenshot: ${cName}')" class="mt-2 w-full max-h-48 object-contain rounded-xl border-2 border-emerald-400 cursor-pointer hover:opacity-90 bg-white" title="Click to zoom" />`
-            : `<p class="text-[11px] text-slate-400 mt-2 italic">No screenshot uploaded</p>`;
-          const oShot = b.opponentScreenshot
-            ? `<img src="${b.opponentScreenshot}" onclick="openImgModal('${b.opponentScreenshot}', 'Opponent Screenshot: ${oName}')" class="mt-2 w-full max-h-48 object-contain rounded-xl border-2 border-emerald-400 cursor-pointer hover:opacity-90 bg-white" title="Click to zoom" />`
-            : `<p class="text-[11px] text-slate-400 mt-2 italic">No screenshot uploaded</p>`;
-
-          const statusBadge = b.status === "running"
-            ? "bg-emerald-100 text-emerald-700"
-            : (b.status === "open" ? "bg-amber-100 text-amber-700" : "bg-slate-200 text-slate-700");
-
-          html += `
-            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                <div class="flex items-center gap-2.5">
-                  <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${statusBadge}">${b.status}</span>
-                  <span class="text-xs font-extrabold text-slate-800">Entry: ₹${b.amount} • Prize: <span class="text-emerald-600">₹${b.win}</span></span>
-                </div>
-                <span class="text-xs font-mono bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg">Room: <b>${b.roomCode || "Not set"}</b></span>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3.5 text-xs">
-                  <div class="flex items-center justify-between">
-                    <p class="font-black text-sky-950">Creator: ${cName}</p>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-sky-200">${b.creatorResult || "Pending"}</span>
-                  </div>
-                  ${cShot}
-                </div>
-                <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3.5 text-xs">
-                  <div class="flex items-center justify-between">
-                    <p class="font-black text-orange-950">Opponent: ${oName}</p>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-orange-200">${b.opponentResult || "Pending"}</span>
-                  </div>
-                  ${oShot}
-                </div>
-              </div>
-
-              ${(b.status === "running" && b.opponentUid) ? `
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                  <button type="button" onclick="settleWinner('${bid}', '${b.uid}', ${b.win}, '${cName}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm transition">🏆 ${cName} Wins (₹${b.win})</button>
-                  <button type="button" onclick="settleWinner('${bid}', '${b.opponentUid}', ${b.win}, '${oName}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm transition">🏆 ${oName} Wins (₹${b.win})</button>
-                  <button type="button" onclick="cancelAndRefundBoth('${bid}', '${b.uid}', '${b.opponentUid}', ${b.amount})" class="bg-slate-600 hover:bg-slate-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm transition">↩ Cancel &amp; Refund Both</button>
-                </div>` : ``}
-              ${b.status === "open" ? `
-                <button type="button" onclick="cancelOpenAdmin('${bid}', '${b.uid}', ${b.amount})" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm transition">Cancel Open Battle &amp; Refund ₹${b.amount}</button>` : ``}
-            </div>`;
-        });
-
-        document.getElementById("statBattles").innerText = activeCount;
-        setBadge("badge-battles", activeCount);
-        document.getElementById("panel-battles").innerHTML = html || `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs font-semibold text-slate-400">No battles found.</div>`;
-      });
+    function hideErr() {
+      document.getElementById("adminAuthError").classList.add("hidden");
     }
 
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        startListeners();
-      } else {
-        try {
-          await signInAnonymously(auth);
-        } catch (err) {
-          document.getElementById("connStatus").innerText = "Auth Error: " + (err.code || err.message);
-          document.getElementById("connStatus").className = "text-[11px] text-red-400 font-semibold";
-        }
-      }
-    });
+    async function hashPassword(password) {
+      const enc = new TextEncoder().encode(password);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
 
-    // FIXED: SAVE NEW ADMIN PIN (Firebase + localStorage)
-    window.saveNewAdminPin = async () => {
-      const newPin = document.getElementById("newAdminPin").value.trim();
-      const msgEl = document.getElementById("pinSaveMsg");
-      const btn = document.getElementById("savePinBtn");
-      if (newPin.length < 4) return alert("Please enter a PIN of at least 4 characters.");
+    window.adminLogin = async () => {
+      hideErr();
+      const rawPhone = document.getElementById("adminPhone").value.trim().replace(/\D/g, "");
+      const password = document.getElementById("adminPassword").value;
 
+      if (!/^[6-9]\d{9}$/.test(rawPhone)) return showErr("Sahi 10-digit mobile number daalein.");
+      if (!password) return showErr("Password daalein.");
+
+      const btn = document.getElementById("adminLoginBtn");
       btn.disabled = true;
-      btn.innerText = "Saving...";
+      btn.innerText = "Checking...";
+
       try {
-        await setDoc(doc(db, "settings", "admin"), { pin: newPin, updatedAt: serverTimestamp() }, { merge: true });
-        window.currentAdminPin = newPin;
-        localStorage.setItem("shikraya_admin_pin", newPin);
-        document.getElementById("currentPinDisplay").value = newPin;
-        document.getElementById("newAdminPin").value = "";
-        msgEl.className = "text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center";
-        msgEl.innerText = "✅ Admin PIN updated & synced to Firebase: " + newPin;
-      } catch (err) {
-        msgEl.className = "text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5 text-center";
-        msgEl.innerText = "❌ Failed to save to Firebase: " + err.message;
+        if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
+
+        const passHash = await hashPassword(password);
+        const adminSnap = await getDoc(doc(db, "admins", rawPhone));
+        const userSnap = await getDoc(doc(db, "users", rawPhone));
+
+        let isAuthorized = false;
+        if (adminSnap.exists() && adminSnap.data().passwordHash === passHash) {
+          isAuthorized = true;
+        } else if (userSnap.exists() && userSnap.data().role === "admin" && userSnap.data().passwordHash === passHash) {
+          isAuthorized = true;
+        }
+
+        if (!isAuthorized) {
+          throw new Error("Admin access denied: mobile, password, ya admin role check karein.");
+        }
+
+        localStorage.setItem("shikraya_admin_phone", rawPhone);
+        document.getElementById("adminPassword").value = "";
+        openDashboard(rawPhone);
+      } catch (e) {
+        showErr(e.message || "Login failed.");
       } finally {
         btn.disabled = false;
-        btn.innerText = "Save New Admin PIN";
-        msgEl.classList.remove("hidden");
+        btn.innerText = "Login to Admin Panel";
       }
     };
 
-    window.adjustBalance = async (uid, sign) => {
-      const label = sign > 0 ? "add to" : "deduct from";
-      const val = parseFloat(prompt(`Enter amount to ${label} ${getUserName(uid)}'s wallet:`));
-      if (!val || isNaN(val) || val <= 0) return;
-      await updateDoc(doc(db, "users", uid), { balance: increment(sign * val) });
-      alert("Balance updated!");
+    window.adminLogout = async () => {
+      localStorage.removeItem("shikraya_admin_phone");
+      await signOut(auth);
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("adminAuthScreen").classList.remove("hidden");
     };
 
-    window.deleteUserDoc = async (uid) => {
-      if (!confirm(`Delete ${getUserName(uid)} from Firestore users list?`)) return;
-      await deleteDoc(doc(db, "users", uid));
-    };
+    function openDashboard(phone) {
+      document.getElementById("adminAuthScreen").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      document.getElementById("adminSessionInfo").innerText = "Admin: +91" + phone;
 
-    window.approveDeposit = async (tid, uid, amt) => {
-      if (!confirm(`Approve ₹${amt} deposit for ${getUserName(uid)}?`)) return;
-      await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
-      await updateDoc(doc(db, "transactions", tid), { status: "Approved" });
-    };
-    window.rejectTx = async (tid) => {
-      if (!confirm("Reject this deposit request?")) return;
-      await updateDoc(doc(db, "transactions", tid), { status: "Rejected" });
-    };
-    window.approveWithdraw = async (tid) => {
-      if (!confirm("Mark this withdrawal as Paid?")) return;
-      await updateDoc(doc(db, "transactions", tid), { status: "Paid" });
-    };
-    window.rejectWithdraw = async (tid, uid, amt) => {
-      if (!confirm(`Reject withdrawal and refund ₹${amt} to ${getUserName(uid)}?`)) return;
-      await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
-      await updateDoc(doc(db, "transactions", tid), { status: "Rejected (Refunded)" });
-    };
-    window.approveKyc = async (kid, uid, name) => {
-      await updateDoc(doc(db, "kyc_requests", kid), { status: "Approved" });
-      await updateDoc(doc(db, "users", uid), { kycStatus: "Verified", kycName: name, username: name });
-    };
-    window.rejectKyc = async (kid, uid) => {
-      await updateDoc(doc(db, "kyc_requests", kid), { status: "Rejected" });
-      await updateDoc(doc(db, "users", uid), { kycStatus: "Rejected" });
-    };
-    window.settleWinner = async (bid, winnerUid, prize, winnerName) => {
-      if (!confirm(`Confirm ${winnerName} as winner and credit ₹${prize}?`)) return;
-      await updateDoc(doc(db, "users", winnerUid), { balance: increment(prize) });
-      await updateDoc(doc(db, "battles", bid), { status: "completed", winnerUid: winnerUid, winnerName: winnerName });
-      await addDoc(collection(db, "transactions"), {
-        uid: winnerUid,
-        type: "Battle Win",
-        amount: "+" + prize,
-        status: "Credited",
-        color: "text-emerald-600",
-        createdAt: serverTimestamp()
+      if (adminListenersAttached) return;
+      adminListenersAttached = true;
+
+      onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => {
+        const el = document.getElementById("txAdminList");
+        if (snap.empty) return (el.innerHTML = '<p class="text-slate-400">No transactions.</p>');
+        let html = "";
+        snap.forEach((d) => {
+          const t = d.data();
+          const isDeposit = String(t.amount || "").startsWith("+") && String(t.status || "").includes("Pending");
+          html += `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div>
+                <p class="font-bold text-white">${t.type || "Transaction"} <span class="text-slate-400 font-normal">(${t.uid || ""})</span></p>
+                <p class="text-[11px] text-slate-400">Amount: ${t.amount} | Status: ${t.status}</p>
+              </div>
+              <div class="flex gap-2">
+                ${isDeposit ? `<button type="button" onclick="approveDeposit('${d.id}', '${t.uid}', '${t.amount}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Approve &amp; Credit</button>` : ""}
+                <button type="button" onclick="markTxStatus('${d.id}', 'Approved')" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">Mark Approved</button>
+              </div>
+            </div>`;
+        });
+        el.innerHTML = html;
       });
-      alert(`₹${prize} credited to ${winnerName}!`);
+
+      onSnapshot(query(collection(db, "kyc_requests"), orderBy("createdAt", "desc")), (snap) => {
+        const el = document.getElementById("kycAdminList");
+        if (snap.empty) return (el.innerHTML = '<p class="text-slate-400">No KYC requests.</p>');
+        let html = "";
+        snap.forEach((d) => {
+          const k = d.data();
+          html += `
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-white">${k.name || "User"} (${k.uid || ""})</p>
+                  <p class="text-[11px] text-slate-400">DOB: ${k.dob || "-"} | Status: ${k.status || "Pending"}</p>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="reviewKyc('${d.id}', '${k.uid}', '${k.name || ""}', 'Verified')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Verify</button>
+                  <button type="button" onclick="reviewKyc('${d.id}', '${k.uid}', '${k.name || ""}', 'Rejected')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">Reject</button>
+                </div>
+              </div>
+            </div>`;
+        });
+        el.innerHTML = html;
+      });
+
+      onSnapshot(query(collection(db, "battles"), orderBy("createdAt", "desc")), (snap) => {
+        const el = document.getElementById("battlesAdminList");
+        if (snap.empty) return (el.innerHTML = '<p class="text-slate-400">No battles.</p>');
+        let html = "";
+        snap.forEach((d) => {
+          const b = d.data();
+          html += `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div>
+                <p class="font-bold text-white">${b.name || "Creator"} vs ${b.opponentName || "Waiting"} — ₹${b.amount} (Win ₹${b.win})</p>
+                <p class="text-[11px] text-slate-400">Status: ${b.status} | Room: ${b.roomCode || "-"} | Results: ${b.creatorResult || "-"} / ${b.opponentResult || "-"}</p>
+              </div>
+              <div class="flex gap-2">
+                ${b.uid ? `<button type="button" onclick="payBattleWinner('${d.id}', '${b.uid}', ${Number(b.win || 0)})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold">Pay Creator</button>` : ""}
+                ${b.opponentUid ? `<button type="button" onclick="payBattleWinner('${d.id}', '${b.opponentUid}', ${Number(b.win || 0)})" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg font-bold">Pay Opponent</button>` : ""}
+                <button type="button" onclick="deleteBattleAdmin('${d.id}')" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">Delete</button>
+              </div>
+            </div>`;
+        });
+        el.innerHTML = html;
+      });
+    }
+
+    window.approveDeposit = async (txId, uid, rawAmt) => {
+      const amt = Number(String(rawAmt).replace(/[^\d.]/g, ""));
+      if (!uid || !amt) return;
+      await updateDoc(doc(db, "users", uid), { balance: increment(amt) });
+      await updateDoc(doc(db, "transactions", txId), { status: "Approved", color: "text-emerald-600" });
     };
-    window.cancelAndRefundBoth = async (bid, cUid, oUid, amt) => {
-      if (!confirm(`Cancel battle and refund ₹${amt} to BOTH players?`)) return;
-      await updateDoc(doc(db, "users", cUid), { balance: increment(amt) });
-      await updateDoc(doc(db, "users", oUid), { balance: increment(amt) });
-      await updateDoc(doc(db, "battles", bid), { status: "cancelled" });
-      alert("Both players refunded!");
+
+    window.markTxStatus = async (txId, status) => {
+      await updateDoc(doc(db, "transactions", txId), { status });
     };
-    window.cancelOpenAdmin = async (bid, cUid, amt) => {
-      if (!confirm(`Cancel open battle and refund ₹${amt}?`)) return;
-      await updateDoc(doc(db, "users", cUid), { balance: increment(amt) });
+
+    window.reviewKyc = async (reqId, uid, name, status) => {
+      await updateDoc(doc(db, "kyc_requests", reqId), { status });
+      if (uid) {
+        const patch = { kycStatus: status };
+        if (name) patch.kycName = name;
+        await updateDoc(doc(db, "users", uid), patch);
+      }
+    };
+
+    window.payBattleWinner = async (bid, winnerUid, winAmt) => {
+      if (!winnerUid || !winAmt) return;
+      await updateDoc(doc(db, "users", winnerUid), { balance: increment(winAmt) });
+      await updateDoc(doc(db, "battles", bid), { status: "completed", winnerUid });
+      alert("Winner credited ₹" + winAmt);
+    };
+
+    window.deleteBattleAdmin = async (bid) => {
+      if (!confirm("Delete this battle?")) return;
       await deleteDoc(doc(db, "battles", bid));
-      alert("Open battle cancelled & refunded!");
     };
+
+    window.switchTab = (tab) => {
+      ["transactions", "kyc", "battles"].forEach((t) => {
+        document.getElementById("section" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+      });
+      document.getElementById("tabTxBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (tab === "transactions" ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-200");
+      document.getElementById("tabKycBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (tab === "kyc" ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-200");
+      document.getElementById("tabBattlesBtn").className = "px-3 py-1.5 rounded-lg text-xs font-bold " + (tab === "battles" ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-200");
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      const savedAdminPhone = localStorage.getItem("shikraya_admin_phone");
+      if (user && savedAdminPhone) {
+        openDashboard(savedAdminPhone);
+      }
+    });
   </script>
 </body>
 </html>
