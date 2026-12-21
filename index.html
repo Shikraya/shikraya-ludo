@@ -17,6 +17,7 @@
   <meta name="twitter:card" content="summary_large_image" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 </head>
 <body id="appBody" class="bg-gray-50 text-gray-900 min-h-screen transition-colors duration-200">
 
@@ -290,15 +291,18 @@
           </div>
 
           <div class="border border-gray-200 bg-gray-50 text-gray-900 rounded-xl p-3 space-y-2">
-            <h3 class="font-bold text-sm text-emerald-700">➕ Add Cash (Scan UPI QR)</h3>
+            <h3 class="font-bold text-sm text-emerald-700">➕ Add Cash (Cashfree Auto / UPI)</h3>
             <div class="flex gap-2">
               <input id="addAmt" type="number" placeholder="Amount (Min ₹10)" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
-              <button type="button" onclick="openQrModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold">PAY</button>
+              <button type="button" id="cashfreePayBtn" onclick="startCashfreeDeposit()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold">PAY</button>
             </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="document.getElementById('addAmt').value=100" class="text-xs bg-white border px-2 py-1 rounded">₹100</button>
-              <button type="button" onclick="document.getElementById('addAmt').value=500" class="text-xs bg-white border px-2 py-1 rounded">₹500</button>
-              <button type="button" onclick="document.getElementById('addAmt').value=1000" class="text-xs bg-white border px-2 py-1 rounded">₹1000</button>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex gap-2">
+                <button type="button" onclick="document.getElementById('addAmt').value=100" class="text-xs bg-white border px-2 py-1 rounded">₹100</button>
+                <button type="button" onclick="document.getElementById('addAmt').value=500" class="text-xs bg-white border px-2 py-1 rounded">₹500</button>
+                <button type="button" onclick="document.getElementById('addAmt').value=1000" class="text-xs bg-white border px-2 py-1 rounded">₹1000</button>
+              </div>
+              <button type="button" onclick="openQrModal()" class="text-[11px] font-bold text-gray-600 underline">Manual QR</button>
             </div>
           </div>
 
@@ -466,7 +470,7 @@
     </div>
   </div>
 
-  <!-- UPI QR PAYMENT MODAL -->
+  <!-- UPI QR PAYMENT MODAL (FALLBACK) -->
   <div id="qrModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl text-center">
       <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold text-base text-emerald-700">Scan &amp; Pay ₹<span id="qrAmountText">0</span></h3><button type="button" onclick="closeQrModal()" class="text-xl font-bold text-gray-500">✕</button></div>
@@ -487,7 +491,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE + MOBILE/PASSWORD AUTH INTEGRATION -->
+  <!-- FIREBASE + MOBILE/PASSWORD AUTH + CASHFREE INTEGRATION -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -508,6 +512,12 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    // Deploy ke baad apna Cloud Function / backend URL yahan daalo
+    window.CASHFREE_CREATE_ORDER_URL =
+      window.CASHFREE_CREATE_ORDER_URL ||
+      "https://us-central1-shikraya-ludo-players.cloudfunctions.net/createCashfreeOrder";
+    window.CASHFREE_MODE = window.CASHFREE_MODE || "sandbox"; // Live ke baad "production"
 
     let authMode = "login";
     let currentUid = null;
@@ -739,6 +749,61 @@
         document.getElementById("guideHeaderBtn").classList.remove("hidden");
         document.getElementById("sidebarName").innerText = "Guest 👋";
         document.getElementById("sidebarHeaderName").innerText = "Guest";
+      }
+    };
+
+    // CASHFREE AUTO CHECKOUT (Backend creates order; Webhook credits Firestore wallet)
+    window.startCashfreeDeposit = async () => {
+      if (!window.isLoggedIn || !currentUid) {
+        openAuthModal();
+        return;
+      }
+
+      const amt = parseInt(document.getElementById("addAmt").value, 10);
+      if (!amt || amt < 10) return alert("Min deposit ₹10.");
+
+      if (!window.Cashfree) {
+        return alert("Cashfree SDK load nahi hua. Manual QR use karein.");
+      }
+
+      const btn = document.getElementById("cashfreePayBtn");
+      const oldText = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = "...";
+
+      try {
+        const res = await fetch(window.CASHFREE_CREATE_ORDER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            uid: currentUid,
+            phone: currentUid,
+            amount: amt
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.paymentSessionId) {
+          throw new Error(data.error || "Order create nahi ho paya.");
+        }
+
+        const cashfree = window.Cashfree({ mode: window.CASHFREE_MODE });
+        const result = await cashfree.checkout({
+          paymentSessionId: data.paymentSessionId,
+          redirectTarget: "_modal"
+        });
+
+        if (result.error) {
+          alert(result.error.message || "Payment cancel ya fail ho gayi.");
+        } else {
+          document.getElementById("addAmt").value = "";
+          alert("Payment complete! Webhook verify hote hi wallet balance automatically update ho jayega.");
+        }
+      } catch (err) {
+        alert("Cashfree Error: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.innerText = oldText;
       }
     };
 
