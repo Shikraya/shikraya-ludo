@@ -290,11 +290,14 @@
             <h2 class="text-3xl font-black mt-1">₹<span id="walletBalance">10.00</span></h2>
           </div>
 
-          <div class="border border-gray-200 bg-gray-50 text-gray-900 rounded-xl p-3 space-y-2">
-            <h3 class="font-bold text-sm text-emerald-700">➕ Add Cash (Cashfree Auto / UPI)</h3>
+          <div class="border border-emerald-300 bg-emerald-50/60 text-gray-900 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-emerald-800">➕ Add Cash (Manual QR / UPI)</h3>
+              <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Auto Gateway: Coming Soon</span>
+            </div>
             <div class="flex gap-2">
-              <input id="addAmt" type="number" placeholder="Amount (Min ₹10)" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
-              <button type="button" id="cashfreePayBtn" onclick="startCashfreeDeposit()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold">PAY</button>
+              <input id="addAmt" type="number" placeholder="Amount (Min ₹10)" class="flex-1 bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none" />
+              <button type="button" onclick="openQrModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-extrabold shadow">PAY VIA QR</button>
             </div>
             <div class="flex items-center justify-between gap-2">
               <div class="flex gap-2">
@@ -302,7 +305,7 @@
                 <button type="button" onclick="document.getElementById('addAmt').value=500" class="text-xs bg-white border px-2 py-1 rounded">₹500</button>
                 <button type="button" onclick="document.getElementById('addAmt').value=1000" class="text-xs bg-white border px-2 py-1 rounded">₹1000</button>
               </div>
-              <button type="button" onclick="openQrModal()" class="text-[11px] font-bold text-gray-600 underline">Manual QR</button>
+              <button type="button" id="cashfreePayBtn" onclick="startCashfreeDeposit()" disabled title="Auto gateway currently unavailable, use Manual QR" class="text-[11px] font-bold text-gray-400 bg-gray-100 border border-gray-200 px-2.5 py-1 rounded cursor-not-allowed">Cashfree (Coming Soon)</button>
             </div>
           </div>
 
@@ -470,7 +473,7 @@
     </div>
   </div>
 
-  <!-- UPI QR PAYMENT MODAL (FALLBACK) -->
+  <!-- UPI QR PAYMENT MODAL (PRIMARY) -->
   <div id="qrModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white text-gray-900 rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl text-center">
       <div class="flex justify-between items-center border-b pb-2"><h3 class="font-extrabold text-base text-emerald-700">Scan &amp; Pay ₹<span id="qrAmountText">0</span></h3><button type="button" onclick="closeQrModal()" class="text-xl font-bold text-gray-500">✕</button></div>
@@ -491,7 +494,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE + MOBILE/PASSWORD AUTH + CASHFREE INTEGRATION -->
+  <!-- FIREBASE + MOBILE/PASSWORD AUTH -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -512,12 +515,6 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-
-    // Render backend URL for Cashfree order creation
-    window.CASHFREE_CREATE_ORDER_URL =
-      window.CASHFREE_CREATE_ORDER_URL ||
-      "https://shikraya-cashfree-backend.onrender.com/create-order";
-    window.CASHFREE_MODE = window.CASHFREE_MODE || "sandbox"; // Live ke baad "production"
 
     let authMode = "login";
     let currentUid = null;
@@ -752,61 +749,11 @@
       }
     };
 
-    // CASHFREE AUTO CHECKOUT (Backend creates order; Webhook credits Firestore wallet)
+    // Auto gateway disabled while Cashfree account is under review; redirect to Manual QR
     window.startCashfreeDeposit = async () => {
-      if (!window.isLoggedIn || !currentUid) {
-        openAuthModal();
-        return;
-      }
-
-      const amt = parseInt(document.getElementById("addAmt").value, 10);
-      if (!amt || amt < 10) return alert("Min deposit ₹10.");
-
-      if (!window.Cashfree) {
-        return alert("Cashfree SDK load nahi hua. Manual QR use karein.");
-      }
-
-      const btn = document.getElementById("cashfreePayBtn");
-      const oldText = btn.innerText;
-      btn.disabled = true;
-      btn.innerText = "...";
-
-      try {
-        const orderId = "SL_" + currentUid + "_" + Date.now();
-        const res = await fetch(window.CASHFREE_CREATE_ORDER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            orderId,
-            uid: currentUid,
-            phone: currentUid,
-            amount: amt
-          })
-        });
-
-        const data = await res.json();
-        const sessionId = data.paymentSessionId || data.payment_session_id;
-        if (!res.ok || !sessionId) {
-          throw new Error(data.error || data.message || "Order create nahi ho paya.");
-        }
-
-        const cashfree = window.Cashfree({ mode: window.CASHFREE_MODE });
-        const result = await cashfree.checkout({
-          paymentSessionId: sessionId,
-          redirectTarget: "_modal"
-        });
-
-        if (result && result.error) {
-          alert(result.error.message || "Payment cancel ya fail ho gayi.");
-        } else {
-          document.getElementById("addAmt").value = "";
-          alert("Payment complete! Webhook verify hote hi wallet balance automatically update ho jayega.");
-        }
-      } catch (err) {
-        alert("Cashfree Error: " + (err.message || err));
-      } finally {
-        btn.disabled = false;
-        btn.innerText = oldText;
+      alert("Auto gateway currently unavailable, use Manual QR.");
+      if (typeof window.openQrModal === "function") {
+        window.openQrModal();
       }
     };
 
@@ -1237,6 +1184,7 @@
       document.getElementById("qrImage").src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(upiLink);
       document.getElementById("qrModal").classList.remove("hidden");
     }
+    window.openQrModal = openQrModal;
     function closeQrModal() { document.getElementById("qrModal").classList.add("hidden"); document.getElementById("utrInput").value = ""; }
     function confirmPayment() {
       var utr = document.getElementById("utrInput").value.trim();
