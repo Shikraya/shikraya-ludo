@@ -513,10 +513,10 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // Deploy ke baad apna Cloud Function / backend URL yahan daalo
+    // Render backend URL for Cashfree order creation
     window.CASHFREE_CREATE_ORDER_URL =
       window.CASHFREE_CREATE_ORDER_URL ||
-      "https://us-central1-shikraya-ludo-players.cloudfunctions.net/createCashfreeOrder";
+      "https://shikraya-cashfree-backend.onrender.com/create-order";
     window.CASHFREE_MODE = window.CASHFREE_MODE || "sandbox"; // Live ke baad "production"
 
     let authMode = "login";
@@ -772,10 +772,12 @@
       btn.innerText = "...";
 
       try {
+        const orderId = "SL_" + currentUid + "_" + Date.now();
         const res = await fetch(window.CASHFREE_CREATE_ORDER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            orderId,
             uid: currentUid,
             phone: currentUid,
             amount: amt
@@ -783,17 +785,18 @@
         });
 
         const data = await res.json();
-        if (!res.ok || !data.paymentSessionId) {
-          throw new Error(data.error || "Order create nahi ho paya.");
+        const sessionId = data.paymentSessionId || data.payment_session_id;
+        if (!res.ok || !sessionId) {
+          throw new Error(data.error || data.message || "Order create nahi ho paya.");
         }
 
         const cashfree = window.Cashfree({ mode: window.CASHFREE_MODE });
         const result = await cashfree.checkout({
-          paymentSessionId: data.paymentSessionId,
+          paymentSessionId: sessionId,
           redirectTarget: "_modal"
         });
 
-        if (result.error) {
+        if (result && result.error) {
           alert(result.error.message || "Payment cancel ya fail ho gayi.");
         } else {
           document.getElementById("addAmt").value = "";
