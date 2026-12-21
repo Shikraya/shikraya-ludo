@@ -14,7 +14,7 @@
         <img src="Shikraya Ludo Players Emblem.png" alt="Logo" class="w-9 h-9 rounded-full border-2 border-amber-400 object-cover" />
         <div>
           <h1 class="font-black text-base sm:text-lg leading-tight">Shikraya Ludo Admin</h1>
-          <p class="text-[11px] text-slate-400">Users, Duplicates, Wallet, KYC, Resets, Disputes &amp; Settings</p>
+          <p class="text-[11px] text-slate-400">Users, Duplicates, Wallet, KYC, Resets, Disputes, Admins &amp; Settings</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -30,7 +30,7 @@
 
   <main class="max-w-7xl mx-auto p-4 space-y-5">
     <!-- KPI Summary Cards -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 text-xs">
+    <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-xs">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
         <p class="text-slate-400 font-semibold">Total Users</p>
         <p id="kpiUsers" class="text-2xl font-black mt-1">0</p>
@@ -59,6 +59,10 @@
         <p class="text-slate-400 font-semibold">Live Battles</p>
         <p id="kpiBattles" class="text-2xl font-black mt-1 text-purple-400">0</p>
       </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <p class="text-slate-400 font-semibold">Admins</p>
+        <p id="kpiAdmins" class="text-2xl font-black mt-1 text-indigo-400">0</p>
+      </div>
     </section>
 
     <!-- Navigation Tabs -->
@@ -70,6 +74,7 @@
       <button type="button" data-tab="kyc" onclick="switchTab('kyc')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">KYC Review</button>
       <button type="button" data-tab="resets" onclick="switchTab('resets')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Password Resets</button>
       <button type="button" data-tab="battles" onclick="switchTab('battles')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Battles &amp; Disputes</button>
+      <button type="button" data-tab="admins" onclick="switchTab('admins')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Admins</button>
       <button type="button" data-tab="settings" onclick="switchTab('settings')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">App Settings</button>
       <button type="button" data-tab="logs" onclick="switchTab('logs')" class="tab-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300">Audit Logs</button>
     </nav>
@@ -134,7 +139,26 @@
     <!-- 7. BATTLES & DISPUTES -->
     <section id="tab-battles" class="hidden space-y-3"></section>
 
-    <!-- 8. APP SETTINGS -->
+    <!-- 8. ADMINS MANAGEMENT -->
+    <section id="tab-admins" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 text-xs max-w-3xl">
+        <h2 class="font-black text-base text-indigo-400">Add New Admin / Moderator</h2>
+        <p class="text-slate-400">10-digit mobile number se admin access add karein. First admin bootstrap ke liye Firestore mein <code>admins/{phone}</code> doc add rakhein.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="newAdminPhone" type="tel" maxlength="10" placeholder="10-digit mobile (e.g. 9876543210)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-indigo-500" />
+          <input id="newAdminName" type="text" placeholder="Admin name" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-indigo-500" />
+          <select id="newAdminRole" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-indigo-500">
+            <option value="admin">Admin</option>
+            <option value="moderator">Moderator (KYC / UTR only)</option>
+            <option value="superadmin">Super Admin</option>
+          </select>
+        </div>
+        <button type="button" onclick="addAdminUser()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold">+ Add Admin</button>
+      </div>
+      <div id="adminsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+    </section>
+
+    <!-- 9. APP SETTINGS -->
     <section id="tab-settings" class="hidden">
       <div class="grid lg:grid-cols-2 gap-4 max-w-4xl">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 text-xs">
@@ -184,7 +208,7 @@
       </div>
     </section>
 
-    <!-- 9. AUDIT LOGS -->
+    <!-- 10. AUDIT LOGS -->
     <section id="tab-logs" class="hidden space-y-2"></section>
   </main>
 
@@ -226,6 +250,7 @@
     let allKyc = [];
     let allResets = [];
     let allBattles = [];
+    let allAdmins = [];
     let allLogs = [];
     let dupeGroups = new Map();
     let adminQrDataUrl = "";
@@ -269,7 +294,7 @@
     }
 
     window.switchTab = (name) => {
-      ["users", "locks", "deposits", "withdraws", "kyc", "resets", "battles", "settings", "logs"].forEach((t) => {
+      ["users", "locks", "deposits", "withdraws", "kyc", "resets", "battles", "admins", "settings", "logs"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
       });
       document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -403,6 +428,56 @@
       alert("Password updated.");
     };
 
+    window.addAdminUser = async () => {
+      const rawPhone = norm10(document.getElementById("newAdminPhone").value);
+      const name = (document.getElementById("newAdminName").value || "").trim() || "Admin";
+      const role = document.getElementById("newAdminRole").value || "admin";
+
+      if (!/^[6-9]\d{9}$/.test(rawPhone)) {
+        return alert("Sahi 10-digit mobile number daalo.");
+      }
+
+      await setDoc(doc(db, "admins", rawPhone), {
+        uid: rawPhone,
+        phone: "+91" + rawPhone,
+        name,
+        role,
+        active: true,
+        createdAt: serverTimestamp()
+      }, { merge: true });
+
+      await setDoc(doc(db, "users", rawPhone), { role }, { merge: true });
+      await writeAudit("ADD_ADMIN", rawPhone, `role=${role},name=${name}`);
+
+      document.getElementById("newAdminPhone").value = "";
+      document.getElementById("newAdminName").value = "";
+      alert("Admin add ho gaya!");
+      await refreshAll();
+    };
+
+    window.removeAdminUser = async (phoneKey) => {
+      if (!confirm(`Remove admin access for +91${phoneKey}?`)) return;
+      await deleteDoc(doc(db, "admins", phoneKey));
+      try { await updateDoc(doc(db, "users", phoneKey), { role: "user" }); } catch (_) {}
+      await writeAudit("REMOVE_ADMIN", phoneKey);
+      await refreshAll();
+    };
+
+    function renderAdmins() {
+      document.getElementById("kpiAdmins").innerText = allAdmins.length;
+      const box = document.getElementById("adminsList");
+      box.innerHTML = allAdmins.length ? allAdmins.map((a) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-sm">${esc(a.name || "Admin")}</p>
+            <p class="font-mono text-slate-400">+91${esc(a.id)}</p>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800 uppercase font-bold text-[10px]">${esc(a.role || "admin")}</span>
+          </div>
+          <button type="button" onclick="removeAdminUser('${esc(a.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 font-bold">Remove</button>
+        </div>
+      `).join("") : `<p class="text-slate-400">No admins listed yet.</p>`;
+    }
+
     window.changeAdminPassword = async () => {
       const p1 = document.getElementById("adminNewPass").value || "";
       const p2 = document.getElementById("adminConfirmPass").value || "";
@@ -516,7 +591,7 @@
         const backImg = k.aadhaarBackUrl || k.backImage || k.backUrl || "";
         const uid = norm10(k.uid || k.phone || k.id);
         const statusLower = String(k.status || "Pending").toLowerCase();
-        const badgeClass = statusLower === "verified" || statusLower === "approved"
+        const badgeClass = statusLower.includes("approved") || statusLower === "verified"
           ? "bg-emerald-900 text-emerald-200"
           : statusLower === "rejected"
             ? "bg-rose-900 text-rose-200"
@@ -532,7 +607,7 @@
               </div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="openKycProof('${esc(k.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold">View Proof</button>
-                <button type="button" onclick="setKyc('${esc(k.id)}', '${esc(uid)}', 'Verified')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold">Approve</button>
+                <button type="button" onclick="setKyc('${esc(k.id)}', '${esc(uid)}', 'Approved')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold">Approve</button>
                 <button type="button" onclick="rejectKycWithReason('${esc(k.id)}', '${esc(uid)}')" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 font-bold">Reject</button>
               </div>
             </div>
@@ -583,7 +658,7 @@
       });
       if (uid) {
         const userPatch = { kycStatus: status };
-        if (status === "Verified") {
+        if (status === "Approved" || status === "Verified") {
           const reqDoc = allKyc.find((x) => x.id === kycId);
           if (reqDoc?.name) userPatch.kycName = reqDoc.name;
         }
@@ -630,21 +705,24 @@
 
     function renderBattles() {
       const sec = document.getElementById("tab-battles");
-      document.getElementById("kpiBattles").innerText = allBattles.filter((b) => b.status === "running" || b.status === "open").length;
-      sec.innerHTML = allBattles.length ? allBattles.map((b) => `
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div>
-            <p class="font-bold">${esc(b.name)} (${esc(b.uid)}) vs ${esc(b.opponentName || "Waiting")} (${esc(b.opponentUid || "-")}) • ₹${Number(b.amount || 0)} → Win ₹${Number(b.win || 0)} • <span class="text-emerald-400">${esc(b.status)}</span></p>
-            <p class="text-slate-400 font-mono">Room: ${esc(b.roomCode || "-")} • Creator: ${esc(b.creatorResult || "-")} • Opp: ${esc(b.opponentResult || "-")}</p>
+      document.getElementById("kpiBattles").innerText = allBattles.filter((b) => b.status === "running" || b.status === "open" || b.status === "disputed").length;
+      sec.innerHTML = allBattles.length ? allBattles.map((b) => {
+        const isDisputed = b.status === "disputed";
+        return `
+          <div class="bg-slate-900 border ${isDisputed ? 'border-rose-600' : 'border-slate-800'} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <p class="font-bold">${esc(b.name)} (${esc(b.uid)}) vs ${esc(b.opponentName || "Waiting")} (${esc(b.opponentUid || "-")}) • ₹${Number(b.amount || 0)} → Win ₹${Number(b.win || 0)} • <span class="${isDisputed ? 'text-rose-400' : 'text-emerald-400'}">${esc(b.status)}</span></p>
+              <p class="text-slate-400 font-mono">Room: ${esc(b.roomCode || "-")} • Creator: ${esc(b.creatorResult || "-")} • Opp: ${esc(b.opponentResult || "-")}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openBattleProof('${esc(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 font-bold">Proofs</button>
+              <button type="button" onclick="payBattleWinner('${esc(b.id)}', '${esc(b.uid)}', ${Number(b.win || 0)})" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 font-bold">Creator Won</button>
+              <button type="button" onclick="payBattleWinner('${esc(b.id)}', '${esc(b.opponentUid)}', ${Number(b.win || 0)})" class="px-2.5 py-1.5 rounded-lg bg-sky-600 font-bold">Opp Won</button>
+              <button type="button" onclick="refundBattle('${esc(b.id)}', '${esc(b.uid)}', '${esc(b.opponentUid)}', ${Number(b.amount || 0)})" class="px-2.5 py-1.5 rounded-lg bg-rose-700 font-bold">Refund Both</button>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="openBattleProof('${esc(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 font-bold">Proofs</button>
-            <button type="button" onclick="payBattleWinner('${esc(b.id)}', '${esc(b.uid)}', ${Number(b.win || 0)})" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 font-bold">Creator Won</button>
-            <button type="button" onclick="payBattleWinner('${esc(b.id)}', '${esc(b.opponentUid)}', ${Number(b.win || 0)})" class="px-2.5 py-1.5 rounded-lg bg-sky-600 font-bold">Opp Won</button>
-            <button type="button" onclick="refundBattle('${esc(b.id)}', '${esc(b.uid)}', '${esc(b.opponentUid)}', ${Number(b.amount || 0)})" class="px-2.5 py-1.5 rounded-lg bg-rose-700 font-bold">Refund Both</button>
-          </div>
-        </div>
-      `).join("") : `<p class="text-xs text-slate-400 p-4">No battles.</p>`;
+        `;
+      }).join("") : `<p class="text-xs text-slate-400 p-4">No battles.</p>`;
     }
 
     window.openBattleProof = (bid) => {
@@ -670,7 +748,7 @@
     window.payBattleWinner = async (bid, winnerUid, winAmt) => {
       if (!winnerUid || !winAmt) return alert("Winner UID or amount missing.");
       await updateDoc(doc(db, "users", winnerUid), { balance: increment(winAmt) });
-      await updateDoc(doc(db, "battles", bid), { status: "completed", winnerUid });
+      await updateDoc(doc(db, "battles", bid), { status: "completed", winnerUid, settled: true });
       await writeAudit("PAY_WINNER", bid, `winner=${winnerUid},amt=${winAmt}`);
       await refreshAll();
     };
@@ -679,7 +757,7 @@
       if (!amt || !confirm("Refund ₹" + amt + " to participants and cancel battle?")) return;
       if (cUid) await updateDoc(doc(db, "users", cUid), { balance: increment(amt) });
       if (oUid) await updateDoc(doc(db, "users", oUid), { balance: increment(amt) });
-      await updateDoc(doc(db, "battles", bid), { status: "cancelled" });
+      await updateDoc(doc(db, "battles", bid), { status: "cancelled", settled: true });
       await writeAudit("REFUND_BATTLE", bid, `amt=${amt}`);
       await refreshAll();
     };
@@ -831,6 +909,7 @@
         ["kyc_requests", (d) => { allKyc = d; }],
         ["password_reset_requests", (d) => { allResets = d; }],
         ["battles", (d) => { allBattles = d; }],
+        ["admins", (d) => { allAdmins = d; }],
         ["admin_logs", (d) => { allLogs = d; }]
       ];
 
@@ -854,6 +933,7 @@
       renderKyc();
       renderResets();
       renderBattles();
+      renderAdmins();
       renderLogs();
       await loadAppSettings();
 
