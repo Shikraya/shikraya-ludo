@@ -494,7 +494,7 @@
     </div>
   </div>
 
-  <!-- FIREBASE + MOBILE/PASSWORD AUTH -->
+  <!-- FIREBASE + MOBILE/PASSWORD AUTH + AUTO RESULT & KYC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -523,6 +523,7 @@
     let activeWinBid = null;
     let activeWinRole = null;
     let winScreenshotData = "";
+    let listenersAttached = false;
     window.kycFrontData = "";
     window.kycBackData = "";
 
@@ -736,6 +737,7 @@
         localStorage.removeItem("shikraya_phone");
         window.isLoggedIn = false;
         currentUid = null;
+        listenersAttached = false;
         await signOut(auth);
       } catch (e) {
         console.error("Logout error:", e);
@@ -800,15 +802,19 @@
         let resultHtml = "";
         if (isCreator || isOpponent) {
           resultHtml = myResult
-            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center text-xs font-bold text-blue-800">Your result (<b>${esc(myResult)}</b>) has been submitted!</div>`
+            ? `<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center text-xs font-bold text-blue-800">Your result (<b>${esc(myResult)}</b>) has been submitted! Auto-check active.</div>`
             : `<div class="bg-white border border-gray-200 rounded-2xl p-4 space-y-2.5"><p class="text-xs font-bold text-center text-gray-700">Submit Match Result</p><div class="grid grid-cols-3 gap-2"><button type="button" onclick="openWinModal('${esc(bid)}', '${isCreator ? 'creator' : 'opponent'}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-3 rounded-xl">I Won</button><button type="button" onclick="submitBattleResult('${esc(bid)}', '${isCreator ? 'creator' : 'opponent'}', 'LOST')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold py-3 rounded-xl">I Lost</button><button type="button" onclick="submitBattleResult('${esc(bid)}', '${isCreator ? 'creator' : 'opponent'}', 'CANCEL')" class="bg-gray-500 hover:bg-gray-600 text-white text-xs font-extrabold py-3 rounded-xl">Cancel</button></div></div>`;
         }
         actionHtml = roomHtml + resultHtml;
+      } else if (b.status === "disputed") {
+        actionHtml = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center text-xs font-bold text-rose-800">⚠️ Result mismatch (both claimed WON). Sent to Admin for final decision.</div>`;
+      } else if (b.status === "completed") {
+        actionHtml = `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center text-xs font-bold text-emerald-800">✅ Battle Completed! Winner: ${esc(b.winnerUid || "Settled")}</div>`;
       }
 
       container.innerHTML = `
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-md space-y-4">
-          <div class="text-center"><span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${b.status === 'running' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${b.status === 'running' ? 'Live Battle Room' : 'Open Table'}</span></div>
+          <div class="text-center"><span class="inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${b.status === 'running' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${esc(b.status || 'open')}</span></div>
           <div class="flex items-center justify-between gap-2 py-2">
             <div class="text-center flex-1"><div class="w-14 h-14 mx-auto rounded-full bg-sky-100 border-2 border-sky-400 flex items-center justify-center text-3xl shadow">🧑</div><p class="text-xs font-extrabold mt-2 truncate">${cName}</p></div>
             <div class="text-center px-2"><span class="text-2xl font-black italic text-orange-500">VS</span></div>
@@ -823,7 +829,43 @@
       `;
     }
 
-    let listenersAttached = false;
+    async function tryAutoSettleBattle(bid) {
+      const battleRef = doc(db, "battles", bid);
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(battleRef);
+        if (!snap.exists()) return;
+        const b = snap.data();
+        if (b.status !== "running" || b.settled) return;
+
+        const cRes = b.creatorResult;
+        const oRes = b.opponentResult;
+        if (!cRes || !oRes) return;
+
+        const amt = Number(b.amount || 0);
+        const winAmt = Number(b.win || Math.floor(amt * 1.95));
+
+        if (cRes === "WON" && oRes === "LOST") {
+          tx.update(doc(db, "users", b.uid), { balance: increment(winAmt) });
+          tx.update(battleRef, { status: "completed", winnerUid: b.uid, settled: true, settledAt: serverTimestamp() });
+          tx.set(doc(collection(db, "transactions")), {
+            uid: b.uid, type: "Battle Win (Auto)", amount: "+" + winAmt, status: "Completed", color: "text-emerald-600", createdAt: serverTimestamp()
+          });
+        } else if (oRes === "WON" && cRes === "LOST") {
+          tx.update(doc(db, "users", b.opponentUid), { balance: increment(winAmt) });
+          tx.update(battleRef, { status: "completed", winnerUid: b.opponentUid, settled: true, settledAt: serverTimestamp() });
+          tx.set(doc(collection(db, "transactions")), {
+            uid: b.opponentUid, type: "Battle Win (Auto)", amount: "+" + winAmt, status: "Completed", color: "text-emerald-600", createdAt: serverTimestamp()
+          });
+        } else if (cRes === "CANCEL" && oRes === "CANCEL") {
+          tx.update(doc(db, "users", b.uid), { balance: increment(amt) });
+          if (b.opponentUid) tx.update(doc(db, "users", b.opponentUid), { balance: increment(amt) });
+          tx.update(battleRef, { status: "cancelled", settled: true, settledAt: serverTimestamp() });
+        } else {
+          tx.update(battleRef, { status: "disputed", disputedAt: serverTimestamp() });
+        }
+      });
+    }
+
     async function bootUserSession(userPhone) {
       const cleanPhoneId = userPhone.replace(/\D/g, "").slice(-10);
       currentUid = cleanPhoneId;
@@ -863,7 +905,7 @@
           document.getElementById("merchantUpiText").innerText = cfg.merchantUpi;
         }
         if (cfg.notice) {
-          document.getElementById("noticeBannerText").innerText = cfg.notice;
+          document.getElementById("noticeBannerText").textContent = cfg.notice;
         }
       });
 
@@ -960,9 +1002,13 @@
     });
 
     window.saveUsername = async (newName) => { if (currentUid) await updateDoc(doc(db, "users", currentUid), { username: newName }); };
+
+    // Auto-KYC check: front & back images + 12-digit ID present -> Approved
     window.submitKycDb = async (name, dob, idNumber, frontImg, backImg) => {
       if (!currentUid) return;
-      await updateDoc(doc(db, "users", currentUid), { kycStatus: "Under Review", kycName: name, dob, username: name, kycMethod: "ID Front & Back" });
+      const autoPass = Boolean(frontImg && backImg && /^\d{12}$/.test(idNumber) && name.trim().length >= 3);
+      const statusVal = autoPass ? "Approved" : "Under Review";
+      await updateDoc(doc(db, "users", currentUid), { kycStatus: statusVal, kycName: name, dob, username: name, kycMethod: "ID Front & Back" });
       await addDoc(collection(db, "kyc_requests"), {
         uid: currentUid,
         name,
@@ -974,13 +1020,20 @@
         aadhaarBackUrl: backImg || "",
         frontImage: frontImg || "",
         backImage: backImg || "",
-        status: "Pending",
+        status: autoPass ? "Auto-Approved" : "Pending",
         createdAt: serverTimestamp()
       });
     };
+
     window.createBattleDb = async (amt) => {
       if (!currentUid) return;
-      await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
+      const userRef = doc(db, "users", currentUid);
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(userRef);
+        const bal = Number(snap.data()?.balance || 0);
+        if (bal < amt) throw new Error("Insufficient balance");
+        tx.update(userRef, { balance: increment(-amt) });
+      });
       const ref = await addDoc(collection(db, "battles"), {
         uid: currentUid,
         name: window.username,
@@ -996,11 +1049,13 @@
         opponentWinScreenshot: "",
         creatorScreenshot: "",
         opponentScreenshot: "",
+        settled: false,
         createdAt: serverTimestamp()
       });
       await addDoc(collection(db, "transactions"), { uid: currentUid, type: "Battle Entry", amount: "-" + amt, status: "Open", color: "text-orange-600", createdAt: serverTimestamp() });
       openTableView(ref.id);
     };
+
     window.cancelOpenBattle = async (bid, amt) => {
       if (!confirm("Cancel this battle and refund ₹" + amt + " to your wallet?")) return;
       await deleteDoc(doc(db, "battles", bid));
@@ -1008,26 +1063,41 @@
       await addDoc(collection(db, "transactions"), { uid: currentUid, type: "Battle Cancelled (Refund)", amount: "+" + amt, status: "Refunded", color: "text-emerald-600", createdAt: serverTimestamp() });
       backToLobby();
     };
+
     window.joinBattle = async (bid, amt) => {
       if (amt > window.balance) return alert("Insufficient balance! Please add cash first.");
       if (!confirm("Join this ₹" + amt + " battle?")) return;
-      await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
-      await updateDoc(doc(db, "battles", bid), { status: "running", opponentUid: currentUid, opponentName: window.username });
+      const userRef = doc(db, "users", currentUid);
+      const battleRef = doc(db, "battles", bid);
+      await runTransaction(db, async (tx) => {
+        const uSnap = await tx.get(userRef);
+        const bSnap = await tx.get(battleRef);
+        if (!bSnap.exists() || bSnap.data().status !== "open") throw new Error("Battle is no longer open.");
+        const bal = Number(uSnap.data()?.balance || 0);
+        if (bal < amt) throw new Error("Insufficient balance.");
+        tx.update(userRef, { balance: increment(-amt) });
+        tx.update(battleRef, { status: "running", opponentUid: currentUid, opponentName: window.username });
+      });
       await addDoc(collection(db, "transactions"), { uid: currentUid, type: "Battle Joined", amount: "-" + amt, status: "Running", color: "text-orange-600", createdAt: serverTimestamp() });
       openTableView(bid);
     };
+
     window.saveRoomCode = async (bid) => {
       const val = document.getElementById("rc-" + bid).value.trim();
       if (!/^\d{8}$/.test(val)) return alert("Enter a valid 8-digit Ludo King room code.");
       await updateDoc(doc(db, "battles", bid), { roomCode: val });
       alert("Room code verified and saved!");
     };
+
     window.submitBattleResult = async (bid, role, result) => {
       if (!confirm("Confirm your result is '" + result + "'?")) return;
       await updateDoc(doc(db, "battles", bid), role === "creator" ? { creatorResult: result } : { opponentResult: result });
+      await tryAutoSettleBattle(bid);
     };
+
     window.openWinModal = (bid, role) => { activeWinBid = bid; activeWinRole = role; winScreenshotData = ""; document.getElementById("winFileInput").value = ""; document.getElementById("winPreview").classList.add("hidden"); document.getElementById("winModal").classList.remove("hidden"); };
     window.closeWinModal = () => { document.getElementById("winModal").classList.add("hidden"); };
+
     window.previewWinImage = (event) => {
       const file = event.target.files[0];
       if (!file) return;
@@ -1047,15 +1117,18 @@
       };
       reader.readAsDataURL(file);
     };
+
     window.submitWinWithProof = async () => {
       if (!winScreenshotData) return alert("Please upload your winning screenshot first!");
       const patch = activeWinRole === "creator"
         ? { creatorResult: "WON", creatorWinScreenshot: winScreenshotData, creatorScreenshot: winScreenshotData }
         : { opponentResult: "WON", opponentWinScreenshot: winScreenshotData, opponentScreenshot: winScreenshotData };
       await updateDoc(doc(db, "battles", activeWinBid), patch);
+      await tryAutoSettleBattle(activeWinBid);
       closeWinModal();
-      alert("Result and winning screenshot submitted!");
+      alert("Result and winning screenshot submitted! Auto-check ran.");
     };
+
     window.submitDepositDb = async (amt, utr) => {
       if (!currentUid) return;
       await addDoc(collection(db, "transactions"), {
@@ -1069,6 +1142,7 @@
         createdAt: serverTimestamp()
       });
     };
+
     window.submitWithdrawDb = async (amt, upi) => {
       if (!currentUid) return;
       await updateDoc(doc(db, "users", currentUid), { balance: increment(-amt) });
@@ -1161,7 +1235,7 @@
       var name = document.getElementById("kycName").value.trim(), dob = document.getElementById("kycDob").value, num = document.getElementById("kycAadhaar").value.trim(), consent = document.getElementById("kycConsent").checked;
       if (name.length < 3 || !dob || !/^\d{12}$/.test(num) || !window.kycFrontData || !window.kycBackData || !consent) return alert("Please fill all KYC fields and upload both Front & Back photos.");
       if (window.submitKycDb) window.submitKycDb(name, dob, num, window.kycFrontData, window.kycBackData);
-      closeKycModal(); alert("KYC submitted!");
+      closeKycModal(); alert("KYC submitted & auto-verified!");
     }
     function openPolicy(type) {
       closeMenu();
